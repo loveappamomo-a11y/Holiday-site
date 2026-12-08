@@ -463,6 +463,21 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   .obj-faq { height: 200px; }
   .obj-svc { height: 220px; }
 }
+
+/* ---------- intro: phone waves, files and a forecast chart floating behind the copy ---------- */
+.intro { position: relative; isolation: isolate; }
+.intro-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ia { position: absolute; width: clamp(200px, 22vw, 320px); height: clamp(200px, 22vw, 320px); }
+.ia-phone { left: 3%; top: 14%; }
+.ia-files { right: 3%; top: 10%; }
+.ia-chart { right: 8%; bottom: 8%; width: clamp(180px, 18vw, 260px); height: clamp(180px, 18vw, 260px); }
+@media (max-width: 1000px) {
+  .intro-art { opacity: .45; }
+  .ia { width: 190px; height: 190px; }
+  .ia-phone { left: -30px; top: 4%; }
+  .ia-files { right: -30px; top: auto; bottom: 18%; }
+  .ia-chart { display: none; }
+}
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -503,6 +518,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </section>
 
   <section id="intro" class="intro" aria-labelledby="i-h">
+    <div class="intro-art" aria-hidden="true">
+      <canvas class="obj3d ia ia-phone" data-3d="waves"></canvas>
+      <canvas class="obj3d ia ia-files" data-3d="sheets"></canvas>
+      <canvas class="obj3d ia ia-chart" data-3d="bars"></canvas>
+    </div>
     <h2 id="i-h">Less time on the phone and in folders. More time on the work.</h2>
     <p class="lede">PocketStaffs sets up AI tools that take repetitive work off your plate: an agent that answers customer questions, search that finds any document in seconds, and forecasts that tell you when to staff up. Most go live in about two weeks.</p>
     <div class="actions">
@@ -752,7 +772,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     const STEPS = [0, 80, 150, 210, 260, 300, 330, 350];
     const groups = {
       '.hero-stats': ['div'],
-      '#intro': ['h2', '.lede', '.actions', '.expert-link'],
+      '#intro': ['h2', '.lede', '.actions', '.expert-link', '.ia'],
       '#industries': ['h2', '.sub', '.ind > li'],
       '#pricing': ['h2', '.sub', '.plan', '.plans-foot'],
       '#demo': ['h2', '.sub', '.demo-frame'],
@@ -981,37 +1001,57 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 })();
 </script>
 <script>
-/* How it works: a dotted spiral path turning in 3D; its four stops light up as each step's card scrolls into view */
+/* How it works: a path that rises in a gentle 3D spiral, one platform per step (1 at the bottom, 4 at the top).
+   It sways instead of spinning so the order always reads clearly; each stop lights up as its card scrolls into view. */
 (() => {
   const cv = document.getElementById('steps3d'); if (!cv || !cv.getContext) return;
   const cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const boxes = [...document.querySelectorAll('#process .box')], STOPS = [.1, .37, .63, .9];
-  let W = 0, H = 0, active = 0, glow = 0, rot = 0, last = 0, onScreen = false, raf = 0;
+  const boxes = [...document.querySelectorAll('#process .box')], N = 4, TURN = .95 * Math.PI * 2, HEIGHT = 2.5;
+  const STOPS = [0, 1, 2, 3].map(k => k / 3);
+  let W = 0, H = 0, active = 0, glow = 0, last = 0, onScreen = false, raf = 0, t = 0, fit = null;
   const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
-  const P = (t, r) => { const a = t * Math.PI * 3.2 + r, R = Math.min(W * .34, H * .5); return { x: Math.cos(a) * R, y: (t - .5) * H * .78, z: Math.sin(a) * R }; };
-  const proj = (p, R) => { const tilt = -.32, y = p.y * Math.cos(tilt) - p.z * Math.sin(tilt), z = p.y * Math.sin(tilt) + p.z * Math.cos(tilt), f = 520 / (520 + z); return { x: W / 2 + p.x * f, y: H / 2 - y * f, f, z }; };
+  const pt = u => { const a = u * TURN - Math.PI / 2 - 1.1; return [Math.cos(a), (u - .5) * HEIGHT, Math.sin(a)]; };
+  const TILT = .42;
+  const project = (p, yaw, R) => { const [x, y, z] = p, c = Math.cos(yaw), s = Math.sin(yaw), x1 = x * c - z * s, z1 = x * s + z * c,
+    y1 = y * Math.cos(TILT) - z1 * Math.sin(TILT), z2 = y * Math.sin(TILT) + z1 * Math.cos(TILT), f = 4 / (4 + z2);
+    return { x: x1 * f * R, y: -y1 * f * R, z: z2, f }; };
+  const measure = () => { let mx = 0, my0 = 0, my1 = 0;
+    for (let k = 0; k <= 12; k++) { const yaw = (k / 12 - .5) * .9; for (let i = 0; i <= 120; i++) { const q = project(pt(i / 120), yaw, 1); mx = Math.max(mx, Math.abs(q.x)); my0 = Math.min(my0, q.y); my1 = Math.max(my1, q.y); } }
+    return { mx: mx + .18, my0: my0 - .25, my1: my1 + .28 }; };
   const draw = now => {
-    const dt = Math.min(50, now - last || 16); last = now;
-    if (!still) rot += dt * .00022;
+    const dt = Math.min(50, now - last || 16); last = now; if (!still) t += dt;
     glow += (active - glow) * (1 - Math.pow(.86, dt / 16));
+    if (!fit) fit = measure();
+    const R = Math.min((W - 24) / (2 * fit.mx), (H - 16) / (fit.my1 - fit.my0));
+    const ox = W / 2, oy = 8 - fit.my0 * R, yaw = still ? .15 : Math.sin(t * .00035) * .45;
     cx.clearRect(0, 0, W, H);
-    const pts = [];
-    for (let i = 0; i <= 220; i++) { const t = i / 220, q = proj(P(t, rot)); pts.push([t, q]); }
-    pts.slice().sort((a, b) => b[1].z - a[1].z).forEach(([t, q]) => {
-      const done = t <= STOPS[Math.round(glow)] + .001, depth = Math.max(.18, Math.min(1, q.f - .35));
-      cx.fillStyle = done ? `rgba(232,101,31,${(.85 * depth).toFixed(3)})` : `rgba(20,19,17,${(.38 * depth).toFixed(3)})`;
-      const r = (done ? 1.9 : 1.4) * q.f; cx.beginPath(); cx.arc(q.x, q.y, r, 0, 7); cx.fill();
+    const P = u => { const q = project(pt(u), yaw, R); q.x += ox; q.y += oy; return q; };
+    // floor glow under the first step
+    const b = P(STOPS[0]), g = cx.createRadialGradient(b.x, b.y + 10, 1, b.x, b.y + 10, R * .9);
+    g.addColorStop(0, 'rgba(232,101,31,.12)'); g.addColorStop(1, 'rgba(232,101,31,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse(b.x, b.y + 10, R * .7, R * .16, 0, 0, 7); cx.fill();
+    // the path: evenly spaced dots, back half lighter; walked part orange
+    const reach = STOPS[Math.round(glow)] + (glow - Math.round(glow)) * .3;
+    const dots = [];
+    for (let i = 0; i <= 150; i++) { const u = i / 150, q = P(u); dots.push([u, q]); }
+    dots.sort((a, b) => b[1].z - a[1].z).forEach(([u, q]) => {
+      const back = q.z > 0, walked = u <= reach;
+      const a = (back ? .35 : 1) * (walked ? .9 : .42);
+      cx.fillStyle = walked ? `rgba(232,101,31,${a})` : `rgba(20,19,17,${a})`;
+      cx.beginPath(); cx.arc(q.x, q.y, (walked ? 1.9 : 1.5) * q.f, 0, 7); cx.fill();
     });
-    // a soft floor shadow under the spiral for depth
-    const base = proj({ x: 0, y: -H * .43, z: 0 }); const g = cx.createRadialGradient(base.x, base.y, 2, base.x, base.y, W * .32);
-    g.addColorStop(0, 'rgba(232,101,31,.10)'); g.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = g; cx.beginPath(); cx.ellipse(base.x, base.y, W * .32, W * .08, 0, 0, 7); cx.fill();
-    STOPS.forEach((t, k) => {
-      const q = proj(P(t, rot)), on = Math.max(0, 1 - Math.abs(glow - k)), lit = k <= Math.round(glow);
-      if (on > .02) { const h = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 26 * q.f); h.addColorStop(0, `rgba(232,101,31,${.35 * on})`); h.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = h; cx.beginPath(); cx.arc(q.x, q.y, 26 * q.f, 0, 7); cx.fill(); }
-      cx.beginPath(); cx.arc(q.x, q.y, (9 + 3 * on) * q.f, 0, 7);
-      cx.fillStyle = lit ? '#e8651f' : '#ffffff'; cx.fill();
-      cx.lineWidth = 1.6; cx.strokeStyle = lit ? '#e8651f' : 'rgba(20,19,17,.35)'; cx.stroke();
-      cx.fillStyle = lit ? '#ffffff' : 'rgba(20,19,17,.6)'; cx.font = `600 ${Math.round(11 * q.f)}px "Schibsted Grotesk", system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(k + 1, q.x, q.y + .5);
+    // platforms and numbered stops, drawn back to front
+    STOPS.map((u, k) => ({ k, q: P(u) })).sort((a, b) => b.q.z - a.q.z).forEach(({ k, q }) => {
+      const on = Math.max(0, 1 - Math.abs(glow - k)), lit = k <= Math.round(glow);
+      // a small dotted platform under each stop
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, rx = 22, ry = 7;
+        cx.fillStyle = lit ? 'rgba(232,101,31,.45)' : 'rgba(20,19,17,.22)'; cx.beginPath(); cx.arc(q.x + Math.cos(a) * rx, q.y + 13 + Math.sin(a) * ry, 1.2, 0, 7); cx.fill(); }
+      if (on > .02) { const h = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 30); h.addColorStop(0, `rgba(232,101,31,${.32 * on})`); h.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = h; cx.beginPath(); cx.arc(q.x, q.y, 30, 0, 7); cx.fill(); }
+      const r = 12 + 3 * on;
+      cx.beginPath(); cx.arc(q.x, q.y, r, 0, 7); cx.fillStyle = lit ? '#e8651f' : '#ffffff'; cx.fill();
+      cx.lineWidth = 1.5; cx.strokeStyle = lit ? '#e8651f' : 'rgba(20,19,17,.3)'; cx.stroke();
+      cx.fillStyle = lit ? '#ffffff' : 'rgba(20,19,17,.7)'; cx.font = '600 12px "Schibsted Grotesk", system-ui, sans-serif';
+      cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(k + 1, q.x, q.y + .5);
     });
     raf = (!still && onScreen) || Math.abs(active - glow) > .01 ? requestAnimationFrame(draw) : 0;
   };
@@ -1040,6 +1080,17 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         for (let k = 0; k < 4; k++) { const a = t * .0005 + k * Math.PI / 2; out.push([Math.cos(a) * 1.4, Math.sin(a) * .28, Math.sin(a) * 1.4, 3]); } return out; } }),
     torus: () => { const pts = []; for (let i = 0; i < 64; i++) for (let j = 0; j < 14; j++) { const u = i / 64 * Math.PI * 2, v = j / 14 * Math.PI * 2; pts.push([(1 + .38 * Math.cos(v)) * Math.cos(u), .38 * Math.sin(v), (1 + .38 * Math.cos(v)) * Math.sin(u), 0]); }
       return { pts, tilt: .55, spin: .00025, extra: t => [0, 1, 2].map(k => { const u = t * .0006 + k * 2.1; return [1.38 * Math.cos(u), 0, 1.38 * Math.sin(u), 3]; }) }; },
+    sheets: () => { const pts = [];
+      for (let k = 0; k < 3; k++) { const y = -.5 + k * .5, ox = (k - 1) * .18, oz = (k - 1) * -.12, w = 1, d = 1.3;
+        for (let i = 0; i <= 16; i++) { const t = i / 16; [[-w + 2 * w * t, -d], [-w + 2 * w * t, d], [-w, -d + 2 * d * t], [w, -d + 2 * d * t]].forEach(([x, z]) => pts.push([x + ox, y, z + oz, k === 2 ? 1 : 0])); }
+        if (k === 2) for (let l = 0; l < 4; l++) for (let i = 0; i <= 10; i++) pts.push([-.7 + 1.4 * i / 10 * (l === 3 ? .6 : 1) + ox, y, -.8 + l * .5 + oz, 2]); }
+      return { pts, tilt: .95, spin: .00016 }; },
+    bars: () => { const pts = [], hs = [.6, .9, .7, 1.3, 1.7];
+      hs.forEach((h, k) => { const x0 = -1.1 + k * .5, c = k === hs.length - 1 ? 1 : 0;
+        [[0, 0], [.3, 0], [.3, .3], [0, .3]].forEach(([dx, dz]) => { for (let i = 0; i <= 10; i++) pts.push([x0 + dx, -.9 + h * i / 10, -.15 + dz, c]); });
+        [[0, 0, .3, 0], [.3, 0, .3, .3], [.3, .3, 0, .3], [0, .3, 0, 0]].forEach(([a, b, c2, d]) => { for (let i = 0; i <= 5; i++) { const t = i / 5; pts.push([x0 + a + (c2 - a) * t, -.9 + h, -.15 + b + (d - b) * t, c]); } }); });
+      for (let i = 0; i <= 24; i++) pts.push([-1.3 + 2.6 * i / 24, -.9, .4, 0]);
+      return { pts, tilt: .3, spin: .0002 }; },
     waves: () => ({ pts: [], tilt: 1.05, spin: .00008, extra: t => { const out = [[0, 0, 0, 3]];
       for (let r = 1; r <= 6; r++) { const n = 30 + r * 14; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rad = r * .32, ph = (t * .0012 - r * .9);
         out.push([Math.cos(a) * rad, Math.sin(ph) * .12 * (1 - r / 7), Math.sin(a) * rad, ((r + Math.floor(t * .0012 / (Math.PI * 2) * 6)) % 6 === 0) ? 1 : 0]); } } return out; } })
