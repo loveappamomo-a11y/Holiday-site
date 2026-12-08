@@ -428,6 +428,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .foot-col span { opacity: .6; font-size: 14px; }
 @media (max-width: 1000px) { .ind { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contact { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .ind { grid-template-columns: 1fr; } .ind li { min-height: 0; } .me { grid-template-columns: 1fr; gap: 24px; } .me-pic { width: 96px; height: 96px; font-size: 30px; } #lead { grid-template-columns: 1fr; padding: 22px; } }
+
+/* ---------- How it works: 3D spiral path, one stop per step ---------- */
+#process .problem-copy { top: 16vh; }
+#steps3d { display: block; width: 100%; max-width: 460px; height: clamp(240px, 40vh, 380px); margin-top: 28px; }
+@media (max-width: 1000px) { #steps3d { height: 240px; max-width: none; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -523,6 +528,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <div class="problem-copy">
       <h2 id="p-h">How it works</h2>
       <p class="sub">No long discovery phase. You see it working on your business before you commit.</p>
+      <canvas id="steps3d" aria-hidden="true"></canvas>
     </div>
     <div class="stack boxes">
       <article class="box tone-c" style="--k:0">
@@ -900,6 +906,49 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('lit')); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); } }), { threshold: .35 });
   cards.forEach(c => io.observe(c));
+})();
+</script>
+<script>
+/* How it works: a dotted spiral path turning in 3D; its four stops light up as each step's card scrolls into view */
+(() => {
+  const cv = document.getElementById('steps3d'); if (!cv || !cv.getContext) return;
+  const cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const boxes = [...document.querySelectorAll('#process .box')], STOPS = [.1, .37, .63, .9];
+  let W = 0, H = 0, active = 0, glow = 0, rot = 0, last = 0, onScreen = false, raf = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const P = (t, r) => { const a = t * Math.PI * 3.2 + r, R = Math.min(W * .34, H * .5); return { x: Math.cos(a) * R, y: (t - .5) * H * .78, z: Math.sin(a) * R }; };
+  const proj = (p, R) => { const tilt = -.32, y = p.y * Math.cos(tilt) - p.z * Math.sin(tilt), z = p.y * Math.sin(tilt) + p.z * Math.cos(tilt), f = 520 / (520 + z); return { x: W / 2 + p.x * f, y: H / 2 - y * f, f, z }; };
+  const draw = now => {
+    const dt = Math.min(50, now - last || 16); last = now;
+    if (!still) rot += dt * .00022;
+    glow += (active - glow) * (1 - Math.pow(.86, dt / 16));
+    cx.clearRect(0, 0, W, H);
+    const pts = [];
+    for (let i = 0; i <= 220; i++) { const t = i / 220, q = proj(P(t, rot)); pts.push([t, q]); }
+    pts.slice().sort((a, b) => b[1].z - a[1].z).forEach(([t, q]) => {
+      const done = t <= STOPS[Math.round(glow)] + .001, depth = Math.max(.18, Math.min(1, q.f - .35));
+      cx.fillStyle = done ? `rgba(232,101,31,${(.85 * depth).toFixed(3)})` : `rgba(20,19,17,${(.38 * depth).toFixed(3)})`;
+      const r = (done ? 1.9 : 1.4) * q.f; cx.beginPath(); cx.arc(q.x, q.y, r, 0, 7); cx.fill();
+    });
+    // a soft floor shadow under the spiral for depth
+    const base = proj({ x: 0, y: -H * .43, z: 0 }); const g = cx.createRadialGradient(base.x, base.y, 2, base.x, base.y, W * .32);
+    g.addColorStop(0, 'rgba(232,101,31,.10)'); g.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = g; cx.beginPath(); cx.ellipse(base.x, base.y, W * .32, W * .08, 0, 0, 7); cx.fill();
+    STOPS.forEach((t, k) => {
+      const q = proj(P(t, rot)), on = Math.max(0, 1 - Math.abs(glow - k)), lit = k <= Math.round(glow);
+      if (on > .02) { const h = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 26 * q.f); h.addColorStop(0, `rgba(232,101,31,${.35 * on})`); h.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = h; cx.beginPath(); cx.arc(q.x, q.y, 26 * q.f, 0, 7); cx.fill(); }
+      cx.beginPath(); cx.arc(q.x, q.y, (9 + 3 * on) * q.f, 0, 7);
+      cx.fillStyle = lit ? '#e8651f' : '#ffffff'; cx.fill();
+      cx.lineWidth = 1.6; cx.strokeStyle = lit ? '#e8651f' : 'rgba(20,19,17,.35)'; cx.stroke();
+      cx.fillStyle = lit ? '#ffffff' : 'rgba(20,19,17,.6)'; cx.font = `600 ${Math.round(11 * q.f)}px "Schibsted Grotesk", system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(k + 1, q.x, q.y + .5);
+    });
+    raf = (!still && onScreen) || Math.abs(active - glow) > .01 ? requestAnimationFrame(draw) : 0;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  size(); addEventListener('resize', () => { size(); kick(); });
+  new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (onScreen) kick(); }).observe(document.getElementById('process'));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { active = boxes.indexOf(e.target); kick(); } }), { rootMargin: '-45% 0px -45% 0px' });
+  boxes.forEach(b => io.observe(b));
+  kick();
 })();
 </script>
 </body>
