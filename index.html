@@ -487,6 +487,23 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .lab-row li:hover { color: var(--fg); }
 @media (max-width: 520px) { .lab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; } }
 
+/* ---------- talk to the AI (ElevenLabs voice agent) ---------- */
+.talk-ui { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 32px 24px; }
+.orb { position: relative; width: clamp(120px, 16vw, 168px); aspect-ratio: 1; margin-bottom: 10px; --v: 0; }
+.orb b { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2b4, #e8651f 55%, #a8400c); box-shadow: 0 0 60px rgba(232,101,31,.45); transform: scale(calc(.92 + var(--v) * .22)); transition: transform .12s linear; }
+.orb i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(232,101,31,.5); animation: orb-ring 3.2s cubic-bezier(.23,1,.32,1) infinite; opacity: 0; }
+.orb i + i { animation-delay: 1.6s; }
+@keyframes orb-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }
+.talk:not(.live) .orb i { animation-duration: 4.8s; }
+.talk-state { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; color: #fff; }
+.talk-btn { gap: 10px; padding: 0 24px 0 20px; }
+.talk-btn svg { width: 18px; height: 18px; }
+.talk-btn[disabled] { opacity: .55; cursor: default; }
+.talk.live .talk-btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
+.talk-note { font-size: 14px; color: rgba(244,242,238,.62); max-width: 34ch; }
+.talk-note a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); }
+@media (prefers-reduced-motion: reduce) { .orb i { animation: none; } .orb b { transition: none; } }
+
 /* ---------- heading decode: letters scramble in orange, then settle into the real text ---------- */
 .sw { white-space: nowrap; }
 .sc { display: inline-block; text-align: center; overflow: visible; }
@@ -657,14 +674,19 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="demo" class="demo" aria-labelledby="d-h">
     <div class="uc-head">
-      <h2 id="d-h">Hear the AI receptionist</h2>
-      <p class="sub">A short video of the Support Agent answering a real call is on the way. Until then, book a call and we'll show it to you live.</p>
+      <h2 id="d-h">Talk to the AI receptionist</h2>
+      <p class="sub">Press the button and talk to it like a customer would. Ask what we do, what it costs, or how fast it can be live.</p>
     </div>
-    <div class="demo-frame" id="demo-frame" data-video="">
-      <div class="demo-ph">
-        <span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
-        <p>Demo video coming soon</p>
-        <a href="mailto:hello@pocketstaffs.com?subject=Free%2015-minute%20call&amp;body=Hi%20Brandon%2C%20I%27d%20like%20to%20book%20a%20free%2015-minute%20call.%20Good%20times%20for%20me%3A%20" class="btn btn-light btn-sm">See it live on a free call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+    <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
+    <div class="demo-frame talk" id="demo-frame" data-agent="" data-video="">
+      <div class="talk-ui" id="talk">
+        <div class="orb" aria-hidden="true"><i></i><i></i><b></b></div>
+        <p class="talk-state" id="talk-state" aria-live="polite">Live voice demo</p>
+        <button type="button" class="btn btn-light talk-btn" id="talk-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+          <span>Start talking</span>
+        </button>
+        <p class="talk-note" id="talk-note">Uses your microphone. Free, no sign-up. Or <a href="mailto:hello@pocketstaffs.com?subject=Free%2015-minute%20call&amp;body=Hi%20Brandon%2C%20I%27d%20like%20to%20book%20a%20free%2015-minute%20call.%20Good%20times%20for%20me%3A%20">book a free call</a>.</p>
       </div>
     </div>
   </section>
@@ -1393,6 +1415,41 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     else if (e.boundingClientRect.top > innerHeight || e.boundingClientRect.bottom < 0) e.target._seen = false;
   }), { threshold: .6 });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => heads.forEach(h => io.observe(h)));
+})();
+</script>
+<script>
+/* Talk to the AI: starts an ElevenLabs voice conversation with the agent in #demo-frame[data-agent]. The client library loads only on the first press. */
+(() => {
+  const frame = document.getElementById('demo-frame'); if (!frame) return;
+  const agent = (frame.dataset.agent || '').trim();
+  const btn = document.getElementById('talk-btn'), label = btn.querySelector('span'), state = document.getElementById('talk-state'), orb = frame.querySelector('.orb');
+  if (!agent) { state.textContent = 'Live voice demo coming soon'; btn.disabled = true; label.textContent = 'Start talking'; return; }
+  const LIB = '/vendor/elevenlabs-client-1.40.0.js';
+  let convo = null, busy = false, raf = 0;
+  const loadLib = () => window.ElevenLabsClient ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const set = (txt, btnTxt) => { state.textContent = txt; if (btnTxt) label.textContent = btnTxt; };
+  const meter = () => { if (!convo) return; const v = Math.max(convo.getOutputVolume?.() || 0, (convo.getInputVolume?.() || 0) * .6); orb.style.setProperty('--v', Math.min(1, v * 2.2).toFixed(3)); raf = requestAnimationFrame(meter); };
+  const reset = msg => { cancelAnimationFrame(raf); convo = null; frame.classList.remove('live'); orb.style.setProperty('--v', 0); set(msg || 'Live voice demo', 'Start talking'); };
+  btn.addEventListener('click', async () => {
+    if (busy) return;
+    if (convo) { busy = true; try { await convo.endSession(); } catch (e) {} busy = false; return reset('Thanks for trying it'); }
+    busy = true; set('Connecting…', 'Connecting…');
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      await loadLib();
+      convo = await window.ElevenLabsClient.Conversation.startSession({
+        agentId: agent,
+        connectionType: 'webrtc',
+        onConnect: () => { frame.classList.add('live'); set('Listening…', 'End call'); meter(); },
+        onDisconnect: () => { if (convo) reset('Call ended'); },
+        onModeChange: ({ mode }) => set(mode === 'speaking' ? 'Speaking…' : 'Listening…'),
+        onError: () => {}
+      });
+    } catch (e) {
+      reset(e && e.name === 'NotAllowedError' ? 'Allow microphone access to talk' : 'Could not connect. Try again');
+    }
+    busy = false;
+  });
 })();
 </script>
 </body>
