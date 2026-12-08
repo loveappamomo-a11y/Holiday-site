@@ -496,7 +496,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 /* ---------- talk to the AI (ElevenLabs voice agent) ---------- */
 .talk-ui { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 32px 24px; }
-.orb { position: relative; width: clamp(170px, 22vw, 240px); aspect-ratio: 1; margin: -20px 0 -10px; }
+.orb { position: relative; width: clamp(190px, 26vw, 290px); aspect-ratio: 1; margin: -12px 0 -16px; }
 .orb canvas { position: absolute; inset: -25%; width: 150%; height: 150%; }
 .talk-state { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; color: #fff; }
 .talk-btn { gap: 10px; padding: 0 24px 0 20px; }
@@ -1426,17 +1426,47 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   const btn = document.getElementById('talk-btn'), label = btn.querySelector('span'), state = document.getElementById('talk-state'), orb = frame.querySelector('.orb');
   let convo = null, mode = 'idle';
 
-  /* the orb: a fluid blob of orange layers. Idle it breathes; listening it ripples with your voice;
-     speaking it swells and flows with the AI's voice, each layer driven by a different frequency band */
+  /* the orb: a glowing 3D network sphere (points joined by thin filaments) that turns slowly.
+     Idle it breathes; connecting it pulls into a tight burst; then it blooms open.
+     Listening it ripples with your voice; speaking it swells, brightens and shivers with the AI's voice,
+     each third of the points driven by a different pitch range. */
   const ocv = orb.querySelector('canvas'), ox = ocv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, lvl = 0, bands = [0, 0, 0], flow = 0, seen = false, ot = 0;
+  let W = 0, lvl = 0, bands = [0, 0, 0], seen = false, ot = 0, rot = 0, form = 1, formTo = 1;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = ocv.clientWidth; ocv.width = ocv.height = W * d; ox.setTransform(d, 0, 0, d, 0, 0); };
-  const LAYERS = [
-    { c: ['255,170,110', '214,78,14'], k: [2, 3, 5], s: .9, a: .75, band: 0 },
-    { c: ['255,128,60', '176,58,8'], k: [3, 4, 7], s: -1.15, a: .6, band: 1 },
-    { c: ['255,205,160', '232,101,31'], k: [4, 6, 9], s: 1.4, a: .35, band: 2 }
-  ];
+
+  // points: a fibonacci sphere shell, plus curved strands that run along the surface (great-circle arcs)
+  const P = [], links = [];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (x, y, z, big) => { const l = Math.hypot(x, y, z) || 1; P.push({ x: x / l, y: y / l, z: z / l, ph: rnd() * 6.28, sp: .6 + rnd() * .9, big }); return P.length - 1; };
+  const SH = 260;
+  for (let i = 0; i < SH; i++) {
+    const y = 1 - (i + .5) / SH * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996 + rnd() * .6;
+    add(Math.cos(th) * r + (rnd() - .5) * .08, y + (rnd() - .5) * .08, Math.sin(th) * r + (rnd() - .5) * .08, rnd() < .05);
+  }
+  for (let i = 0; i < SH; i++) {
+    const d = [];
+    for (let k = 0; k < SH; k++) if (k !== i) { const a = P[i], b = P[k]; d.push([(a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2, k]); }
+    d.sort((a, b) => a[0] - b[0]);
+    for (let m = 0; m < 4; m++) if (d[m][1] > i) links.push([i, d[m][1], 0]);
+  }
+  for (let s2 = 0; s2 < 34; s2++) {                       // strands: bundles of 2-4 near-parallel arcs
+    let ax = rnd() - .5, ay = rnd() - .5, az = rnd() - .5; const al = Math.hypot(ax, ay, az); ax /= al; ay /= al; az /= al;
+    let ux = ay, uy = -ax, uz = 0; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul;   // u ⟂ axis
+    const vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;               // v = axis × u
+    const a0 = rnd() * 6.28, span = 1 + rnd() * 2.2, steps = 16 + (span * 9 | 0), lanes = 2 + (rnd() * 3 | 0);
+    for (let ln = 0; ln < lanes; ln++) {
+      const off = (ln - lanes / 2) * .035, prev = [];
+      for (let k = 0; k <= steps; k++) {
+        const a = a0 + span * k / steps, wig = Math.sin(k * .7 + ln) * .02;
+        const id = add(ux * Math.cos(a) + vx * Math.sin(a) + ax * (off + wig), uy * Math.cos(a) + vy * Math.sin(a) + ay * (off + wig), uz * Math.cos(a) + vz * Math.sin(a) + az * (off + wig), false);
+        if (prev.length) links.push([prev[0], id, 1]);
+        prev[0] = id;
+      }
+    }
+  }
+  const N = P.length;
+
   function readAudio() {
     let v = 0, f = null;
     if (convo) {
@@ -1452,37 +1482,51 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     } else b[0] = b[1] = b[2] = lvl;
     for (let i = 0; i < 3; i++) bands[i] += (Math.min(1, b[i] * 1.6) - bands[i]) * .2;
   }
-  function blob(L, t, R, energy) {
-    const n = 120, pts = [];
-    for (let i = 0; i < n; i++) {
-      const th = i / n * Math.PI * 2;
-      const e = .045 + energy * .16 + bands[L.band] * .14;
-      const r = R * (1 + e * (Math.sin(L.k[0] * th + t * L.s) * .55 + Math.sin(L.k[1] * th - t * L.s * 1.3 + 1.7) * .3 + Math.sin(L.k[2] * th + t * L.s * 1.9 + 4.1) * .15));
-      pts.push([Math.cos(th) * r, Math.sin(th) * r]);
-    }
-    ox.beginPath();
-    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; i ? ox.quadraticCurveTo(a[0], a[1], mx, my) : ox.moveTo(mx, my); }
-    ox.closePath();
-  }
+
+  const S = [];
   function drawOrb(now) {
     const dt = Math.min(50, now - (ot || now)); ot = now;
     readAudio();
-    const speaking = mode === 'speaking', energy = speaking ? lvl : lvl * .6;
-    flow += dt * .001 * (.5 + (speaking ? 2.6 : 1.2) * lvl + (mode === 'idle' ? 0 : .3));
-    const c = W / 2, base = W * .26 * (1 + (mode === 'idle' ? Math.sin(now * .0012) * .025 : 0) + energy * .12);
+    const speaking = mode === 'speaking', energy = speaking ? lvl : lvl * .55, t = now * .001;
+    form += (formTo - form) * (formTo > form ? .045 : .12);
+    rot += dt * .001 * (.16 + energy * .9);
+    const c = W / 2, R = W * .29 * (.97 + (mode === 'idle' ? Math.sin(t * 1.2) * .02 : 0) + energy * .06) * form;
+    const cy = Math.cos(rot), sy = Math.sin(rot), tilt = .38 + Math.sin(t * .23) * .12, ct = Math.cos(tilt), st = Math.sin(tilt);
+    // place every point: rotate, wobble outward with its own band, project
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      const field = Math.sin(p.x * 3.1 + t * 1.3) * Math.sin(p.y * 2.6 - t * 1.1) * (.03 + bands[0] * .085)
+                  + Math.sin(p.z * 4.3 + p.y * 2 + t * 2.1) * (.015 + bands[1] * .06)
+                  + Math.sin(p.x * 7 - p.z * 5 + t * 3.4) * bands[2] * .035;
+      const wob = 1 + field + energy * .03 + (1 - form) * Math.sin(p.ph * 3 + t * 7) * .35;
+      let x = p.x * wob, y = p.y * wob, z = p.z * wob;
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+      const persp = 2.6 / (2.6 + z2);
+      S[i] = [c + x1 * R * persp, c + y2 * R * persp, z2];
+    }
     ox.clearRect(0, 0, W, W);
-    const g = ox.createRadialGradient(c, c, base * .5, c, c, W * .48);
-    g.addColorStop(0, `rgba(232,101,31,${.28 + energy * .35})`); g.addColorStop(1, 'rgba(232,101,31,0)');
+    const g = ox.createRadialGradient(c, c, 0, c, c, W * .48);
+    g.addColorStop(0, `rgba(232,101,31,${.16 + energy * .3 + (1 - form) * .5})`); g.addColorStop(.55, `rgba(232,101,31,${.05 + energy * .08})`); g.addColorStop(1, 'rgba(232,101,31,0)');
     ox.fillStyle = g; ox.fillRect(0, 0, W, W);
-    ox.save(); ox.translate(c, c); ox.globalCompositeOperation = 'lighter'; ox.globalAlpha = .62;
-    LAYERS.forEach((L, i) => {
-      ox.save(); ox.rotate(flow * (i % 2 ? -.35 : .45));
-      blob(L, flow * 2.2 + i * 2, base * (1 - i * .07), energy);
-      const lg = ox.createRadialGradient(-base * .35, -base * .4, base * .1, 0, 0, base * 1.25);
-      lg.addColorStop(0, `rgba(${L.c[0]},${Math.min(1, L.a + .15)})`); lg.addColorStop(1, `rgba(${L.c[1]},${L.a})`);
-      ox.fillStyle = lg; ox.fill(); ox.restore();
-    });
-    ox.restore();
+    ox.globalCompositeOperation = 'lighter';
+    const bright = .62 + energy * .5;
+    for (const [a, b, strand] of links) {
+      const A = S[a], B = S[b], depth = (2 - A[2] - B[2]) / 4;       // 0 back .. 1 front
+      ox.lineWidth = strand ? 1.15 : .7;
+      ox.strokeStyle = `rgba(255,${105 + depth * 55 | 0},${30 + depth * 30 | 0},${(strand ? .1 + depth * .55 : .05 + depth * .3) * bright})`;
+      ox.beginPath(); ox.moveTo(A[0], A[1]); ox.lineTo(B[0], B[1]); ox.stroke();
+    }
+    for (let i = 0; i < SH; i++) {
+      const [x, y, z] = S[i], depth = (1 - z) / 2, p = P[i];
+      const tw = .6 + .4 * Math.sin(t * 3 * p.sp + p.ph);
+      const a = (.15 + depth * .75) * (.55 + bright * .6) * tw;
+      ox.fillStyle = `rgba(255,${190 + depth * 40 | 0},${130 + depth * 60 | 0},${Math.min(1, a)})`;
+      const r = (p.big ? 1.6 : 1) * (.6 + depth * .8) * (1 + bands[i % 3] * .6);
+      ox.beginPath(); ox.arc(x, y, r, 0, 6.283); ox.fill();
+      if (p.big && depth > .55) { ox.fillStyle = `rgba(255,140,60,${.1 * bright})`; ox.beginPath(); ox.arc(x, y, r * 3, 0, 6.283); ox.fill(); }
+    }
+    ox.globalCompositeOperation = 'source-over';
     if (seen && !still) requestAnimationFrame(drawOrb);
   }
   size(); addEventListener('resize', size);
@@ -1494,18 +1538,18 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   let busy = false;
   const loadLib = () => window.ElevenLabsClient ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.append(s); });
   const set = (txt, btnTxt) => { state.textContent = txt; if (btnTxt) label.textContent = btnTxt; };
-  const reset = msg => { convo = null; mode = 'idle'; frame.classList.remove('live'); set(msg || 'Live voice demo', 'Start talking'); };
+  const reset = msg => { convo = null; mode = 'idle'; formTo = 1; frame.classList.remove('live'); set(msg || 'Live voice demo', 'Start talking'); };
   btn.addEventListener('click', async () => {
     if (busy) return;
     if (convo) { busy = true; try { await convo.endSession(); } catch (e) {} busy = false; return reset('Thanks for trying it'); }
-    busy = true; set('Connecting…', 'Connecting…');
+    busy = true; formTo = .28; set('Connecting…', 'Connecting…');
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       await loadLib();
       convo = await window.ElevenLabsClient.Conversation.startSession({
         agentId: agent,
         connectionType: 'webrtc',
-        onConnect: () => { frame.classList.add('live'); mode = 'listening'; set('Listening…', 'End call'); },
+        onConnect: () => { frame.classList.add('live'); mode = 'listening'; formTo = 1; set('Listening…', 'End call'); },
         onDisconnect: () => { if (convo) reset('Call ended'); },
         onModeChange: m => { mode = m.mode === 'speaking' ? 'speaking' : 'listening'; set(mode === 'speaking' ? 'Speaking…' : 'Listening…'); },
         onError: () => {}
