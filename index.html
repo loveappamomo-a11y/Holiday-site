@@ -464,20 +464,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   .obj-svc { height: 220px; }
 }
 
-/* ---------- intro: phone waves, files and a forecast chart floating behind the copy ---------- */
-.intro { position: relative; isolation: isolate; }
-.intro-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.ia { position: absolute; width: clamp(200px, 22vw, 320px); height: clamp(200px, 22vw, 320px); }
-.ia-phone { left: 3%; top: 14%; }
-.ia-files { right: 3%; top: 10%; }
-.ia-chart { right: 8%; bottom: 8%; width: clamp(180px, 18vw, 260px); height: clamp(180px, 18vw, 260px); }
-@media (max-width: 1000px) {
-  .intro-art { opacity: .45; }
-  .ia { width: 190px; height: 190px; }
-  .ia-phone { left: -30px; top: 4%; }
-  .ia-files { right: -30px; top: auto; bottom: 18%; }
-  .ia-chart { display: none; }
-}
+/* ---------- intro: a circuit board routed toward the copy, data pulses running along it ---------- */
+.intro { position: relative; isolation: isolate; overflow: hidden; }
+.intro-art { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); }
+.intro-art canvas { width: 100%; height: 100%; display: block; }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -518,11 +510,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </section>
 
   <section id="intro" class="intro" aria-labelledby="i-h">
-    <div class="intro-art" aria-hidden="true">
-      <canvas class="obj3d ia ia-phone" data-3d="waves"></canvas>
-      <canvas class="obj3d ia ia-files" data-3d="sheets"></canvas>
-      <canvas class="obj3d ia ia-chart" data-3d="bars"></canvas>
-    </div>
+    <div class="intro-art" aria-hidden="true"><canvas id="intro-circuit"></canvas></div>
     <h2 id="i-h">Less time on the phone and in folders. More time on the work.</h2>
     <p class="lede">PocketStaffs sets up AI tools that take repetitive work off your plate: an agent that answers customer questions, search that finds any document in seconds, and forecasts that tell you when to staff up. Most go live in about two weeks.</p>
     <div class="actions">
@@ -772,7 +760,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     const STEPS = [0, 80, 150, 210, 260, 300, 330, 350];
     const groups = {
       '.hero-stats': ['div'],
-      '#intro': ['h2', '.lede', '.actions', '.expert-link', '.ia'],
+      '#intro': ['h2', '.lede', '.actions', '.expert-link'],
       '#industries': ['h2', '.sub', '.ind > li'],
       '#pricing': ['h2', '.sub', '.plan', '.plans-foot'],
       '#demo': ['h2', '.sub', '.demo-frame'],
@@ -1097,7 +1085,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   };
   document.querySelectorAll('canvas[data-3d]').forEach(cv => {
     const make = SHAPES[cv.dataset['3d']]; if (!make || !cv.getContext) return;
-    const S = make(), cx = cv.getContext('2d'); let W = 0, H = 0, rot = .6, last = 0, on = false, raf = 0, t = 0;
+    const S = make(), cx = cv.getContext('2d'), K = 'strong' in cv.dataset ? 1.7 : 1; let W = 0, H = 0, rot = .6, last = 0, on = false, raf = 0, t = 0;
     const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
     const draw = now => {
       const dt = Math.min(50, now - last || 16); last = now; if (!still) { rot += dt * S.spin; t += dt; } else t = 900;
@@ -1114,8 +1102,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         const depth = Math.max(.15, Math.min(1, (1.6 - z) / 2.6));
         if (c === 3) { const g = cx.createRadialGradient(x, y, 0, x, y, 16 * f); g.addColorStop(0, `rgba(${ORANGE},.35)`); g.addColorStop(1, `rgba(${ORANGE},0)`); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 16 * f, 0, 7); cx.fill();
           cx.fillStyle = `rgb(${ORANGE})`; cx.beginPath(); cx.arc(x, y, 4.2 * f, 0, 7); cx.fill(); continue; }
-        cx.fillStyle = c === 1 || c === 2 ? `rgba(${ORANGE},${(.8 * depth).toFixed(3)})` : `rgba(${INK},${(.34 * depth).toFixed(3)})`;
-        cx.beginPath(); cx.arc(x, y, (c === 2 ? 1.1 : 1.5) * f, 0, 7); cx.fill();
+        cx.fillStyle = c === 1 || c === 2 ? `rgba(${ORANGE},${Math.min(1, .8 * depth * K).toFixed(3)})` : `rgba(${INK},${Math.min(.75, .34 * depth * K).toFixed(3)})`;
+        cx.beginPath(); cx.arc(x, y, (c === 2 ? 1.1 : 1.5) * f * (K > 1 ? 1.25 : 1), 0, 7); cx.fill();
       }
       raf = on && !still ? requestAnimationFrame(draw) : 0;
     };
@@ -1123,6 +1111,198 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw); }).observe(cv);
     requestAnimationFrame(draw);
   });
+})();
+</script>
+<script>
+/* Intro circuit: PCB-style traces (straight runs + 45° jogs) from the edges and two chips, stopping short of the copy; orange data pulses travel them */
+(() => {
+  const sec = document.getElementById('intro'), cv = document.getElementById('intro-circuit');
+  if (!sec || !cv) return;
+  const cx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OR = '232,101,31', INK = '20,19,17';
+  let W = 0, H = 0, G = 24, traces = [], chips = [], base = null, pulses = [], flashes = [], live = false, last = 0, spawnT = 0;
+
+  const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+  function keepOut() {
+    const r = sec.getBoundingClientRect();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    sec.querySelectorAll('h2, .lede, .actions, .expert-link').forEach(e => {
+      const b = e.getBoundingClientRect();
+      x0 = Math.min(x0, b.left); y0 = Math.min(y0, b.top); x1 = Math.max(x1, b.right); y1 = Math.max(y1, b.bottom);
+    });
+    const p = W < 700 ? 14 : 44;
+    return { x0: x0 - r.left - p, y0: y0 - r.top - p, x1: x1 - r.left + p, y1: y1 - r.top + p };
+  }
+
+  function build() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = sec.clientWidth; H = sec.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    G = W < 700 ? 18 : 24;
+    const C = Math.floor(W / G), R = Math.floor(H / G), ox = (W - C * G) / 2, oy = (H - R * G) / 2;
+    const k = keepOut(), rnd = rng(7);
+    const used = new Set(), key = (c, r) => c + ',' + r;
+    const P = (c, r) => [ox + c * G, oy + r * G];
+    const blocked = (c, r) => {
+      if (c < 0 || r < 0 || c > C || r > R) return true;
+      const [x, y] = P(c, r);
+      return (x > k.x0 && x < k.x1 && y > k.y0 && y < k.y1) || used.has(key(c, r));
+    };
+    traces = []; chips = [];
+
+    // chips sit in the side margins when there is room for them
+    const sideW = k.x0;
+    if (sideW > 220) {
+      [[0.5 * sideW, 0.36], [W - 0.5 * sideW, 0.62]].forEach(([x, fy]) => {
+        const n = 4, c0 = Math.round((x - ox) / G) - 2, r0 = Math.round((H * fy - oy) / G) - 2;
+        for (let c = c0 - 1; c <= c0 + n + 1; c++) for (let r = r0 - 1; r <= r0 + n + 1; r++) used.add(key(c, r));
+        chips.push({ c0, r0, n, x: ox + c0 * G, y: oy + r0 * G, s: n * G, glow: 0 });
+      });
+    }
+
+    function route(c, r, mx, my, maxLen, chip) {
+      const pts = [[c, r]];
+      if (blocked(c, r)) return;
+      used.add(key(c, r));
+      let dx = mx, dy = my, run = 0, len = 0, jog = 0;
+      while (len < maxLen) {
+        if (jog === 0 && run > 2 && rnd() < .22) { jog = 1 + Math.floor(rnd() * 3); const s = rnd() < .5 ? 1 : -1; dx = mx || s; dy = my || s; }
+        let nc = c + dx, nr = r + dy;
+        if (blocked(nc, nr)) {
+          if (jog) { jog = 0; dx = mx; dy = my; nc = c + dx; nr = r + dy; if (blocked(nc, nr)) break; }
+          else break;
+        }
+        c = nc; r = nr; used.add(key(c, r)); len++; run++;
+        const lp = pts[pts.length - 1], pp = pts[pts.length - 2];
+        if (pp && (lp[0] - pp[0]) === dx && (lp[1] - pp[1]) === dy) pts[pts.length - 1] = [c, r]; else pts.push([c, r]);
+        if (jog && --jog === 0) { dx = mx; dy = my; run = 0; }
+      }
+      if (len < 3) return;
+      const xy = pts.map(([a, b]) => P(a, b));
+      let L = 0; const seg = [0];
+      for (let i = 1; i < xy.length; i++) { L += Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]); seg.push(L); }
+      traces.push({ xy, seg, L, chip });
+    }
+
+    // pins: traces leave every chip side
+    chips.forEach(ch => {
+      for (let i = 1; i < ch.n; i++) {
+        route(ch.c0 + i, ch.r0 - 1, 0, -1, 4 + rnd() * 10 | 0, ch);
+        route(ch.c0 + i, ch.r0 + ch.n + 1, 0, 1, 4 + rnd() * 10 | 0, ch);
+        route(ch.c0 - 1, ch.r0 + i, -1, 0, 4 + rnd() * 14 | 0, ch);
+        route(ch.c0 + ch.n + 1, ch.r0 + i, 1, 0, 4 + rnd() * 14 | 0, ch);
+      }
+    });
+    // edge traces heading for the copy
+    const target = Math.min(90, Math.round(W * H / (W < 700 ? 9000 : 11000)));
+    for (let a = 0; a < target * 4 && traces.length < target + chips.length * 12; a++) {
+      const side = rnd();
+      if (side < .36) route(0, rnd() * R | 0, 1, 0, 60, null);
+      else if (side < .72) route(C, rnd() * R | 0, -1, 0, 60, null);
+      else if (side < .86) route(rnd() * C | 0, 0, 0, 1, 60, null);
+      else route(rnd() * C | 0, R, 0, -1, 60, null);
+    }
+
+    // static layer
+    base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
+    const b = base.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    b.fillStyle = `rgba(${INK},.07)`;
+    for (let c = 0; c <= C; c += 2) for (let r = 0; r <= R; r += 2) { const [x, y] = P(c, r); b.fillRect(x - .6, y - .6, 1.2, 1.2); }
+    b.lineJoin = 'round'; b.lineCap = 'round';
+    traces.forEach(t => {
+      b.strokeStyle = `rgba(${INK},${W < 700 ? .13 : .17})`; b.lineWidth = 1.25;
+      b.beginPath(); t.xy.forEach(([x, y], i) => i ? b.lineTo(x, y) : b.moveTo(x, y)); b.stroke();
+      const [ex, ey] = t.xy[t.xy.length - 1];
+      b.fillStyle = '#ffffff'; b.strokeStyle = `rgba(${INK},.38)`; b.lineWidth = 1.2;
+      b.beginPath(); b.arc(ex, ey, 3.2, 0, 7); b.fill(); b.stroke();
+    });
+    chips.forEach(ch => {
+      b.strokeStyle = `rgba(${INK},.5)`; b.lineWidth = 1.3;
+      for (let i = 1; i < ch.n; i++) {
+        const o = i * G;
+        [[ch.x + o, ch.y, ch.x + o, ch.y - G + 3], [ch.x + o, ch.y + ch.s, ch.x + o, ch.y + ch.s + G - 3],
+         [ch.x, ch.y + o, ch.x - G + 3, ch.y + o], [ch.x + ch.s, ch.y + o, ch.x + ch.s + G - 3, ch.y + o]]
+          .forEach(([a, c, d, e]) => { b.beginPath(); b.moveTo(a, c); b.lineTo(d, e); b.stroke(); });
+      }
+      b.fillStyle = '#ffffff'; b.strokeStyle = `rgba(${INK},.55)`; b.lineWidth = 1.4;
+      b.beginPath(); b.roundRect(ch.x, ch.y, ch.s, ch.s, 8); b.fill(); b.stroke();
+      b.strokeStyle = `rgba(${INK},.14)`; b.beginPath(); b.roundRect(ch.x + 10, ch.y + 10, ch.s - 20, ch.s - 20, 5); b.stroke();
+      b.fillStyle = `rgba(${INK},.6)`; b.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      b.textAlign = 'center'; b.fillText('AI', ch.x + ch.s / 2, ch.y + ch.s - 16);
+      b.beginPath(); b.arc(ch.x + 10, ch.y + 10, 2, 0, 7); b.fill();
+    });
+    pulses = []; flashes = [];
+    if (still) { for (let i = 0; i < 10; i++) spawn(.3 + Math.random() * .6); }
+    draw(0);
+  }
+
+  function at(t, d) {
+    d = Math.max(0, Math.min(t.L, d));
+    let i = 1; while (i < t.seg.length - 1 && t.seg[i] < d) i++;
+    const a = t.xy[i - 1], b = t.xy[i], f = (d - t.seg[i - 1]) / ((t.seg[i] - t.seg[i - 1]) || 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+
+  function spawn(p0) {
+    if (!traces.length) return;
+    const t = traces[Math.random() * traces.length | 0];
+    // chip traces flow out of the chip, edge traces flow in toward the copy
+    pulses.push({ t, d: (p0 || 0) * t.L, v: .09 + Math.random() * .1, tail: 46 + Math.random() * 40 });
+  }
+
+  function draw(dt) {
+    cx.clearRect(0, 0, W, H);
+    if (base) cx.drawImage(base, 0, 0, W, H);
+    cx.lineCap = 'round';
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i]; p.d += p.v * dt;
+      const t = p.t, n = 14;
+      for (let j = n; j >= 0; j--) {
+        const [x, y] = at(t, p.d - p.tail * j / n), a = (1 - j / n);
+        cx.fillStyle = `rgba(${OR},${.85 * a * a})`;
+        cx.beginPath(); cx.arc(x, y, 1 + 1.4 * a, 0, 7); cx.fill();
+      }
+      const [hx, hy] = at(t, p.d);
+      const g = cx.createRadialGradient(hx, hy, 0, hx, hy, 12);
+      g.addColorStop(0, `rgba(${OR},.45)`); g.addColorStop(1, `rgba(${OR},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(hx, hy, 12, 0, 7); cx.fill();
+      if (p.d - p.tail > t.L) pulses.splice(i, 1);
+      else if (!p.hit && p.d >= t.L) { p.hit = 1; flashes.push({ x: t.xy[t.xy.length - 1][0], y: t.xy[t.xy.length - 1][1], a: 1 }); if (t.chip) t.chip.glow = 1; }
+    }
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i]; f.a -= dt / 700;
+      if (f.a <= 0) { flashes.splice(i, 1); continue; }
+      cx.strokeStyle = `rgba(${OR},${f.a})`; cx.lineWidth = 1.4;
+      cx.beginPath(); cx.arc(f.x, f.y, 3.2 + (1 - f.a) * 9, 0, 7); cx.stroke();
+      cx.fillStyle = `rgba(${OR},${f.a})`; cx.beginPath(); cx.arc(f.x, f.y, 2.2, 0, 7); cx.fill();
+    }
+    chips.forEach(ch => {
+      ch.glow = Math.max(.25, ch.glow - dt / 900);
+      const mx = ch.x + ch.s / 2, my = ch.y + ch.s / 2 - 6, r = 9;
+      const g = cx.createRadialGradient(mx, my, 0, mx, my, 34);
+      g.addColorStop(0, `rgba(${OR},${.35 * ch.glow})`); g.addColorStop(1, `rgba(${OR},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 34, 0, 7); cx.fill();
+      cx.fillStyle = `rgba(${OR},${.55 + .45 * ch.glow})`;
+      cx.beginPath(); cx.roundRect(mx - r, my - r, 2 * r, 2 * r, 4); cx.fill();
+    });
+  }
+
+  function loop(now) {
+    if (!live) return;
+    const dt = Math.min(50, now - (last || now)); last = now;
+    spawnT -= dt;
+    if (spawnT <= 0 && pulses.length < (W < 700 ? 8 : 18)) { spawn(); spawnT = 140 + Math.random() * 220; }
+    draw(dt);
+    requestAnimationFrame(loop);
+  }
+
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 120); }).observe(sec);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
+  if (!still) new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !live) { live = true; last = 0; requestAnimationFrame(loop); } else if (!e.isIntersecting) live = false;
+  }).observe(sec);
 })();
 </script>
 </body>
