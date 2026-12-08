@@ -1,0 +1,183 @@
+{
+  "id": "salon",
+  "name": "Main Street Salon",
+  "short": "Main Street",
+  "kind": "Hair salon",
+  "city": "Sun Prairie, WI",
+  "phone": "(608) 555-0176",
+  "accent": "#a8436a",
+  "headline": "Cuts, color and blowouts on Main Street.",
+  "intro": "A small salon with four chairs. Book online or by chat, and we text you to confirm.",
+  "cta": "Book an appointment",
+  "greeting": "Hi, I'm the Main Street Salon assistant. Ask me about prices, hours, or book an appointment.",
+  "chips": [
+    "How much is a color?",
+    "Are you open Sunday?",
+    "Can I book a haircut Saturday?"
+  ],
+  "hours": "Tuesday to Friday, 9 am to 7 pm. Saturday, 8 am to 3 pm. Closed Sunday and Monday.",
+  "emergency": "",
+  "area": "We're on Main Street in downtown Sun Prairie, with free parking behind the building.",
+  "booking": "Tell us your name, phone, the service you want and a day and time that works. We text you to confirm, usually within a few hours.",
+  "payment": "We take cards and cash. Tips can go on the card.",
+  "services": [
+    {
+      "name": "Women's cut",
+      "desc": "Wash, cut and style.",
+      "price": "$48"
+    },
+    {
+      "name": "Men's cut",
+      "desc": "Clipper or scissor cut, with a hot towel finish.",
+      "price": "$28"
+    },
+    {
+      "name": "Color",
+      "desc": "All-over color, roots to ends.",
+      "price": "From $85"
+    },
+    {
+      "name": "Highlights",
+      "desc": "Partial or full foils.",
+      "price": "From $110"
+    },
+    {
+      "name": "Blowout",
+      "desc": "Wash and blow-dry style.",
+      "price": "$35"
+    },
+    {
+      "name": "Kids' cut",
+      "desc": "Ages 12 and under.",
+      "price": "$20"
+    }
+  ],
+  "faq": [
+    {
+      "q": "How much is a haircut?",
+      "a": "A women's cut is $48, a men's cut is $28 and a kids' cut (12 and under) is $20. Want me to book you in?",
+      "keys": [
+        "haircut",
+        "cut cost",
+        "how much is a cut",
+        "trim",
+        "men's",
+        "mens",
+        "women's",
+        "kids"
+      ],
+      "offer": true
+    },
+    {
+      "q": "How much is color?",
+      "a": "All-over color starts at $85 and highlights start at $110. The final price depends on hair length and thickness. Want me to book you in?",
+      "keys": [
+        "color",
+        "colour",
+        "dye",
+        "highlight",
+        "balayage",
+        "foils",
+        "gray",
+        "grey",
+        "roots"
+      ],
+      "offer": true
+    },
+    {
+      "q": "What are your hours?",
+      "a": "We're open Tuesday to Friday, 9 am to 7 pm, and Saturday, 8 am to 3 pm. We're closed Sunday and Monday.",
+      "keys": [
+        "hours",
+        "open",
+        "close",
+        "sunday",
+        "monday",
+        "saturday",
+        "weekend",
+        "when are you"
+      ]
+    },
+    {
+      "q": "Do you take walk-ins?",
+      "a": "Yes, when a chair is open. Booking ahead is the safest way to get in, especially on Saturdays.",
+      "keys": [
+        "walk in",
+        "walk-in",
+        "walkin",
+        "no appointment",
+        "just come"
+      ]
+    },
+    {
+      "q": "What is your cancellation policy?",
+      "a": "Please give us 24 hours' notice to cancel or move an appointment, so we can offer the time to someone else.",
+      "keys": [
+        "cancel",
+        "reschedule",
+        "move my appointment",
+        "late",
+        "no show"
+      ]
+    },
+    {
+      "q": "Where are you?",
+      "a": "We're on Main Street in downtown Sun Prairie, with free parking behind the building.",
+      "keys": [
+        "where",
+        "address",
+        "parking",
+        "located",
+        "location",
+        "directions"
+      ]
+    },
+    {
+      "q": "How do I pay?",
+      "a": "We take cards and cash, and tips can go on the card.",
+      "keys": [
+        "pay",
+        "payment",
+        "card",
+        "cash",
+        "tip"
+      ]
+    },
+    {
+      "q": "How much is a blowout?",
+      "a": "A blowout is $35, including a wash. Want me to book you in?",
+      "keys": [
+        "blowout",
+        "blow out",
+        "blow-dry",
+        "blow dry",
+        "style only"
+      ],
+      "offer": true
+    }
+  ],
+  "fields": [
+    {
+      "key": "name",
+      "label": "Name",
+      "ask": "Happy to book that. What's your name?"
+    },
+    {
+      "key": "phone",
+      "label": "Phone",
+      "ask": "Thanks, {name}. What's a good number to text you a confirmation?",
+      "type": "phone"
+    },
+    {
+      "key": "service",
+      "label": "Service",
+      "ask": "Which service would you like? For example a cut, color or blowout."
+    },
+    {
+      "key": "when",
+      "label": "Preferred time",
+      "ask": "What day and time works best for you?"
+    }
+  ],
+  "done": "We'll text you to confirm, usually within a few hours."
+}

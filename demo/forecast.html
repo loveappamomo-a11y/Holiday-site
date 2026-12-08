@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting demo — PocketStaffs</title>
+<meta name="description" content="Try a sales forecast in your browser: see the next 8 weeks for a sample bakery or diner, or upload your own CSV. Busy days, likely range and suggested staffing.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://pocketstaffs.com/demo/forecast.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --fg: #141311; --muted: #5f5a53; --dim: #6f6a63;
+  --line: rgba(20,19,17,.12); --line-2: rgba(20,19,17,.2);
+  --accent: #e8651f;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", "Times New Roman", serif;
+  --gx: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+html { background: var(--bg); color: var(--fg); }
+body { font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+::selection { background: var(--accent); color: #ffffff; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--muted); letter-spacing: -.02em; }
+p { text-wrap: pretty; }
+.num, .money { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header */
+.header { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "logo toggle upload"; align-items: center; gap: 12px 16px; padding: 20px var(--gx); border-bottom: 1px solid var(--line); }
+.logo { grid-area: logo; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 21px; letter-spacing: -.035em; justify-self: start; line-height: 1; min-height: 44px; }
+.logo svg { width: 32px; height: 21px; flex-shrink: 0; margin-top: -2px; }
+.hdr-up { grid-area: upload; justify-self: end; }
+
+/* buttons, pills */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 20px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; border: 0; cursor: pointer; transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease); }
+.btn .arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; transition: transform .35s var(--ease); }
+.btn .arrow svg { width: 14px; height: 14px; }
+.btn:hover .arrow { transform: rotate(-45deg); }
+.btn:active { transform: scale(.98); }
+.btn-solid { background: var(--fg); color: #ffffff; }
+.btn-solid .arrow { background: #ffffff; color: var(--fg); }
+.btn-solid:hover { background: #000; }
+.btn-ghost { border: 1px solid var(--line-2); color: var(--fg); background: rgba(20,19,17,.04); padding: 0 18px; }
+.btn-ghost:hover { border-color: rgba(20,19,17,.4); background: rgba(20,19,17,.08); }
+.btn-ghost svg { width: 16px; height: 16px; }
+.label-short { display: none; }
+
+.tabs { grid-area: toggle; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(20,19,17,.03); border: 1px solid var(--line); max-width: 100%; min-width: 0; }
+.tabs button { font: inherit; font-size: 14px; color: #3b3833; background: none; border: 0; padding: 0 18px; min-height: 44px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .3s, color .3s; }
+.tabs button:hover { color: #000; }
+.tabs button[aria-pressed="true"] { background: var(--fg); color: #ffffff; }
+.tabs button.file { max-width: 220px; }
+.tabs button[hidden] { display: none; }
+
+/* intro */
+main { padding: 0 var(--gx) 72px; }
+.intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 40px; flex-wrap: wrap; padding: clamp(36px, 6vw, 72px) 0 28px; }
+.eyebrow { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+h1 { font-weight: 500; font-size: clamp(36px, 5vw, 68px); line-height: 1; letter-spacing: -.045em; margin-top: 14px; max-width: 16ch; text-wrap: balance; }
+h1 em { font-size: 1.06em; }
+.biz { max-width: 26rem; }
+.biz-name { font-size: 20px; font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.biz-meta { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+.err { margin-bottom: 16px; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(179,38,30,.3); background: rgba(179,38,30,.05); color: #8f1f18; font-size: 14.5px; }
+.err[hidden] { display: none; }
+
+/* cards */
+.card { border: 1px solid var(--line); border-radius: 28px; padding: 28px; background: linear-gradient(180deg, rgba(20,19,17,.03), rgba(20,19,17,.008)); min-width: 0; }
+.card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; }
+.card h2 { font-size: 22px; font-weight: 500; letter-spacing: -.025em; }
+.k { font-size: 13px; color: var(--dim); }
+.grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-top: 16px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+
+/* chart */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 0; border-top: 2px solid var(--fg); }
+.sw.daily { border-top: 1.5px solid rgba(20,19,17,.3); }
+.sw.fc { border-top: 2px solid var(--accent); }
+.sw.fcavg { border-top: 2px dashed var(--accent); }
+.sw.band { height: 10px; border: 0; border-radius: 3px; background: rgba(232,101,31,.2); }
+.chart { position: relative; margin-top: 18px; touch-action: pan-y; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg:focus-visible { outline-offset: 6px; }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--dim); }
+.tip { position: absolute; top: 0; left: 0; pointer-events: none; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.4; box-shadow: 0 10px 30px rgba(20,19,17,.12); white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.tip.on { opacity: 1; }
+.tip b { font-weight: 500; display: block; }
+.tip .v { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
+.tip .v.fc { color: #c4500f; }
+.tip span { display: block; }
+.tip .rg, .tip .h { color: var(--muted); }
+.tip .h { color: #c4500f; }
+
+/* summary */
+.summary { margin-top: 14px; }
+.summary p { font-size: 18px; line-height: 1.5; letter-spacing: -.01em; color: #2b2925; }
+.summary p + p { margin-top: 10px; }
+.summary strong { font-weight: 500; color: var(--fg); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.stats div { font-size: 13px; color: var(--dim); }
+.stats strong { display: block; font-size: 26px; font-weight: 400; letter-spacing: -.035em; color: var(--fg); white-space: nowrap; }
+
+/* table */
+.weeks { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20,19,17,.03); margin-top: 14px; max-width: 100%; }
+.weeks button { font: inherit; font-size: 13.5px; color: #3b3833; background: none; border: 0; padding: 0 14px; min-height: 40px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .3s, color .3s; }
+.weeks button[aria-pressed="true"] { background: var(--fg); color: #fff; }
+.weeks button[hidden], .weeks[hidden] { display: none; }
+.tbl-wrap { overflow-x: auto; margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+caption { text-align: left; font-size: 13px; color: var(--dim); padding-bottom: 8px; }
+th { font-weight: 500; font-size: 12.5px; color: var(--dim); text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line-2); }
+td { padding: 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th + th, td + td { padding-left: 14px; }
+.r { text-align: right; }
+td .sub { display: block; font-size: 12.5px; color: var(--dim); }
+td .hol { display: block; font-size: 12.5px; color: #c4500f; }
+td.staff { font-size: 17px; font-weight: 500; }
+tr.peak td.staff { color: #c4500f; }
+tr.closed td { color: var(--dim); }
+.note { margin-top: 14px; font-size: 13.5px; color: var(--dim); }
+
+/* how + cta */
+.how { padding: 22px 28px; border-radius: 22px; border: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.how strong { color: var(--fg); font-weight: 500; }
+.cta { margin-top: 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; flex-wrap: wrap; padding-top: 40px; border-top: 1px solid var(--line); }
+.cta h2 { font-weight: 500; font-size: clamp(32px, 4vw, 52px); line-height: 1.04; letter-spacing: -.04em; max-width: 16ch; }
+.cta p { color: var(--muted); margin-top: 12px; max-width: 32rem; }
+.cta-actions { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.home-link { font-size: 14px; color: var(--muted); min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+.home-link:hover { color: var(--fg); text-decoration-color: var(--accent); }
+.sample-note { margin-top: 28px; font-size: 13px; color: var(--dim); }
+
+.appear { animation: rise .8s var(--ease) both; animation-delay: var(--d, 0s); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.chart .fc-line, .chart .fc-band { animation: fade .6s ease both; }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .header { grid-template-columns: 1fr auto; grid-template-areas: "logo upload" "toggle toggle"; padding-top: 14px; padding-bottom: 14px; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1 1 0; padding: 0 10px; min-width: 0; }
+  .tabs button.file { max-width: none; }
+  .label-long { display: none; } .label-short { display: inline; }
+}
+@media (max-width: 520px) {
+  .card { padding: 20px; border-radius: 22px; }
+  .how { padding: 18px 20px; }
+  .summary p { font-size: 16.5px; }
+  .stats strong { font-size: 22px; }
+  table { font-size: 14px; }
+  th + th, td + td { padding-left: 10px; }
+  .cta-actions .btn { width: 100%; justify-content: space-between; }
+  .weeks { display: flex; }
+  .weeks button { flex: 1 1 0; padding: 0 8px; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <a href="/" class="logo" aria-label="PocketStaffs home">
+    <svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>pocketstaffs
+  </a>
+  <div class="tabs" role="group" aria-label="Choose a business">
+    <button type="button" data-biz="bakery" aria-pressed="true">Sunrise Bakery</button>
+    <button type="button" data-biz="diner" aria-pressed="false">Main Street Diner</button>
+    <button type="button" data-biz="upload" class="file" aria-pressed="false" hidden></button>
+  </div>
+  <div class="hdr-up">
+    <button type="button" class="btn btn-ghost" id="upBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10"/></svg><span class="label-long">Upload your own CSV</span><span class="label-short">Upload CSV</span></button>
+    <input type="file" id="file" accept=".csv,text/csv" class="sr" tabindex="-1" aria-label="Upload a CSV of daily sales">
+  </div>
+</header>
+
+<main>
+  <section class="intro appear" aria-labelledby="h1">
+    <div>
+      <p class="eyebrow">Forecasting demo</p>
+      <h1 id="h1">Your next 8 weeks of sales, <em>forecast.</em></h1>
+    </div>
+    <div class="biz" aria-live="polite">
+      <p class="biz-name" id="bizName">Sunrise Bakery</p>
+      <p class="biz-meta" id="bizMeta">Sun Prairie, WI · made-up sample data</p>
+    </div>
+  </section>
+
+  <p class="err" id="err" role="alert" hidden></p>
+
+  <section class="card appear" style="--d:.08s" aria-labelledby="chart-h">
+    <div class="card-h">
+      <h2 id="chart-h">Past sales and the next 8 weeks</h2>
+      <ul class="legend" aria-label="Legend">
+        <li><span class="sw daily"></span>Daily sales</li>
+        <li><span class="sw"></span>7-day average</li>
+        <li><span class="sw fc"></span>Forecast</li>
+        <li><span class="sw fcavg"></span>Forecast average</li>
+        <li><span class="sw band"></span>Likely range</li>
+      </ul>
+    </div>
+    <div class="chart" id="chart">
+      <div class="tip" id="tip" aria-hidden="true"></div>
+    </div>
+    <p class="sr" id="chartDesc" aria-live="polite"></p>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+    <section class="card appear" style="--d:.14s" aria-labelledby="sum-h">
+      <h2 id="sum-h">What to expect</h2>
+      <div class="summary" id="summary"></div>
+      <div class="stats">
+        <div>Next 7 days<strong id="stWeek">–</strong></div>
+        <div>Next 8 weeks<strong id="st8">–</strong></div>
+      </div>
+    </section>
+    <p class="how"><strong>How this works.</strong> We draw a straight trend line through your sales, learn how each weekday usually compares to it, and check how last year's holidays went. The forecast multiplies those together. The likely range comes from how far real days have strayed from the pattern lately. Everything runs in your browser.</p>
+    </div>
+
+    <section class="card appear" style="--d:.2s" aria-labelledby="tbl-h">
+      <div class="card-h">
+        <h2 id="tbl-h">Prep and staffing</h2>
+      </div>
+      <div class="weeks" role="group" aria-label="Choose a week">
+        <button type="button" data-w="next" aria-pressed="true">Next 7 days</button>
+        <button type="button" data-w="peak" aria-pressed="false" id="peakBtn">Busiest week</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption id="tblCap"></caption>
+          <thead><tr><th scope="col">Day</th><th scope="col" class="r">Expected sales</th><th scope="col" class="r">Staff</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note" id="staffNote"></p>
+    </section>
+  </div>
+
+
+  <section class="cta" aria-labelledby="cta-h">
+    <div>
+      <h2 id="cta-h">Want this on your own sales?</h2>
+      <p>We connect it to your point of sale, check it weekly, and send you a short plan for busy days and staffing.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid">Book a free call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+      <a href="/" class="home-link">Back to pocketstaffs.com</a>
+    </div>
+  </section>
+  <p class="sample-note">Sunrise Bakery and Main Street Diner are made-up businesses with generated sample data. Uploaded files are read in your browser and never sent anywhere.</p>
+</main>
+
+<script>
+(() => {
+'use strict';
+const BIZ = {
+  bakery: { name: 'Sunrise Bakery', meta: 'Sun Prairie, WI · made-up sample data', file: 'bakery-sales.csv', sps: 450 },
+  diner:  { name: 'Main Street Diner', meta: 'Made-up sample data', file: 'diner-sales.csv', sps: 400 }
+};
+const H = 8 * 7;               // forecast horizon in days
+const DAY = 864e5;
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WDS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ---------- dates: whole-day numbers built from y/m/d parts (never parsed as UTC strings) ----------
+const dn = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY);
+const parts = n => { const u = new Date(n * DAY); return { y: u.getUTCFullYear(), m: u.getUTCMonth() + 1, d: u.getUTCDate() }; };
+const wday = n => ((n + 4) % 7 + 7) % 7;  // 1970-01-01 was a Thursday
+const fmtShort = n => { const p = parts(n); return MON[p.m - 1] + ' ' + p.d; };
+const fmtLong = n => WDS[wday(n)] + ', ' + fmtShort(n);
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const moneyR = v => '$' + (Math.round(v / 10) * 10).toLocaleString('en-US');
+const range = (lo, hi) => moneyR(lo) + '–' + moneyR(hi).slice(1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function parseDate(s) {
+  s = s.trim().replace(/^"|"$/g, '');
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/))) { mo = +m[1]; d = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+  else return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1990 || y > 2100) return null;
+  const n = dn(y, mo, d), p = parts(n);
+  return p.m === mo && p.d === d ? n : null;
+}
+function parseMoney(s) {
+  s = s.trim().replace(/^"|"$/g, '').replace(/[$,\s]/g, '').replace(/USD/i, '');
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  const v = parseFloat(s);
+  return v >= 0 ? v : null;
+}
+function splitLine(line, sep) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (c === sep && !q) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+// Forgiving CSV reader: returns { rows: [{d, v}], skipped } or { error }
+function readCSV(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r\n|\n|\r/).filter(l => l.trim() !== '');
+  if (!lines.length) return { error: 'That file looks empty.' };
+  const first = lines[0];
+  const sep = [',', ';', '\t'].map(s => [s, splitLine(first, s).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const head = splitLine(first, sep).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+  let di = head.findIndex(h => /^(date|day)\b/.test(h) || h === 'date' || h === 'day');
+  let si = head.findIndex(h => /^(sales|revenue|amount|total)\b/.test(h) || /(sales|revenue)/.test(h));
+  let start = 1;
+  if (di < 0 || si < 0) {
+    const cells = splitLine(first, sep);
+    if (cells.length >= 2 && parseDate(cells[0]) != null && parseMoney(cells[1]) != null) { di = 0; si = 1; start = 0; }
+    else return { error: 'We couldn’t find a date column and a sales column. Use a header row like “date,sales” (“day”, “revenue” or “amount” also work).' };
+  }
+  const map = new Map(); let skipped = 0;
+  for (let i = start; i < lines.length; i++) {
+    const c = splitLine(lines[i], sep);
+    const d = c[di] != null ? parseDate(c[di]) : null;
+    const v = c[si] != null ? parseMoney(c[si]) : null;
+    if (d == null || v == null) { skipped++; continue; }
+    map.set(d, (map.get(d) || 0) + v);   // several rows on one day are added up
+  }
+  const rows = [...map].map(([d, v]) => ({ d, v })).sort((a, b) => a.d - b.d);
+  if (rows.length < 40 || rows[rows.length - 1].d - rows[0].d < 55) {
+    return { error: `We need at least 8 weeks of daily sales to make a forecast. This file has ${rows.length} usable day${rows.length === 1 ? '' : 's'}${skipped ? ` (${skipped} row${skipped === 1 ? '' : 's'} skipped)` : ''}.` };
+  }
+  return { rows, skipped };
+}
+
+// ---------- holidays by rule ----------
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return dn(y, mo, da);
+}
+function nthWeekday(y, m, w, nth) { const f = dn(y, m, 1); return f + ((w - wday(f)) + 7) % 7 + 7 * (nth - 1); }
+function holidaysForYear(y) {
+  const tg = nthWeekday(y, 11, 4, 4), ea = easter(y), md = nthWeekday(y, 5, 0, 2);
+  return [
+    [dn(y, 1, 1), 'nyd', 'New Year’s Day'], [dn(y, 2, 14), 'val', 'Valentine’s Day'],
+    [ea - 1, 'eas-sat', 'Saturday before Easter'], [ea, 'eas', 'Easter'],
+    [md - 1, 'mom-sat', 'Saturday before Mother’s Day'], [md, 'mom', 'Mother’s Day'],
+    [tg - 1, 'tg-eve', 'Day before Thanksgiving'], [tg, 'tg', 'Thanksgiving'], [tg + 1, 'tg-fri', 'Day after Thanksgiving'],
+    [dn(y, 12, 20), 'x20', 'Christmas week'], [dn(y, 12, 21), 'x21', 'Christmas week'], [dn(y, 12, 22), 'x22', 'Christmas week'],
+    [dn(y, 12, 23), 'x23', 'Christmas week'], [dn(y, 12, 24), 'xeve', 'Christmas Eve'], [dn(y, 12, 25), 'xmas', 'Christmas Day'],
+    [dn(y, 12, 31), 'nye', 'New Year’s Eve']
+  ];
+}
+function holidayMap(from, to) {
+  const m = new Map();
+  for (let y = parts(from).y; y <= parts(to).y; y++)
+    for (const [d, key, name] of holidaysForYear(y)) if (d >= from && d <= to) m.set(d, { key, name });
+  return m;
+}
+
+// ---------- the model ----------
+function forecast(rows) {
+  const first = rows[0].d, last = rows[rows.length - 1].d;
+  const byDay = new Map(rows.map(r => [r.d, r.v]));
+  const hol = holidayMap(first, last + H);
+  const mean = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+
+  // weekdays the business is open (any sales in the last 8 weeks)
+  const open = Array(7).fill(false);
+  rows.forEach(r => { if (r.d > last - 56 && r.v > 0) open[wday(r.d)] = true; });
+  const normal = rows.filter(r => !hol.has(r.d) && r.v > 0 && open[wday(r.d)]);
+
+  // 1. trend: least-squares line through daily sales (x = days before the last day)
+  const xs = normal.map(r => r.d - last), ys = normal.map(r => r.v);
+  const mx = mean(xs), my = mean(ys);
+  let sxy = 0, sxx = 0;
+  xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; });
+  let b = sxx ? sxy / sxx : 0, a = my - b * mx;
+  const maxB = 0.4 * Math.max(a, my * 0.5) / 365;           // keep growth within ±40% a year
+  if (Math.abs(b) > maxB) { b = Math.sign(b) * maxB; a = my - b * mx; }
+  const trend = d => Math.max(0, a + b * (d - last));
+
+  // 2. rough weekday factors over all data, 3. light month factors if a full year is covered
+  const dowOf = src => {
+    const acc = Array.from({ length: 7 }, () => []);
+    src.forEach(r => acc[wday(r.d)].push(r.ratio));
+    const f = acc.map((l, i) => (open[i] && l.length ? mean(l) : 0));
+    const avg = mean(f.filter((x, i) => open[i]));
+    return f.map(x => (avg ? x / avg : 0));
+  };
+  const dow0 = dowOf(normal.map(r => ({ d: r.d, ratio: r.v / trend(r.d) })));
+  let month = Array(12).fill(1), seasonal = false;
+  if (last - first >= 364) {
+    const acc = Array.from({ length: 12 }, () => []);
+    normal.forEach(r => acc[parts(r.d).m - 1].push(r.v / (trend(r.d) * dow0[wday(r.d)])));
+    const raw = acc.map(l => (l.length >= 14 ? mean(l) : null));
+    const have = raw.filter(x => x != null);
+    if (have.length >= 12) {
+      const avg = mean(have);
+      month = raw.map(x => 1 + 0.6 * (x / avg - 1));      // shrink toward 1: a light touch
+      seasonal = true;
+    }
+  }
+  const mf = d => month[parts(d).m - 1];
+  // 4. weekday factors from the last 26 weeks, with trend and season taken out
+  const dow = dowOf(normal.filter(r => r.d > last - 182).map(r => ({ d: r.d, ratio: r.v / (trend(r.d) * mf(r.d)) })));
+  const fit = d => trend(d) * dow[wday(d)] * mf(d);
+
+  // 5. how far real days strayed from the pattern lately
+  const resid = normal.filter(r => r.d > last - 84).map(r => r.v / fit(r.d) - 1).filter(Number.isFinite);
+  const rm = mean(resid);
+  const sigma = Math.max(0.04, Math.sqrt(mean(resid.map(x => (x - rm) ** 2))));
+
+  // 6. holiday factors: last time each holiday showed up in the data, actual / expected
+  const hf = {};
+  [...hol].filter(([d]) => d >= first && d <= last).sort((x, y) => x[0] - y[0]).forEach(([d, h]) => {
+    const e = fit(d);
+    if (byDay.has(d)) {
+      const v = byDay.get(d);
+      if (v === 0) hf[h.key] = 0;
+      else if (e > 0) hf[h.key] = v / e;
+    } else if (byDay.has(d - 1) && byDay.has(d + 1) && open[wday(d)]) {
+      hf[h.key] = 0;                                       // a missing row between open days: closed
+    }
+  });
+
+  const out = [];
+  for (let d = last + 1; d <= last + H; d++) {
+    const h = hol.get(d);
+    const known = h && h.key in hf;
+    const f = fit(d) * (known ? hf[h.key] : 1);
+    const s = sigma * (known ? 1.5 : 1) * 1.28;
+    out.push({ d, f, lo: Math.max(0, f * (1 - s)), hi: f * (1 + s), hol: known ? h.name : null, closed: f === 0, off: f === 0 && !known });
+  }
+  const recent = rows.filter(r => r.d > last - 56);
+  const avgWeek = recent.reduce((s, r) => s + r.v, 0) / 8;
+  const avgDay = mean(rows.filter(r => r.d > last - 56 && r.v > 0).map(r => r.v));
+  return { rows, byDay, first, last, out, dow, sigma, seasonal, avgWeek, avgDay, hf };
+}
+
+// ---------- state ----------
+const state = { biz: 'bakery', data: {}, model: null, week: 'next', upload: null };
+const $ = id => document.getElementById(id);
+const chartEl = $('chart'), tip = $('tip');
+
+async function loadSample(key) {
+  if (!state.data[key]) {
+    const res = await fetch(BIZ[key].file);
+    if (!res.ok) throw new Error('fetch failed');
+    const parsed = readCSV(await res.text());
+    if (parsed.error) throw new Error(parsed.error);
+    state.data[key] = parsed.rows;
+  }
+  return state.data[key];
+}
+
+async function select(key) {
+  state.biz = key;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.biz === key)));
+  let rows;
+  if (key === 'upload') rows = state.upload.rows;
+  else {
+    try { rows = await loadSample(key); }
+    catch (e) { showErr('Couldn’t load the sample data. Please refresh the page.'); return; }
+  }
+  if (state.biz !== key) return;
+  state.model = forecast(rows);
+  state.week = 'next';
+  renderAll();
+}
+
+function showErr(msg) { const e = $('err'); e.textContent = msg; e.hidden = !msg; }
+
+function sps() {
+  if (state.biz !== 'upload') return BIZ[state.biz].sps;
+  return Math.max(25, Math.round(state.model.avgDay / 3.5 / 25) * 25);   // a normal day gets about 3–4 people
+}
+
+function renderAll() {
+  const m = state.model;
+  if (state.biz === 'upload') {
+    $('bizName').textContent = state.upload.name;
+    $('bizMeta').textContent = `Your file · ${m.rows.length} days, ${fmtShort(m.first)} ${parts(m.first).y} to ${fmtShort(m.last)} ${parts(m.last).y}${state.upload.skipped ? ` · ${state.upload.skipped} row${state.upload.skipped === 1 ? '' : 's'} skipped` : ''} · read in your browser, nothing uploaded`;
+  } else {
+    $('bizName').textContent = BIZ[state.biz].name;
+    $('bizMeta').textContent = BIZ[state.biz].meta;
+  }
+  renderSummary(); renderTable(); drawChart();
+}
+
+// ---------- summary ----------
+function joinDates(ds) {
+  const s = ds.map(fmtShort);
+  return s.length < 3 ? s.join(' and ') : s.slice(0, -1).join(', ') + ' and ' + s[s.length - 1];
+}
+function renderSummary() {
+  const m = state.model, o = m.out;
+  const wk = o.slice(0, 7).reduce((s, x) => s + x.f, 0), all = o.reduce((s, x) => s + x.f, 0);
+  const pct = Math.round((wk / m.avgWeek - 1) * 100);
+  const s = [];
+  const span = parts(o[0].d).m === parts(o[6].d).m ? `${fmtShort(o[0].d)}–${parts(o[6].d).d}` : `${fmtShort(o[0].d)}–${fmtShort(o[6].d)}`;
+  if (Math.abs(pct) < 3) s.push(`Next week (${span}) looks <strong>about the same as usual</strong> compared with your last 8 weeks.`);
+  else s.push(`Next week (${span}) looks <strong>about ${Math.abs(pct)}% ${pct > 0 ? 'busier' : 'quieter'} than usual</strong> compared with your last 8 weeks.`);
+  const top = m.dow.indexOf(Math.max(...m.dow));
+  s.push(`${WD[top]} is usually your biggest day.`);
+  const sorted = o.filter(x => !x.closed).sort((x, y) => y.f - x.f);
+  const best = sorted[0];
+  const peaks = sorted.filter(x => x.f >= best.f * 0.9 && Math.abs(x.d - best.d) <= 3).map(x => x.d).sort((x, y) => x - y).slice(0, 3);
+  const unusual = best.f > m.avgDay * 1.3;
+  const name = best.hol && best.hol !== 'Christmas week' ? ` (${best.hol})` : '';
+  s.push(`The biggest day ahead is <strong>${WD[wday(best.d)]}, ${fmtShort(best.d)}</strong>${name}, at about <span class="money">${moneyR(best.f)}</span>${unusual ? `. Plan for extra staff ${joinDates(peaks)}.` : '.'}`);
+  const closed = o.filter(x => x.closed && x.hol).map(x => x.d);
+  if (closed.length) s.push(`Based on last year, expect to be closed ${joinDates(closed)}.`);
+  $('summary').innerHTML = s.map(x => `<p>${x}</p>`).join('');
+  $('stWeek').textContent = moneyR(wk);
+  $('st8').textContent = moneyR(all);
+  state.peak = best.d;
+}
+
+// ---------- table ----------
+function weekStart(which) {
+  const m = state.model, start = m.last + 1, end = m.last + H;
+  if (which === 'next') return start;
+  const mon = state.peak - ((wday(state.peak) + 6) % 7);            // Monday of the busiest day's week
+  return Math.min(Math.max(mon, start), end - 6);
+}
+function renderTable() {
+  const m = state.model;
+  const peakStart = weekStart('peak');
+  const pb = $('peakBtn');
+  pb.hidden = peakStart === m.last + 1;
+  document.querySelector('.weeks').hidden = pb.hidden;
+  pb.textContent = 'Week of ' + fmtShort(state.peak);
+  if (pb.hidden) state.week = 'next';
+  document.querySelectorAll('.weeks button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === state.week)));
+  const s0 = weekStart(state.week);
+  const days = m.out.filter(x => x.d >= s0 && x.d < s0 + 7);
+  const per = sps();
+  const maxF = Math.max(...days.map(x => x.f));
+  $('tblCap').textContent = `${fmtLong(days[0].d)} to ${fmtLong(days[6].d)}`;
+  $('tbody').innerHTML = days.map(x => {
+    if (x.closed) return `<tr class="closed"><td>${fmtLong(x.d)}${x.hol ? `<span class="hol">${esc(x.hol)}</span>` : ''}</td><td class="r">Closed</td><td class="r staff">–</td></tr>`;
+    const staff = Math.max(2, Math.ceil(x.f / per));
+    const peak = x.f === maxF && x.f > m.avgDay * 1.2;
+    const hol = x.hol ? `<span class="hol">${esc(x.hol)}</span>` : '';
+    return `<tr${peak ? ' class="peak"' : ''}><td>${fmtLong(x.d)}${hol}</td><td class="r"><span class="money">${moneyR(x.f)}</span><span class="sub money">${range(x.lo, x.hi)}</span></td><td class="r staff">${staff}</td></tr>`;
+  }).join('');
+  $('staffNote').textContent = `Suggested staff = expected sales ÷ ${money(per)} per person for the day, rounded up, never fewer than 2.`;
+}
+
+// ---------- chart ----------
+const SVGNS = 'http://www.w3.org/2000/svg';
+let geo = null;
+function niceStep(max, n) {
+  const raw = max / n, p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw);
+}
+function kfmt(v) { return v >= 1000 ? '$' + (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(/\.0$/, '') + 'k' : '$' + v; }
+
+function drawChart() {
+  const m = state.model; if (!m) return;
+  const W = Math.round(chartEl.clientWidth); if (!W) return;
+  const narrow = W < 560;
+  const Hh = Math.round(Math.min(420, Math.max(260, W * (narrow ? 0.86 : 0.42))));
+  const histDays = (narrow ? 10 : 16) * 7;
+  const from = Math.max(m.first, m.last - histDays + 1), to = m.last + H;
+  const pad = { l: narrow ? 40 : 52, r: narrow ? 6 : 12, t: 26, b: 30 };
+  const iw = W - pad.l - pad.r, ih = Hh - pad.t - pad.b;
+
+  const hist = [];
+  for (let d = from; d <= m.last; d++) if (m.byDay.has(d)) hist.push({ d, v: m.byDay.get(d) });
+  // 7-day average (centered) over actuals followed by forecast, so the line runs on without a seam
+  const val = d => { if (d <= m.last) return m.byDay.get(d); const p = m.out[d - m.last - 1]; return p && !p.off ? p.f : null; };
+  const avgAt = d => {
+    let s = 0, c = 0;
+    for (let k = -3; k <= 3; k++) { const v = val(d + k); if (v != null) { s += v; c++; } }
+    return { d, v: s / c };
+  };
+  const avg = hist.map(p => avgAt(p.d));
+  const favg = [avgAt(m.last), ...m.out.slice(0, -3).filter(p => !p.off).map(p => avgAt(p.d))];
+  const maxV = Math.max(...hist.map(p => p.v), ...m.out.map(p => p.hi), 1);
+  const step = niceStep(maxV, narrow ? 3 : 4);
+  const yMax = Math.ceil(maxV / step) * step;
+  const x = d => pad.l + (d - from) / (to - from) * iw;
+  const y = v => pad.t + ih - v / yMax * ih;
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + x(p.d).toFixed(1) + ' ' + y(p.v).toFixed(1)).join('');
+
+  let g = '';
+  // forecast area tint
+  const xT = x(m.last + 0.5);
+  g += `<rect x="${xT.toFixed(1)}" y="${pad.t}" width="${(pad.l + iw - xT).toFixed(1)}" height="${ih}" fill="rgba(232,101,31,.045)"/>`;
+  // y grid
+  for (let v = 0; v <= yMax; v += step) {
+    g += `<line x1="${pad.l}" x2="${pad.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'rgba(20,19,17,.08)' : 'rgba(20,19,17,.25)'}"/>`;
+    g += `<text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end">${kfmt(v)}</text>`;
+  }
+  // x ticks: first of each month (every other month if cramped)
+  const months = [];
+  for (let d = from; d <= to; d++) if (parts(d).d === 1) months.push(d);
+  const every = iw / (months.length || 1) < 44 ? 2 : 1;
+  months.forEach((d, i) => {
+    if (i % every) return;
+    const p = parts(d), xx = x(d);
+    if (xx < pad.l + 12 || xx > pad.l + iw - 12) return;
+    const lbl = p.m === 1 ? (narrow ? `Jan ’${String(p.y).slice(2)}` : `Jan ${p.y}`) : (narrow ? MON[p.m - 1] : MON[p.m - 1] + ' 1');
+    g += `<line x1="${xx}" x2="${xx}" y1="${pad.t + ih}" y2="${pad.t + ih + 5}" stroke="rgba(20,19,17,.3)"/>`;
+    g += `<text x="${xx}" y="${pad.t + ih + 20}" text-anchor="middle">${lbl}</text>`;
+  });
+  // band (days the business is normally closed are left out, as they are in the history)
+  const o = m.out.filter(p => !p.off);
+  const band = 'M' + x(m.last).toFixed(1) + ' ' + y(m.byDay.get(m.last) ?? o[0].f).toFixed(1) +
+    o.map(p => 'L' + x(p.d).toFixed(1) + ' ' + y(p.hi).toFixed(1)).join('') +
+    o.slice().reverse().map(p => 'L' + x(p.d).toFixed(1) + ' ' + y(p.lo).toFixed(1)).join('') + 'Z';
+  g += `<path class="fc-band" d="${band}" fill="rgba(232,101,31,.17)"/>`;
+  // history
+  g += `<path d="${path(hist)}" fill="none" stroke="rgba(20,19,17,.28)" stroke-width="1.25" stroke-linejoin="round"/>`;
+  g += `<path d="${path(avg)}" fill="none" stroke="#141311" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // forecast, joined to the last actual day
+  const fpts = [{ d: m.last, v: m.byDay.get(m.last) ?? o[0].f }, ...o.map(p => ({ d: p.d, v: p.f }))];
+  g += `<path class="fc-line" d="${path(fpts)}" fill="none" stroke="#e8651f" stroke-width="1.5" stroke-linejoin="round"/>`;
+  g += `<path class="fc-line" d="${path(favg)}" fill="none" stroke="#c4500f" stroke-width="2.25" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // today marker
+  g += `<line x1="${xT}" x2="${xT}" y1="${pad.t - 8}" y2="${pad.t + ih}" stroke="#141311" stroke-width="1" stroke-dasharray="2 3"/>`;
+  const todayLbl = state.biz === 'upload' ? 'End of data' : 'Today';
+  g += `<text x="${xT - 6}" y="${pad.t - 10}" text-anchor="end" style="fill:#141311;font-weight:500">${todayLbl}</text>`;
+  g += `<text x="${xT + 6}" y="${pad.t - 10}" text-anchor="start" style="fill:#c4500f;font-weight:500">Forecast</text>`;
+  // hover layer
+  g += `<g id="hov" style="display:none"><line id="hovL" y1="${pad.t}" y2="${pad.t + ih}" stroke="rgba(20,19,17,.35)"/><circle id="hovC" r="4.5" fill="#fff" stroke-width="2"/></g>`;
+
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', Hh);
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0');
+  svg.setAttribute('aria-label', `Daily sales from ${fmtShort(from)} to ${fmtShort(m.last)} and an 8-week forecast to ${fmtShort(to)}. Use the arrow keys to read values.`);
+  svg.innerHTML = g;
+  const old = chartEl.querySelector('svg'); if (old) old.remove();
+  chartEl.insertBefore(svg, tip);
+  geo = { from, to, x, y, pad, iw, ih, W, svg, avg: new Map(avg.map(p => [p.d, p.v])), cur: null };
+  tip.classList.remove('on');
+}
+
+function showAt(d) {
+  const m = state.model; if (!geo) return;
+  d = Math.max(geo.from, Math.min(geo.to, d));
+  geo.cur = d;
+  const fc = d > m.last ? m.out[d - m.last - 1] : null;
+  const v = fc ? fc.f : m.byDay.get(d);
+  const hov = geo.svg.querySelector('#hov');
+  if (v == null) { hov.style.display = 'none'; tip.classList.remove('on'); return; }
+  const xx = geo.x(d), yy = geo.y(v);
+  hov.style.display = '';
+  const L = hov.querySelector('#hovL'); L.setAttribute('x1', xx); L.setAttribute('x2', xx);
+  const C = hov.querySelector('#hovC'); C.setAttribute('cx', xx); C.setAttribute('cy', yy); C.setAttribute('stroke', fc ? '#e8651f' : '#141311');
+  let html = `<b>${fmtLong(d)}${fc ? '' : ', ' + parts(d).y}</b>`;
+  if (fc) {
+    html += fc.closed ? `<span class="v fc">Closed</span>` : `<span class="v fc">${moneyR(fc.f)}</span><span class="rg">Likely ${range(fc.lo, fc.hi)}</span>`;
+    if (fc.hol) html += `<span class="h">${esc(fc.hol)}</span>`;
+  } else {
+    html += `<span class="v">${money(v)}</span><span class="rg">7-day average ${money(geo.avg.get(d))}</span>`;
+  }
+  tip.innerHTML = html;
+  tip.classList.add('on');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = xx + 14; if (left + tw > geo.W) left = xx - 14 - tw; if (left < 0) left = Math.max(0, Math.min(geo.W - tw, xx - tw / 2));
+  let top = Math.max(0, Math.min(yy - th - 12, geo.pad.t + geo.ih - th));
+  if (top < 0) top = 0;
+  tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  $('chartDesc').textContent = tip.textContent;
+}
+function onPointer(e) {
+  if (!geo) return;
+  const r = geo.svg.getBoundingClientRect();
+  const px = e.clientX - r.left;
+  if (px < geo.pad.l - 10 || px > geo.pad.l + geo.iw + 10) { hide(); return; }
+  showAt(Math.round(geo.from + (px - geo.pad.l) / geo.iw * (geo.to - geo.from)));
+}
+function hide() { tip.classList.remove('on'); if (geo) geo.svg.querySelector('#hov').style.display = 'none'; }
+chartEl.addEventListener('pointermove', onPointer);
+chartEl.addEventListener('pointerdown', onPointer);
+chartEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+chartEl.addEventListener('keydown', e => {
+  if (!geo || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  const m = state.model;
+  let d = geo.cur ?? m.last;
+  if (e.key === 'ArrowLeft') d -= 1; else if (e.key === 'ArrowRight') d += 1;
+  else if (e.key === 'Home') d = geo.from; else d = geo.to;
+  showAt(d);
+});
+chartEl.addEventListener('focusout', hide);
+
+let rw = 0;
+new ResizeObserver(entries => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w !== rw) { rw = w; drawChart(); }
+}).observe(chartEl);
+
+// ---------- controls ----------
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.biz === state.biz) return;
+  showErr('');
+  select(b.dataset.biz);
+});
+document.querySelector('.weeks').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.week = b.dataset.w; renderTable();
+});
+$('upBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const res = readCSV(String(reader.result));
+    e.target.value = '';
+    if (res.error) { showErr(`${f.name}: ${res.error}`); return; }
+    showErr('');
+    state.upload = { name: f.name, rows: res.rows, skipped: res.skipped };
+    const fb = document.querySelector('.tabs .file');
+    fb.hidden = false; fb.textContent = f.name; fb.title = f.name;
+    select('upload');
+  };
+  reader.onerror = () => showErr('We couldn’t read that file. Try saving it as a .csv and uploading again.');
+  reader.readAsText(f);
+});
+
+select('bakery');
+})();
+</script>
+</body>
+</html>

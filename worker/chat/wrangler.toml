@@ -1,0 +1,14 @@
+name = "pocketstaffs-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Where the FAQ files live (demo/*.json on the site)
+SITE_URL = "https://pocketstaffs.com"
+# Pages allowed to call this endpoint (comma-separated). localhost is always allowed for testing.
+ALLOWED_ORIGINS = "https://pocketstaffs.com,https://www.pocketstaffs.com,https://holiday-site-i8qi.onrender.com"
+# Model for the chat. Any current Claude model id works here.
+MODEL = "claude-opus-5-5"
+
+# The API key is a secret, never a var:  npx wrangler secret put ANTHROPIC_API_KEY

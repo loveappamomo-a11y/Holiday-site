@@ -424,6 +424,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 @media (prefers-reduced-motion: reduce) { .dots .on { transition: none; } }
 
 /* ---------- plain-words update: prices, industries, contact ---------- */
+.stack-card .demo-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; opacity: 1; max-width: none; }
+.stack-card .demo-links a { color: inherit; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.stack-card .demo-links a:hover { text-decoration-thickness: 2px; }
 .stack-card .price { margin-top: 18px; font-size: 18px; font-weight: 500; letter-spacing: -.01em; opacity: 1; }
 .ind { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 48px; text-align: left; }
 .ind li { border: 1px solid var(--line); border-radius: 20px; padding: 24px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,.8); transition: border-color .3s, transform .3s var(--ease); }
@@ -588,6 +591,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <h3>Support Agent</h3>
           <p>Answers customer calls and messages around the clock, books appointments and hands the tricky ones to you.</p>
           <p class="price">From $499/month</p>
+          <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
         </article>
         <article class="card stack-card tone-b" style="--k:1">
           <div class="card-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">02</span></div>
@@ -600,6 +604,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <h3>Forecasting</h3>
           <p>Predicts your busy and slow weeks from your past sales, so you can plan staff and stock ahead.</p>
           <p class="price">From $299/month</p>
+          <p class="demo-links"><a href="/demo/forecast.html">See a forecast demo <span aria-hidden="true">→</span></a></p>
         </article>
         <article class="card stack-card tone-d" style="--k:3">
           <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">04</span></div>
@@ -925,10 +930,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       const n = Math.max(2, Math.round(Math.cbrt(N))), x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / (n * n)) % n;
       const g = v => (v / (n - 1) - .5) * 2, w = .05 * Math.sin(t + x * .7 + y * .5);
       o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
-    ribbons: { cx: .27, cy: .72, s: .6, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
-      const K = 6, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
+    ribbons: { cx: .3, cy: .62, s: .78, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
+      const K = 5, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
       const ph = k * .55 + t * .9;
-      o[0] = x; o[1] = .32 * Math.sin(1.25 * x + ph) + (k - 2.5) * .13 + .05 * Math.sin(3 * x - t * 1.3);
+      o[0] = x; o[1] = .32 * Math.sin(1.25 * x + ph) + (k - 2) * .15 + .05 * Math.sin(3 * x - t * 1.3);
       o[2] = .45 * Math.cos(.9 * x + ph * .6) + (R[i * 4] - .5) * .05;
       o[3] = (Math.floor(i / K) % 47 === 0) ? 1 : 0; } },
     torus: { cx: .25, cy: .68, s: .5, spin: 1, tilt: .9, f(i, t, o) {
@@ -939,10 +944,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   /* ---------- which shape belongs to which part of the page ---------- */
   const PLAN = [['.hero', 'horizon'], ['#intro', 'wave'], ['#services', 'globe'], ['#results', 'columns'], ['#process', 'helix'],
-    ['#demo', 'ring'], ['#industries', 'lattice'], ['#contact', 'ribbons'], ['#faq', 'torus']]
-    .map(([sel, k]) => ({ el: document.querySelector(sel), k })).filter(p => p.el && !p.el.hidden);
+    ['#demo', 'ring'], ['#industries', 'lattice'], ['#contact', 'ribbons'], ['#faq', 'torus', .1, .5]]     // optional: how far up the screen it settles, how quick the hand-off is
+    .map(([sel, k, off = .45, wf = 1]) => ({ el: document.querySelector(sel), k, off, wf })).filter(p => p.el && !p.el.hidden);
   let anchors = [];
-  const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * .45 : 0);
+  const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * p.off : 0);
     for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
 
   const size = () => {
@@ -964,7 +969,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
     // where are we: holding shape k, or flowing from k-1 into k
     let k = 0, m = 1;
-    for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8); if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
+    for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8) * PLAN[i].wf; if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
     const sa = SHAPES[PLAN[k].k], sb = k ? SHAPES[PLAN[k - 1].k] : sa, g = sm(m);
     const L = (p, q) => q + (p - q) * g;                       // from previous (q) to current (p)
     const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.cy, sb.cy) * .95 + .03 : L(sa.cy, sb.cy);

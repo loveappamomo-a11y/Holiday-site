@@ -1,0 +1,192 @@
+{
+  "id": "vet",
+  "name": "Prairie Paws Vet",
+  "short": "Prairie Paws",
+  "kind": "Veterinary clinic",
+  "city": "Sun Prairie, WI",
+  "phone": "(608) 555-0119",
+  "accent": "#2c7a5c",
+  "headline": "Friendly vet care for dogs and cats in Sun Prairie.",
+  "intro": "Checkups, vaccines, sick visits and dental care. New patients are welcome.",
+  "cta": "Request an appointment",
+  "greeting": "Hi, I'm the Prairie Paws assistant. I can answer questions about visits, prices and hours, or request an appointment for your pet.",
+  "chips": [
+    "Do you take new patients?",
+    "When are you open?",
+    "My dog is limping"
+  ],
+  "hours": "Monday to Friday, 7:30 am to 6 pm. Saturday, 8 am to noon. Closed Sunday.",
+  "emergency": "We don't see emergencies after hours. If your pet is having trouble breathing, bleeding heavily or may have eaten something toxic, call a 24-hour animal emergency hospital right away. Our voicemail lists the nearest one.",
+  "area": "We're in Sun Prairie and see pets from Sun Prairie, Madison, DeForest and nearby towns.",
+  "booking": "Tell us your name, phone, your pet's name and type, and the reason for the visit. Our front desk calls you to confirm a time, usually the same day.",
+  "payment": "We take cards, cash and CareCredit. Payment is due at the visit.",
+  "services": [
+    {
+      "name": "Wellness exam",
+      "desc": "Nose-to-tail checkup and a plan for the year.",
+      "price": "$65"
+    },
+    {
+      "name": "Sick visit",
+      "desc": "Vomiting, limping, itching or anything that seems off.",
+      "price": "$75"
+    },
+    {
+      "name": "Vaccines",
+      "desc": "Core and lifestyle vaccines for dogs and cats.",
+      "price": "From $25"
+    },
+    {
+      "name": "Dental cleaning",
+      "desc": "Cleaning and polishing under anesthesia, with a pre-visit exam.",
+      "price": "From $295"
+    }
+  ],
+  "faq": [
+    {
+      "q": "My pet seems sick or hurt",
+      "a": "I'm sorry to hear that. We can see them for a sick visit, which is $75. Would you like me to request an appointment?",
+      "keys": [
+        "limp",
+        "vomit",
+        "throwing up",
+        "sick",
+        "not eating",
+        "itch",
+        "diarrhea",
+        "hurt",
+        "injured",
+        "scratching",
+        "lethargic"
+      ],
+      "offer": true
+    },
+    {
+      "q": "Do you take new patients?",
+      "a": "Yes, we welcome new dogs and cats. Bring any past records you have to the first visit, or ask your old vet to send them.",
+      "keys": [
+        "new patient",
+        "new client",
+        "accepting",
+        "taking new",
+        "first visit",
+        "records"
+      ]
+    },
+    {
+      "q": "What are your hours?",
+      "a": "We're open Monday to Friday, 7:30 am to 6 pm, and Saturday, 8 am to noon. We're closed Sunday.",
+      "keys": [
+        "hours",
+        "open",
+        "close",
+        "saturday",
+        "sunday",
+        "weekend",
+        "when are you"
+      ]
+    },
+    {
+      "q": "How much is an exam?",
+      "a": "A wellness exam is $65 and a sick visit is $75. Vaccines start at $25.",
+      "keys": [
+        "exam",
+        "checkup",
+        "check-up",
+        "how much",
+        "cost",
+        "price",
+        "visit fee",
+        "office visit"
+      ]
+    },
+    {
+      "q": "What vaccines do you offer?",
+      "a": "We give core and lifestyle vaccines for dogs and cats, starting at $25. We'll recommend what fits your pet at the exam.",
+      "keys": [
+        "vaccine",
+        "shots",
+        "rabies",
+        "distemper",
+        "booster",
+        "vaccination"
+      ]
+    },
+    {
+      "q": "Do you do dental cleanings?",
+      "a": "Yes. Dental cleanings start at $295 and are done under anesthesia after a short pre-visit exam.",
+      "keys": [
+        "dental",
+        "teeth",
+        "cleaning",
+        "tooth",
+        "bad breath"
+      ]
+    },
+    {
+      "q": "What about emergencies?",
+      "a": "We don't see emergencies after hours. If your pet is having trouble breathing, bleeding heavily or may have eaten something toxic, call a 24-hour animal emergency hospital right away. Our voicemail lists the nearest one.",
+      "keys": [
+        "emergency",
+        "after hours",
+        "urgent",
+        "bleeding",
+        "poison",
+        "toxic",
+        "ate",
+        "breathing",
+        "night"
+      ]
+    },
+    {
+      "q": "Which animals do you see?",
+      "a": "We see dogs and cats.",
+      "keys": [
+        "rabbit",
+        "bird",
+        "reptile",
+        "exotic",
+        "what animals",
+        "which animals",
+        "hamster",
+        "guinea pig"
+      ]
+    },
+    {
+      "q": "How can I pay?",
+      "a": "We take cards, cash and CareCredit. Payment is due at the visit.",
+      "keys": [
+        "pay",
+        "payment",
+        "card",
+        "cash",
+        "carecredit",
+        "insurance"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "key": "name",
+      "label": "Your name",
+      "ask": "I can request that for you. What's your name?"
+    },
+    {
+      "key": "phone",
+      "label": "Phone",
+      "ask": "Thanks, {name}. What's the best number to reach you?",
+      "type": "phone"
+    },
+    {
+      "key": "pet",
+      "label": "Pet",
+      "ask": "What's your pet's name, and are they a dog or a cat?"
+    },
+    {
+      "key": "problem",
+      "label": "Reason for visit",
+      "ask": "What's the reason for the visit?"
+    }
+  ],
+  "done": "Our front desk will call you to confirm a time, usually the same day."
+}

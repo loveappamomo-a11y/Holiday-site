@@ -1,0 +1,205 @@
+{
+  "id": "hvac",
+  "name": "Northside Heating & Air",
+  "short": "Northside",
+  "kind": "Heating and cooling",
+  "city": "Sun Prairie, WI",
+  "phone": "(608) 555-0142",
+  "accent": "#1d5fae",
+  "headline": "Furnace and AC service for Sun Prairie and the east side.",
+  "intro": "Repairs, tune-ups and new installs. A real person calls you back to confirm a time, usually the same or next business day.",
+  "cta": "Book a visit",
+  "greeting": "Hi, I'm the Northside assistant. I can answer questions about our hours, prices and service area, or book a visit. What's going on?",
+  "chips": [
+    "Is the furnace visit $89?",
+    "Do you do AC tune-ups?",
+    "My furnace stopped working"
+  ],
+  "hours": "Monday to Friday, 8 am to 5 pm. Our emergency line is open 24/7 for no-heat and no-cooling calls.",
+  "emergency": "For no heat or no cooling, our emergency line answers 24/7, including weekends. An after-hours diagnostic visit is $149.",
+  "area": "Sun Prairie, Madison's east side, DeForest, Windsor, Waunakee, Cottage Grove and Marshall. Outside that? Ask and we'll tell you if we can come.",
+  "booking": "Give us your name, phone, address and what's going on. We call you back to confirm a time window, usually the same or next business day. No-heat calls in winter go first.",
+  "payment": "We take cards and checks. Financing is available on new furnace and AC installs.",
+  "services": [
+    {
+      "name": "Furnace repair",
+      "desc": "No heat, short cycling, strange noises or a pilot that won't stay lit.",
+      "price": "Diagnostic visit $89, applied to the repair if you go ahead"
+    },
+    {
+      "name": "AC tune-up",
+      "desc": "Cleaning, refrigerant check and a 21-point inspection before summer.",
+      "price": "$129"
+    },
+    {
+      "name": "Furnace tune-up",
+      "desc": "Yearly safety check and cleaning, best done in early fall.",
+      "price": "$119"
+    },
+    {
+      "name": "New installs",
+      "desc": "Furnaces, central AC and heat pumps, sized for your home.",
+      "price": "Free in-home estimate"
+    }
+  ],
+  "faq": [
+    {
+      "q": "How much is a diagnostic visit?",
+      "a": "A diagnostic visit is $89 during business hours. If you go ahead with the repair, the $89 is applied to it. After hours it's $149.",
+      "keys": [
+        "diagnostic",
+        "visit cost",
+        "service call",
+        "trip charge",
+        "how much to come",
+        "89"
+      ],
+      "offer": true
+    },
+    {
+      "q": "Do you do AC tune-ups?",
+      "a": "Yes. An AC tune-up is $129 and includes cleaning, a refrigerant check and a 21-point inspection. Spring is the best time to book one.",
+      "keys": [
+        "ac tune",
+        "air conditioning",
+        "ac service",
+        "a/c",
+        "tune-up",
+        "tune up",
+        "ac check"
+      ],
+      "offer": true
+    },
+    {
+      "q": "Do you install new furnaces or AC?",
+      "a": "Yes, we install furnaces, central AC and heat pumps. The in-home estimate is free, and financing is available on installs.",
+      "keys": [
+        "install",
+        "new furnace",
+        "replace",
+        "replacement",
+        "heat pump",
+        "new ac",
+        "estimate",
+        "quote"
+      ],
+      "offer": true
+    },
+    {
+      "q": "What are your hours?",
+      "a": "We're open Monday to Friday, 8 am to 5 pm. The emergency line is open 24/7 for no heat or no cooling.",
+      "keys": [
+        "hours",
+        "open",
+        "close",
+        "weekend",
+        "saturday",
+        "sunday",
+        "when are you"
+      ]
+    },
+    {
+      "q": "Do you have emergency service?",
+      "a": "Yes. For no heat or no cooling, our emergency line answers 24/7. An after-hours diagnostic visit is $149.",
+      "keys": [
+        "emergency",
+        "after hours",
+        "night",
+        "24/7",
+        "urgent",
+        "no heat",
+        "freezing"
+      ]
+    },
+    {
+      "q": "What area do you serve?",
+      "a": "Sun Prairie, Madison's east side, DeForest, Windsor, Waunakee, Cottage Grove and Marshall. If you're nearby but not on the list, ask and we'll check.",
+      "keys": [
+        "area",
+        "serve",
+        "come to",
+        "madison",
+        "deforest",
+        "waunakee",
+        "windsor",
+        "cottage grove",
+        "marshall",
+        "location",
+        "where"
+      ]
+    },
+    {
+      "q": "How does booking work?",
+      "a": "Tell me your name, phone, address and what's going on. We call you back to confirm a time window, usually the same or next business day.",
+      "keys": [
+        "how do i book",
+        "booking",
+        "how does it work",
+        "how soon",
+        "same day",
+        "today",
+        "tomorrow"
+      ]
+    },
+    {
+      "q": "How much is a furnace tune-up?",
+      "a": "A furnace tune-up is $119. It's a yearly safety check and cleaning, best done in early fall.",
+      "keys": [
+        "furnace tune",
+        "furnace maintenance",
+        "furnace check",
+        "furnace cleaning"
+      ]
+    },
+    {
+      "q": "How can I pay?",
+      "a": "We take cards and checks. Financing is available on new furnace and AC installs.",
+      "keys": [
+        "pay",
+        "payment",
+        "card",
+        "check",
+        "financing",
+        "finance"
+      ]
+    },
+    {
+      "q": "What should I check before calling?",
+      "a": "Sorry about that. First check that the thermostat is set to heat or cool, the furnace switch is on and the filter isn't clogged. If it still won't run, we can send a tech. Want me to book a visit?",
+      "keys": [
+        "not working",
+        "stopped",
+        "won't turn on",
+        "broken",
+        "no heat",
+        "blowing cold",
+        "troubleshoot"
+      ],
+      "offer": true
+    }
+  ],
+  "fields": [
+    {
+      "key": "name",
+      "label": "Name",
+      "ask": "Sure, let's get you on the schedule. What's your name?"
+    },
+    {
+      "key": "phone",
+      "label": "Phone",
+      "ask": "Thanks, {name}. What's the best phone number to reach you?",
+      "type": "phone"
+    },
+    {
+      "key": "address",
+      "label": "Address",
+      "ask": "What's the address for the visit?"
+    },
+    {
+      "key": "problem",
+      "label": "Problem",
+      "ask": "And what's going on with your system?"
+    }
+  ],
+  "done": "We'll call you to confirm a time window, usually the same or next business day."
+}
