@@ -862,7 +862,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 /* One 3D background for the whole page: a single field of dots that holds a shape for each section and
    flows into the next as you scroll. Scroll position drives the morph and the camera, so the field moves
    with the page: sun on the horizon (hero), a wave (intro), a globe (services), rising columns (results),
-   a spiral of steps (how it works), a ring around the voice demo, a lattice (who it's for), a calm sheet
+   a spiral of steps (how it works), a ring around the voice demo, a lattice (who it's for), flowing ribbons
    (contact) and a torus (FAQ). Pure canvas 2D, no library. */
 (() => {
   const cv = document.getElementById('orbit'); if (!cv || !cv.getContext) return;
@@ -925,10 +925,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       const n = Math.max(2, Math.round(Math.cbrt(N))), x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / (n * n)) % n;
       const g = v => (v / (n - 1) - .5) * 2, w = .05 * Math.sin(t + x * .7 + y * .5);
       o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
-    sheet: { cx: .5, cy: .58, s: 1, spin: .15, tilt: .2, f(i, t, o) {
-      const cols = small ? 46 : 70, rows = Math.ceil(N / cols), c = i % cols, r = Math.floor(i / cols);
-      const x = (c / (cols - 1) - .5) * 9, z = (r / (rows - 1)) * 7 - .5;
-      o[0] = x; o[2] = z; o[1] = .95 + .08 * Math.sin(x * .8 + t * .5) * Math.cos(z * .6 + t * .3); o[3] = R[i * 4 + 2] < .01 ? 1 : 0; } },
+    ribbons: { cx: .27, cy: .72, s: .6, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
+      const K = 6, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
+      const ph = k * .55 + t * .9;
+      o[0] = x; o[1] = .32 * Math.sin(1.25 * x + ph) + (k - 2.5) * .13 + .05 * Math.sin(3 * x - t * 1.3);
+      o[2] = .45 * Math.cos(.9 * x + ph * .6) + (R[i * 4] - .5) * .05;
+      o[3] = (Math.floor(i / K) % 47 === 0) ? 1 : 0; } },
     torus: { cx: .25, cy: .68, s: .5, spin: 1, tilt: .9, f(i, t, o) {
       const u = R[i * 4] * TAU, v = R[i * 4 + 1] * TAU, Rm = 1.05, rm = .42;
       o[0] = (Rm + rm * Math.cos(v)) * Math.cos(u); o[2] = (Rm + rm * Math.cos(v)) * Math.sin(u); o[1] = rm * Math.sin(v);
@@ -937,7 +939,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   /* ---------- which shape belongs to which part of the page ---------- */
   const PLAN = [['.hero', 'horizon'], ['#intro', 'wave'], ['#services', 'globe'], ['#results', 'columns'], ['#process', 'helix'],
-    ['#demo', 'ring'], ['#industries', 'lattice'], ['#contact', 'sheet'], ['#faq', 'torus']]
+    ['#demo', 'ring'], ['#industries', 'lattice'], ['#contact', 'ribbons'], ['#faq', 'torus']]
     .map(([sel, k]) => ({ el: document.querySelector(sel), k })).filter(p => p.el && !p.el.hidden);
   let anchors = [];
   const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * .45 : 0);
