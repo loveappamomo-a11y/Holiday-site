@@ -496,12 +496,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 /* ---------- talk to the AI (ElevenLabs voice agent) ---------- */
 .talk-ui { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 32px 24px; }
-.orb { position: relative; width: clamp(120px, 16vw, 168px); aspect-ratio: 1; margin-bottom: 10px; --v: 0; }
-.orb b { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2b4, #e8651f 55%, #a8400c); box-shadow: 0 0 60px rgba(232,101,31,.45); transform: scale(calc(.92 + var(--v) * .22)); transition: transform .12s linear; }
-.orb i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(232,101,31,.5); animation: orb-ring 3.2s cubic-bezier(.23,1,.32,1) infinite; opacity: 0; }
-.orb i + i { animation-delay: 1.6s; }
-@keyframes orb-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }
-.talk:not(.live) .orb i { animation-duration: 4.8s; }
+.orb { position: relative; width: clamp(170px, 22vw, 240px); aspect-ratio: 1; margin: -20px 0 -10px; }
+.orb canvas { position: absolute; inset: -25%; width: 150%; height: 150%; }
 .talk-state { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; color: #fff; }
 .talk-btn { gap: 10px; padding: 0 24px 0 20px; }
 .talk-btn svg { width: 18px; height: 18px; }
@@ -509,7 +505,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .talk.live .talk-btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
 .talk-note { font-size: 14px; color: rgba(244,242,238,.62); max-width: 34ch; }
 .talk-note a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); }
-@media (prefers-reduced-motion: reduce) { .orb i { animation: none; } .orb b { transition: none; } }
 
 /* ---------- heading decode: letters scramble in orange, then settle into the real text ---------- */
 .sw { white-space: nowrap; }
@@ -687,7 +682,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
     <div class="demo-frame talk" id="demo-frame" data-agent="agent_8701m9bk3bxwepnv7aw5v55pjss9" data-video="">
       <div class="talk-ui" id="talk">
-        <div class="orb" aria-hidden="true"><i></i><i></i><b></b></div>
+        <div class="orb" aria-hidden="true"><canvas></canvas></div>
         <p class="talk-state" id="talk-state" aria-live="polite">Live voice demo</p>
         <button type="button" class="btn btn-light talk-btn" id="talk-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
@@ -1429,13 +1424,77 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   const frame = document.getElementById('demo-frame'); if (!frame) return;
   const agent = (frame.dataset.agent || '').trim();
   const btn = document.getElementById('talk-btn'), label = btn.querySelector('span'), state = document.getElementById('talk-state'), orb = frame.querySelector('.orb');
+  let convo = null, mode = 'idle';
+
+  /* the orb: a fluid blob of orange layers. Idle it breathes; listening it ripples with your voice;
+     speaking it swells and flows with the AI's voice, each layer driven by a different frequency band */
+  const ocv = orb.querySelector('canvas'), ox = ocv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, lvl = 0, bands = [0, 0, 0], flow = 0, seen = false, ot = 0;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = ocv.clientWidth; ocv.width = ocv.height = W * d; ox.setTransform(d, 0, 0, d, 0, 0); };
+  const LAYERS = [
+    { c: ['255,170,110', '214,78,14'], k: [2, 3, 5], s: .9, a: .75, band: 0 },
+    { c: ['255,128,60', '176,58,8'], k: [3, 4, 7], s: -1.15, a: .6, band: 1 },
+    { c: ['255,205,160', '232,101,31'], k: [4, 6, 9], s: 1.4, a: .35, band: 2 }
+  ];
+  function readAudio() {
+    let v = 0, f = null;
+    if (convo) {
+      const speaking = mode === 'speaking';
+      v = speaking ? (convo.getOutputVolume?.() || 0) : (convo.getInputVolume?.() || 0) * .7;
+      try { f = speaking ? convo.getOutputByteFrequencyData?.() : convo.getInputByteFrequencyData?.(); } catch (e) {}
+    }
+    lvl += (Math.min(1, v * 2.4) - lvl) * (v * 2.4 > lvl ? .35 : .08);
+    const b = [0, 0, 0];
+    if (f && f.length) {
+      const n = f.length, cut = [0, n * .08 | 0, n * .25 | 0, n * .6 | 0];
+      for (let i = 0; i < 3; i++) { let sum = 0; for (let j = cut[i]; j < cut[i + 1]; j++) sum += f[j]; b[i] = sum / Math.max(1, cut[i + 1] - cut[i]) / 255; }
+    } else b[0] = b[1] = b[2] = lvl;
+    for (let i = 0; i < 3; i++) bands[i] += (Math.min(1, b[i] * 1.6) - bands[i]) * .2;
+  }
+  function blob(L, t, R, energy) {
+    const n = 120, pts = [];
+    for (let i = 0; i < n; i++) {
+      const th = i / n * Math.PI * 2;
+      const e = .045 + energy * .16 + bands[L.band] * .14;
+      const r = R * (1 + e * (Math.sin(L.k[0] * th + t * L.s) * .55 + Math.sin(L.k[1] * th - t * L.s * 1.3 + 1.7) * .3 + Math.sin(L.k[2] * th + t * L.s * 1.9 + 4.1) * .15));
+      pts.push([Math.cos(th) * r, Math.sin(th) * r]);
+    }
+    ox.beginPath();
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; i ? ox.quadraticCurveTo(a[0], a[1], mx, my) : ox.moveTo(mx, my); }
+    ox.closePath();
+  }
+  function drawOrb(now) {
+    const dt = Math.min(50, now - (ot || now)); ot = now;
+    readAudio();
+    const speaking = mode === 'speaking', energy = speaking ? lvl : lvl * .6;
+    flow += dt * .001 * (.5 + (speaking ? 2.6 : 1.2) * lvl + (mode === 'idle' ? 0 : .3));
+    const c = W / 2, base = W * .26 * (1 + (mode === 'idle' ? Math.sin(now * .0012) * .025 : 0) + energy * .12);
+    ox.clearRect(0, 0, W, W);
+    const g = ox.createRadialGradient(c, c, base * .5, c, c, W * .48);
+    g.addColorStop(0, `rgba(232,101,31,${.28 + energy * .35})`); g.addColorStop(1, 'rgba(232,101,31,0)');
+    ox.fillStyle = g; ox.fillRect(0, 0, W, W);
+    ox.save(); ox.translate(c, c); ox.globalCompositeOperation = 'lighter'; ox.globalAlpha = .62;
+    LAYERS.forEach((L, i) => {
+      ox.save(); ox.rotate(flow * (i % 2 ? -.35 : .45));
+      blob(L, flow * 2.2 + i * 2, base * (1 - i * .07), energy);
+      const lg = ox.createRadialGradient(-base * .35, -base * .4, base * .1, 0, 0, base * 1.25);
+      lg.addColorStop(0, `rgba(${L.c[0]},${Math.min(1, L.a + .15)})`); lg.addColorStop(1, `rgba(${L.c[1]},${L.a})`);
+      ox.fillStyle = lg; ox.fill(); ox.restore();
+    });
+    ox.restore();
+    if (seen && !still) requestAnimationFrame(drawOrb);
+  }
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) { ot = 0; requestAnimationFrame(drawOrb); } }).observe(orb);
+  if (still) requestAnimationFrame(drawOrb);
+
   if (!agent) { state.textContent = 'Live voice demo coming soon'; btn.disabled = true; label.textContent = 'Start talking'; return; }
   const LIB = '/vendor/elevenlabs-client-1.40.0.js';
-  let convo = null, busy = false, raf = 0;
+  let busy = false;
   const loadLib = () => window.ElevenLabsClient ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.append(s); });
   const set = (txt, btnTxt) => { state.textContent = txt; if (btnTxt) label.textContent = btnTxt; };
-  const meter = () => { if (!convo) return; const v = Math.max(convo.getOutputVolume?.() || 0, (convo.getInputVolume?.() || 0) * .6); orb.style.setProperty('--v', Math.min(1, v * 2.2).toFixed(3)); raf = requestAnimationFrame(meter); };
-  const reset = msg => { cancelAnimationFrame(raf); convo = null; frame.classList.remove('live'); orb.style.setProperty('--v', 0); set(msg || 'Live voice demo', 'Start talking'); };
+  const reset = msg => { convo = null; mode = 'idle'; frame.classList.remove('live'); set(msg || 'Live voice demo', 'Start talking'); };
   btn.addEventListener('click', async () => {
     if (busy) return;
     if (convo) { busy = true; try { await convo.endSession(); } catch (e) {} busy = false; return reset('Thanks for trying it'); }
@@ -1446,9 +1505,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       convo = await window.ElevenLabsClient.Conversation.startSession({
         agentId: agent,
         connectionType: 'webrtc',
-        onConnect: () => { frame.classList.add('live'); set('Listening…', 'End call'); meter(); },
+        onConnect: () => { frame.classList.add('live'); mode = 'listening'; set('Listening…', 'End call'); },
         onDisconnect: () => { if (convo) reset('Call ended'); },
-        onModeChange: ({ mode }) => set(mode === 'speaking' ? 'Speaking…' : 'Listening…'),
+        onModeChange: m => { mode = m.mode === 'speaking' ? 'speaking' : 'listening'; set(mode === 'speaking' ? 'Speaking…' : 'Listening…'); },
         onError: () => {}
       });
     } catch (e) {
