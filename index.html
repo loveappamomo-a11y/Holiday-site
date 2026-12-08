@@ -1037,6 +1037,51 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     }));
     el.appendChild(svg);
   });
+  /* after an icon has lit up, it keeps moving in a loop that fits what it shows */
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const live = [];
+  const grid = rows => rows.map(r => [...r].map(ch => ch === '#' ? 1 : 0));
+  const at = (g, x, y) => (y >= 0 && y < 9 && x >= 0 && x < 9) ? g[y][x] : 0;
+  const bil = (g, fx, fy) => {                          // smooth sample, so shapes glide between dots
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), dx = fx - x0, dy = fy - y0;
+    return at(g, x0, y0) * (1 - dx) * (1 - dy) + at(g, x0 + 1, y0) * dx * (1 - dy) + at(g, x0, y0 + 1) * (1 - dx) * dy + at(g, x0 + 1, y0 + 1) * dx * dy;
+  };
+  // every loop moves in whole-dot steps, like an LED sign, so the icon stays crisp
+  const MOTION = {
+    // chevrons march to the right forever (one chevron = a 4-column tile), one dot per step
+    sprint: g => (x, y, t) => y < 1 || y > 7 ? 0 : g[y][((x - Math.floor(t * 7)) % 4 + 4) % 4],
+    // the three dots in the bubble light one after another, like typing
+    chat: g => (x, y, t) => { if (y === 2 && (x === 2 || x === 4 || x === 6)) { const step = Math.floor(t * 3.2) % 4; return step === (x - 2) / 2 ? 1 : .22; } return g[y][x]; },
+    // the magnifier steps around a small loop
+    discover: g => { const path = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [0, 0], [0, -1]]; return (x, y, t) => { const [dx, dy] = path[Math.floor(t * 4) % path.length]; return at(g, x - dx, y - dy); }; },
+    // the arrow rises up out of the tray and off the top, then comes round again
+    handoff: g => { const arrow = g.map((r, y) => y < 5 ? r : r.map(() => 0)), offs = [4, 3, 2, 1, 0, 0, -1, -2, -3, -4, -5]; return (x, y, t) => y >= 5 ? g[y][x] : at(arrow, x, y - offs[Math.floor(t * 6) % offs.length]); },
+    // the line draws itself left to right, holds, and begins again
+    chart: g => (x, y, t) => { if (y === 7) return g[y][x]; const step = Math.floor(t * 8) % 16; return step < 12 ? g[y][x] * (x < step - 1 ? 1 : 0) : g[y][x]; },
+    // the tool taps twice, then rests
+    build: g => (x, y, t) => { const step = Math.floor(t * 8) % 12, tap = step === 1 || step === 3; return tap ? at(g, x + 1, y - 1) : g[y][x]; }
+  };
+  document.querySelectorAll('[data-dots]').forEach(el => {
+    const rows = ICONS[el.dataset.dots], make = MOTION[el.dataset.dots]; if (!rows || !make || still) return;
+    live.push({ el, card: el.closest('.box, .stack-card'), f: make(grid(rows)), dots: [...el.querySelectorAll('circle')], on: false, since: 0 });
+  });
+  if (live.length) {
+    const vis = new Set();
+    const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
+    live.forEach(o => vio.observe(o.el));
+    let last = 0;
+    const tick = now => {
+      requestAnimationFrame(tick);
+      if (now - last < 33) return; last = now;                       // ~30 fps is plenty for a dot grid
+      live.forEach(o => {
+        if (!vis.has(o.el) || !o.card || !o.card.classList.contains('lit')) return;
+        if (!o.on) { if (!o.since) o.since = now; if (now - o.since < 1400) return; o.on = true; o.dots.forEach(d => { d.style.transition = 'none'; d.style.transform = 'none'; }); }
+        const t = now / 1000;
+        o.dots.forEach((d, i) => { const v = o.f(i % 9, i / 9 | 0, t); const key = v > .5 ? 2 : v > .1 ? 1 : 0; if (d._k === key) return; d._k = key; d.style.opacity = key === 2 ? 1 : key === 1 ? .45 : .16; d.setAttribute('r', key === 2 ? 3.6 : key === 1 ? 3 : 2.2); });
+      });
+    };
+    requestAnimationFrame(tick);
+  }
   const cards = document.querySelectorAll('.box, .stack-card');
   if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('lit')); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); } }), { threshold: .35 });
