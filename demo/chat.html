@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#141311">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #ffffff; --fg: #141311; --muted: #5f5a53; --line: rgba(20,19,17,.12); --line-2: rgba(20,19,17,.2);
@@ -56,6 +56,7 @@ button, input { font: inherit; color: inherit; }
 .btn.line:hover { background: var(--biz-soft); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(40px, 7vw, 96px) var(--gx); }
 .hero .k { font-size: 15px; color: var(--biz-ink); font-weight: 500; }
+.hero h1 em { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; color: var(--muted); }
 .hero h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.04; letter-spacing: -.035em; font-weight: 600; margin: 10px 0 18px; text-wrap: balance; }
 .hero p { font-size: 18px; color: var(--muted); max-width: 46ch; }
 .hero .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
@@ -128,9 +129,12 @@ body.chat-open .panel { opacity: 1; transform: none; pointer-events: auto; }
 .pfoot { text-align: center; font-size: 12px; color: var(--muted); padding: 0 12px 10px; background: #fff; }
 .pfoot a { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+#orbit { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+#orbit.ready { opacity: 1; }
 </style>
 </head>
 <body>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","globe",0.45,1,{"cx":0.62,"cy":0.55,"s":0.5}],["#services","wave",0.4],["#book","ribbons",0.45,1,{"cx":0.5,"cy":0.6}]]'></canvas>
 <div class="bar">
   <a class="logo" href="/" aria-label="PocketStaffs home"><svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><g stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"><path d="M12.11 28.34L8.78 27.26"/><path d="M16.65 22.09L14.6 19.26"/><path d="M24 19.7L24 16.2"/><path d="M31.35 22.09L33.4 19.26"/><path d="M35.89 28.34L39.22 27.26"/></g><g fill="#e8651f"><circle cx="5.93" cy="26.33" r="1.9"/><circle cx="12.83" cy="16.83" r="1.9"/><circle cx="24" cy="13.2" r="1.9"/><circle cx="35.17" cy="16.83" r="1.9"/><circle cx="42.07" cy="26.33" r="1.9"/></g><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>pocketstaffs</a>
   <span class="tag">Chat demo on a made-up business. Open the chat in the corner.</span>
@@ -208,7 +212,7 @@ function renderSite() {
   const set = (id, v) => { $(id).textContent = v; };
   set('#b-ini', initials(biz.name)); set('#c-ini', initials(biz.name));
   set('#b-name', biz.name); set('#c-name', biz.name); set('#b-fname', biz.name);
-  set('#b-kind', `${biz.kind} · ${biz.city}`); set('#b-head', biz.headline); set('#b-intro', biz.intro);
+  set('#b-kind', `${biz.kind} · ${biz.city}`); { const h = $('#b-head'), w = biz.headline.split(' '), em = document.createElement('em'); h.textContent = w.slice(0, -2).join(' ') + ' '; em.textContent = w.slice(-2).join(' '); h.append(em); } set('#b-intro', biz.intro);
   set('#b-cta', biz.cta); set('#b-phone', biz.phone); set('#b-fphone', biz.phone); set('#b-fcity', biz.city);
   set('#b-hours', biz.hours); set('#b-area', biz.area); set('#b-em', biz.emergency || '');
   $('#b-em-row').hidden = !biz.emergency;
@@ -347,5 +351,6 @@ load(location.hash.slice(1));
 setTimeout(() => { if (!document.body.classList.contains('chat-open')) $('#hint').classList.add('on'); }, 1800);
 }
 </script>
+<script src="/js/orbit.js" defer></script>
 </body>
 </html>
