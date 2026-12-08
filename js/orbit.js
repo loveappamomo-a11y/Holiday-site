@@ -72,7 +72,64 @@
     torus: { cx: .25, cy: .68, s: .5, spin: 1, tilt: .9, f(i, t, o) {
       const u = R[i * 4] * TAU, v = R[i * 4 + 1] * TAU, Rm = 1.05, rm = .42;
       o[0] = (Rm + rm * Math.cos(v)) * Math.cos(u); o[2] = (Rm + rm * Math.cos(v)) * Math.sin(u); o[1] = rm * Math.sin(v);
-      o[3] = Math.abs(Math.sin(u * 2 + t * .8)) > .985 ? 1 : 0; } }
+      o[3] = Math.abs(Math.sin(u * 2 + t * .8)) > .985 ? 1 : 0; } },
+    /* ---------- demo pages: their own shapes ---------- */
+    // chat: a speech bubble with three typing dots
+    bubble: { cx: .7, cy: .5, s: .5, spin: .45, tilt: .2, f(i, t, o) {
+      const nT = Math.floor(N * .12), nL = Math.floor(N * .1);
+      if (i < nT) { const k = i % 3, p = fib(Math.floor(i / 3), Math.ceil(nT / 3)), b = Math.max(0, Math.sin(t * 4 - k * .9)) * .14;
+        o[0] = (k - 1) * .46 + p[0] * .12; o[1] = p[1] * .12 - b; o[2] = p[2] * .12; o[3] = 1; return; }
+      if (i < nT + nL) { let a = R[i * 4], b = R[i * 4 + 1]; if (a + b > 1) { a = 1 - a; b = 1 - b; }   // the tail
+        o[0] = -.75 + a * -.4 + b * .45; o[1] = .8 + a * .55; o[2] = (R[i * 4 + 2] - .5) * .3; o[3] = 0; return; }
+      const th = R[i * 4] * TAU, c = Math.cos(th), s = Math.sin(th);
+      o[0] = 1.45 * Math.sign(c) * Math.sqrt(Math.abs(c)); o[1] = .85 * Math.sign(s) * Math.sqrt(Math.abs(s)); o[2] = (R[i * 4 + 2] - .5) * .34; o[3] = 0; } },
+    // chat: little bubbles drifting about
+    chatter: { cx: .5, cy: .55, s: .62, spin: .3, tilt: .3, f(i, t, o) {
+      const C = [[-1.5, .2, 0, .42], [-.6, -.45, .4, .3], [.25, .3, -.3, .5], [1.15, -.35, .2, .34], [1.75, .4, -.2, .22], [-.2, -.95, -.4, .18]];
+      const k = i % C.length, c = C[k], p = fib(Math.floor(i / C.length), Math.ceil(N / C.length)), bob = .12 * Math.sin(t * .8 + k * 1.7);
+      o[0] = c[0] + p[0] * c[3]; o[1] = c[1] + bob + p[1] * c[3]; o[2] = c[2] + p[2] * c[3]; o[3] = k === 5 || (k === 2 && p[1] < -.92) ? 1 : 0; } },
+    // chat: a thread of messages rolling upward, left and right
+    thread: { cx: .5, cy: .55, s: .62, spin: .15, tilt: .15, f(i, t, o) {
+      const K = 7, k = i % K, side = k % 2 ? 1 : -1, y = ((k * .5 - t * .18) % 3.5 + 3.5) % 3.5 - 1.75;
+      const th = R[i * 4] * TAU, c = Math.cos(th), s = Math.sin(th), w = [1.1, .8, 1.3, .7, 1, .9, 1.2][k] * .6;
+      o[0] = side * .45 + w * Math.sign(c) * Math.sqrt(Math.abs(c)); o[1] = y + .17 * Math.sign(s) * Math.sqrt(Math.abs(s)); o[2] = (R[i * 4 + 2] - .5) * .12; o[3] = side > 0 && R[i * 4 + 1] < .25 ? 1 : 0; } },
+    // phone: rings rippling out from a call
+    ripples: { cx: .72, cy: .55, s: .5, spin: .2, tilt: .55, f(i, t, o) {
+      const K = 8, k = i % K, u = ((k + t * .45) % K) / K, r = .15 + u * 2.1, a = R[i * 4] * TAU;
+      o[0] = Math.cos(a) * r; o[2] = Math.sin(a) * r; o[1] = -.1 * Math.sin(r * 5 - t * 3) + (R[i * 4 + 1] - .5) * .03; o[3] = u < .14 ? 1 : 0; } },
+    // phone: a coiled phone cord swinging gently
+    coil: { cx: .5, cy: .55, s: .6, spin: .25, tilt: .25, f(i, t, o) {
+      const s = i / N, a = s * TAU * 26, x = s * 4 - 2, y = .35 * Math.sin(s * TAU * .9 + t * .6), r = .2 + (R[i * 4] - .5) * .02;
+      o[0] = x; o[1] = y + Math.cos(a) * r; o[2] = Math.sin(a) * r; o[3] = Math.floor(i / 7) % 29 === 0 ? 1 : 0; } },
+    // phone: a voice orb that ripples while it speaks
+    orb: { cx: .5, cy: .55, s: .55, spin: .6, tilt: .3, f(i, t, o) {
+      const p = fib(i, N), la = Math.asin(p[1]), lo = Math.atan2(p[2], p[0]), d = .13 * Math.sin(4 * la + t * 2.6) * Math.cos(3 * lo - t * 1.6), b = 1 + d;
+      o[0] = p[0] * b; o[1] = p[1] * b; o[2] = p[2] * b; o[3] = d > .095 ? 1 : 0; } },
+    // phone: a voice level, mirrored like a waveform
+    voice: { cx: .5, cy: .7, s: .58, spin: .12, tilt: .2, f(i, t, o) {
+      const B = 44, k = i % B, x = (k / (B - 1) - .5) * 4, h = .12 + .75 * Math.abs(Math.sin(x * 2.1 + t * 3) * Math.sin(x * .8 - t * 1.1)) * Math.exp(-x * x * .18);
+      o[0] = x + (R[i * 4] - .5) * .03; o[1] = (R[i * 4 + 1] * 2 - 1) * h; o[2] = (R[i * 4 + 2] - .5) * .06; o[3] = Math.abs(x) < .3 ? 1 : 0; } },
+    // forecast: a ridgeline, like weeks of sales stacked in depth
+    ridge: { cx: .62, cy: .4, s: .62, spin: .2, tilt: .45, f(i, t, o) {
+      const K = 9, k = i % K, x = R[i * 4] * 4.4 - 2.2, z = (k - 4) * .32;
+      o[0] = x; o[2] = z; o[1] = -(.28 * Math.sin(x * 1.6 + k * .7 + t * .4) + .14 * Math.sin(x * 3.3 - k + t * .25) + x * .12) + .02 * (R[i * 4 + 1] - .5); o[3] = k === 8 && x > 1.1 ? 1 : 0; } },
+    // forecast: 8 weeks x 7 days of bars, busiest days lit
+    bars: { cx: .5, cy: .66, s: .5, spin: .35, tilt: .42, f(i, t, o) {
+      const b = i % 56, w = b % 8, d = Math.floor(b / 8), day = [.55, .6, .65, .8, 1, .85, .5][d];
+      const h = .25 + .9 * day * (1 + .18 * Math.sin(w * .9 + t * .5)), bx = (w - 3.5) * .4, bz = (d - 3) * .4, sz = .26, top = R[i * 4 + 2] < .4;
+      if (top) { o[0] = bx + (R[i * 4] - .5) * sz; o[2] = bz + (R[i * 4 + 1] - .5) * sz; o[1] = .8 - h; }
+      else { const c = Math.floor(R[i * 4] * 4); o[0] = bx + (c & 1 ? .5 : -.5) * sz; o[2] = bz + (c & 2 ? .5 : -.5) * sz; o[1] = .8 - h * R[i * 4 + 1]; }
+      o[3] = d === 4 && top ? 1 : 0; } },
+    // forecast: stacks of coins growing week by week
+    coins: { cx: .5, cy: .7, s: .55, spin: .4, tilt: .35, f(i, t, o) {
+      const S = [5, 8, 11, 15], k = i % 4, j = Math.floor(i / 4), c = j % S[k], a = R[i * 4] * TAU, lift = c === S[k] - 1 ? .06 * Math.sin(t * 2 + k) : 0;
+      o[0] = (k - 1.5) * .85 + Math.cos(a) * .32; o[2] = Math.sin(a) * .32; o[1] = .95 - c * .11 + (R[i * 4 + 1] - .5) * .04 - lift; o[3] = k === 3 && c === S[k] - 1 ? 1 : 0; } },
+    // forecast: a gauge with its needle settling on next week
+    dial: { cx: .5, cy: .72, s: .55, spin: .1, tilt: .3, f(i, t, o) {
+      const nN = Math.floor(N * .1), nK = Math.floor(N * .12);
+      if (i < nN) { const u = R[i * 4], a = Math.PI * (1.15 + .55 + .12 * Math.sin(t * .7)); o[0] = Math.cos(a) * u * 1.15; o[1] = Math.sin(a) * u * 1.15; o[2] = (R[i * 4 + 1] - .5) * .05; o[3] = 1; return; }
+      if (i < nN + nK) { const k = (i - nN) % 13, a = Math.PI * (1 + k / 12), r = 1.25 + R[i * 4] * .2; o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = 0; o[3] = 0; return; }
+      const a = Math.PI * (1 + R[i * 4]), r = 1.5 + (R[i * 4 + 1] - .5) * .18; o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = (R[i * 4 + 2] - .5) * .2; o[3] = R[i * 4] > .8 ? 1 : 0; } }
   };
 
   /* ---------- which shape belongs to which part of the page ---------- */
@@ -111,7 +168,7 @@
     for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8) * PLAN[i].wf; if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
     const sa = PLAN[k].sh, sb = k ? PLAN[k - 1].sh : sa, g = sm(m);
     const L = (p, q) => q + (p - q) * g;                       // from previous (q) to current (p)
-    const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.cy, sb.cy) * .95 + .03 : L(sa.cy, sb.cy);
+    const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.mcy ?? sa.cy, sb.mcy ?? sb.cy) * .95 + .03 : L(sa.cy, sb.cy);   // mcy: where it sits on phones
     const S = Math.min(W, H * 1.15) * .5 * L(sa.s, sb.s) * (small ? 1.05 : 1);
     const spin = L(sa.spin, sb.spin), tilt = L(sa.tilt, sb.tilt) + my * .12;
     const ry = (ss * .0012 + t * .07) * spin + mx * .35, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(tilt), sxR = Math.sin(tilt);
