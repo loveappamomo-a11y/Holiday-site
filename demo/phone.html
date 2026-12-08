@@ -89,17 +89,9 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 .rc li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
 /* the call panel inside each card (same dark, orange-glow look as the homepage demo) */
-.call { margin-top: 14px; border-radius: 22px; padding: 22px 20px 20px; background: radial-gradient(120% 90% at 50% 120%, rgba(232,101,31,.5), transparent 62%), #141311; color: #f4f2ee; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 14px; min-height: 290px; }
-.viz { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
-.ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); }
-.ring.pulse { border-color: rgba(232,101,31,.7); opacity: 0; }
-.bars { position: relative; display: flex; align-items: center; gap: 4px; height: 40px; }
-.bars i { display: block; width: 5px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); transition: background .3s; }
-.rc.live .bars i { background: var(--accent); }
-.rc.live[data-mode="listening"] .bars i { background: #fff; }
-.rc.connecting .ring.pulse { animation: ping 1.4s var(--ease) infinite; }
-.rc.live .ring { border-color: rgba(232,101,31,.6); }
-@keyframes ping { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+.call { margin-top: 14px; border-radius: 22px; padding: 22px 20px 20px; background: radial-gradient(120% 90% at 50% 120%, rgba(232,101,31,.5), transparent 62%), #141311; color: #f4f2ee; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 14px; min-height: 290px; overflow: hidden; }
+.orb { position: relative; width: 150px; aspect-ratio: 1; margin: -14px 0 -18px; }
+.orb canvas { position: absolute; inset: -25%; width: 150%; height: 150%; }
 .call-state { font-size: 19px; letter-spacing: -.02em; color: #fff; min-height: 1.4em; }
 .talk-btn { gap: 10px; padding: 0 24px 0 20px; min-width: 160px; }
 .talk-btn svg { width: 18px; height: 18px; }
@@ -146,7 +138,6 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 @media (min-width: 421px) { .header .btn .label-short { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rc.connecting .ring.pulse { opacity: .8; }
 }
 #orbit { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 #orbit.ready { opacity: 1; }
@@ -282,13 +273,13 @@ const AGENTS = { hvac: 'agent_6101m9bxyajff5dvc0phf804n3gd', salon: 'agent_5601m
   const cards = [...document.querySelectorAll('.rc')].map(el => {
     const name = el.querySelector('h3').textContent, agent = (AGENTS[el.dataset.key] || '').trim();
     const panel = el.querySelector('.call');
-    panel.innerHTML = '<div class="viz" aria-hidden="true"><span class="ring"></span><span class="ring pulse"></span><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>'
+    panel.innerHTML = '<div class="orb" aria-hidden="true"><canvas></canvas></div>'
       + '<p class="call-state" aria-live="polite"></p>'
       + '<button type="button" class="btn btn-light talk-btn">' + MIC + '<span></span></button>'
       + '<p class="call-note"></p>';
     const c = { el, name, agent, convo: null, mode: 'idle', busy: false, token: 0,
       state: panel.querySelector('.call-state'), btn: panel.querySelector('.talk-btn'), label: panel.querySelector('.talk-btn span'),
-      note: panel.querySelector('.call-note'), bars: [...panel.querySelectorAll('.bars i')] };
+      note: panel.querySelector('.call-note'), orb: panel.querySelector('.orb') };
     c.btn.setAttribute('aria-label', 'Talk to ' + name);
     if (!isSet(agent)) {
       c.state.textContent = 'Not live yet'; c.label.textContent = 'Coming soon'; c.btn.disabled = true;
@@ -342,20 +333,115 @@ const AGENTS = { hvac: 'agent_6101m9bxyajff5dvc0phf804n3gd', salon: 'agent_5601m
     } finally { c.busy = false; }
   }
 
-  /* level bars: follow the caller's voice while listening, the receptionist's voice while speaking */
-  const shape = [.55, .85, 1, .8, .5];
-  let lvl = 0;
-  function tick(now) {
-    const c = active;
-    if (c && c.convo) {
-      let v = 0;
-      try { v = c.mode === 'speaking' ? (c.convo.getOutputVolume?.() || 0) : (c.convo.getInputVolume?.() || 0) * .8; } catch (e) {}
-      lvl += (Math.min(1, v * 2.4) - lvl) * (v * 2.4 > lvl ? .4 : .1);
-      c.bars.forEach((b, i) => { const wig = still ? 0 : (Math.sin(now * .012 + i * 1.7) * .5 + .5) * .25; b.style.height = (6 + 34 * Math.min(1, lvl * shape[i] + wig * lvl)) + 'px'; });
-    } else if (lvl) { lvl = 0; cards.forEach(k => k.bars.forEach(b => b.style.height = '')); }
-    requestAnimationFrame(tick);
+  /* the orbs: the same glowing 3D network sphere as the homepage demo, one per card.
+     Idle it breathes; connecting it pulls into a tight burst, then blooms open;
+     listening it ripples with your voice; speaking it swells, brightens and shivers with the receptionist's voice. */
+  const P = [], links = [];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (x, y, z, big) => { const l = Math.hypot(x, y, z) || 1; P.push({ x: x / l, y: y / l, z: z / l, ph: rnd() * 6.28, sp: .6 + rnd() * .9, big }); return P.length - 1; };
+  const SH = 220;
+  for (let i = 0; i < SH; i++) {
+    const y = 1 - (i + .5) / SH * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996 + rnd() * .6;
+    add(Math.cos(th) * r + (rnd() - .5) * .08, y + (rnd() - .5) * .08, Math.sin(th) * r + (rnd() - .5) * .08, rnd() < .05);
   }
+  for (let i = 0; i < SH; i++) {
+    const d = [];
+    for (let k = 0; k < SH; k++) if (k !== i) { const a = P[i], b = P[k]; d.push([(a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2, k]); }
+    d.sort((a, b) => a[0] - b[0]);
+    for (let m = 0; m < 4; m++) if (d[m][1] > i) links.push([i, d[m][1], 0]);
+  }
+  for (let s2 = 0; s2 < 30; s2++) {                       // strands: bundles of 2-4 near-parallel arcs over the surface
+    let ax = rnd() - .5, ay = rnd() - .5, az = rnd() - .5; const al = Math.hypot(ax, ay, az); ax /= al; ay /= al; az /= al;
+    let ux = ay, uy = -ax, uz = 0; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul;
+    const vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
+    const a0 = rnd() * 6.28, span = 1 + rnd() * 2.2, steps = 16 + (span * 9 | 0), lanes = 2 + (rnd() * 3 | 0);
+    for (let ln = 0; ln < lanes; ln++) {
+      const off = (ln - lanes / 2) * .035; let prev = -1;
+      for (let k = 0; k <= steps; k++) {
+        const a = a0 + span * k / steps, wig = Math.sin(k * .7 + ln) * .02;
+        const id = add(ux * Math.cos(a) + vx * Math.sin(a) + ax * (off + wig), uy * Math.cos(a) + vy * Math.sin(a) + ay * (off + wig), uz * Math.cos(a) + vz * Math.sin(a) + az * (off + wig), false);
+        if (prev >= 0) links.push([prev, id, 1]); prev = id;
+      }
+    }
+  }
+  const N = P.length;
+
+  const orbs = cards.map((c, k) => {
+    const cv = c.orb.querySelector('canvas');
+    const o = { c, cv, ctx: cv.getContext('2d'), W: 0, lvl: 0, bands: [0, 0, 0], rot: k * 2.1, form: 1, ot: 0, seen: false, S: [] };
+    new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; }).observe(c.orb);
+    return o;
+  });
+  const size = () => orbs.forEach(o => { const d = Math.min(devicePixelRatio || 1, 2); o.W = o.cv.clientWidth; o.cv.width = o.cv.height = o.W * d; o.ctx.setTransform(d, 0, 0, d, 0, 0); });
+
+  function readAudio(o) {
+    const c = o.c; let v = 0, f = null;
+    if (c.convo) {
+      const speaking = c.mode === 'speaking';
+      try {
+        v = speaking ? (c.convo.getOutputVolume?.() || 0) : (c.convo.getInputVolume?.() || 0) * .7;
+        f = speaking ? c.convo.getOutputByteFrequencyData?.() : c.convo.getInputByteFrequencyData?.();
+      } catch (e) {}
+    }
+    o.lvl += (Math.min(1, v * 2.4) - o.lvl) * (v * 2.4 > o.lvl ? .35 : .08);
+    const b = [0, 0, 0];
+    if (f && f.length) {
+      const n = f.length, cut = [0, n * .08 | 0, n * .25 | 0, n * .6 | 0];
+      for (let i = 0; i < 3; i++) { let sum = 0; for (let j = cut[i]; j < cut[i + 1]; j++) sum += f[j]; b[i] = sum / Math.max(1, cut[i + 1] - cut[i]) / 255; }
+    } else b[0] = b[1] = b[2] = o.lvl;
+    for (let i = 0; i < 3; i++) o.bands[i] += (Math.min(1, b[i] * 1.6) - o.bands[i]) * .2;
+  }
+
+  function drawOrb(o, now) {
+    const dt = Math.min(50, now - (o.ot || now)); o.ot = now;
+    readAudio(o);
+    const { ctx: ox, W, bands, S } = o, c = o.c, speaking = c.mode === 'speaking', energy = speaking ? o.lvl : o.lvl * .55, t = now * .001 + o.rot;
+    const formTo = c.el.classList.contains('connecting') ? .28 : 1;
+    o.form += (formTo - o.form) * (formTo > o.form ? .045 : .12);
+    const form = o.form, live = !!c.convo;
+    o.rot += dt * .001 * (.16 + energy * .9);
+    const cx = W / 2, R = W * .29 * (.97 + (!live ? Math.sin(t * 1.2) * .02 : 0) + energy * .06) * form;
+    const cy = Math.cos(o.rot), sy = Math.sin(o.rot), tilt = .38 + Math.sin(t * .23) * .12, ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      const field = Math.sin(p.x * 3.1 + t * 1.3) * Math.sin(p.y * 2.6 - t * 1.1) * (.03 + bands[0] * .085)
+                  + Math.sin(p.z * 4.3 + p.y * 2 + t * 2.1) * (.015 + bands[1] * .06)
+                  + Math.sin(p.x * 7 - p.z * 5 + t * 3.4) * bands[2] * .035;
+      const wob = 1 + field + energy * .03 + (1 - form) * Math.sin(p.ph * 3 + t * 7) * .35;
+      const x = p.x * wob, y = p.y * wob, z = p.z * wob;
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct, persp = 2.6 / (2.6 + z2);
+      S[i] = [cx + x1 * R * persp, cx + y2 * R * persp, z2];
+    }
+    ox.clearRect(0, 0, W, W);
+    const g = ox.createRadialGradient(cx, cx, 0, cx, cx, W * .48);
+    g.addColorStop(0, `rgba(232,101,31,${.16 + energy * .3 + (1 - form) * .5})`); g.addColorStop(.55, `rgba(232,101,31,${.05 + energy * .08})`); g.addColorStop(1, 'rgba(232,101,31,0)');
+    ox.fillStyle = g; ox.fillRect(0, 0, W, W);
+    ox.globalCompositeOperation = 'lighter';
+    const bright = (live ? .62 : .5) + energy * .5;
+    for (const [a, b, strand] of links) {
+      const A = S[a], B = S[b], depth = (2 - A[2] - B[2]) / 4;
+      ox.lineWidth = strand ? 1.1 : .65;
+      ox.strokeStyle = `rgba(255,${105 + depth * 55 | 0},${30 + depth * 30 | 0},${(strand ? .1 + depth * .55 : .05 + depth * .3) * bright})`;
+      ox.beginPath(); ox.moveTo(A[0], A[1]); ox.lineTo(B[0], B[1]); ox.stroke();
+    }
+    for (let i = 0; i < SH; i++) {
+      const [x, y, z] = S[i], depth = (1 - z) / 2, p = P[i];
+      const tw = .6 + .4 * Math.sin(t * 3 * p.sp + p.ph), a = (.15 + depth * .75) * (.55 + bright * .6) * tw;
+      ox.fillStyle = `rgba(255,${190 + depth * 40 | 0},${130 + depth * 60 | 0},${Math.min(1, a)})`;
+      const r = (p.big ? 1.5 : .9) * (.6 + depth * .8) * (1 + bands[i % 3] * .6);
+      ox.beginPath(); ox.arc(x, y, r, 0, 6.283); ox.fill();
+      if (p.big && depth > .55) { ox.fillStyle = `rgba(255,140,60,${.1 * bright})`; ox.beginPath(); ox.arc(x, y, r * 3, 0, 6.283); ox.fill(); }
+    }
+    ox.globalCompositeOperation = 'source-over';
+  }
+
+  function tick(now) {
+    orbs.forEach(o => { if (o.seen || still) drawOrb(o, now); });
+    if (!still || active) requestAnimationFrame(tick);
+  }
+  size(); addEventListener('resize', size);
   requestAnimationFrame(tick);
+  if (still) cards.forEach(c => c.btn.addEventListener('click', () => requestAnimationFrame(tick)));
   addEventListener('pagehide', () => { if (active) end(active); });
 })();
 </script>
