@@ -419,11 +419,19 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .ind span { color: var(--muted); font-size: 14.5px; }
 .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: start; text-align: left; }
 .contact-copy .btn { margin-top: 28px; }
-.reach { list-style: none; margin-top: 36px; border-top: 1px solid var(--line); }
-.reach li { display: grid; grid-template-columns: 96px 1fr; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
-.reach span { color: var(--dim); font-size: 14px; }
-.reach a { color: var(--fg); }
-.reach a:hover { color: var(--accent); }
+.reach { list-style: none; margin-top: 36px; display: grid; gap: 12px; max-width: 460px; }
+.reach a { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border: 1px solid var(--line); border-radius: 20px; background: #ffffff; color: var(--fg); transition: transform .2s cubic-bezier(.23,1,.32,1), border-color .25s, box-shadow .25s; }
+.reach .ri { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff1e8; color: var(--accent); transition: background .25s, color .25s; }
+.reach .ri svg { width: 22px; height: 22px; }
+.reach .rt { display: grid; gap: 2px; min-width: 0; }
+.reach small { font-size: 13px; color: var(--dim); }
+.reach b { font-size: 17px; font-weight: 500; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reach .ra { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--fg); transition: transform .25s cubic-bezier(.23,1,.32,1), background .25s, color .25s, border-color .25s; }
+.reach .ra svg { width: 14px; height: 14px; }
+.reach a:hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: 0 14px 34px rgba(20,19,17,.08); }
+.reach a:hover .ri { background: var(--accent); color: #fff; }
+.reach a:hover .ra { background: var(--fg); border-color: var(--fg); color: #fff; transform: translateX(2px); }
+.reach a:active { transform: scale(.98); }
 .foot-col span { opacity: .6; font-size: 14px; }
 @media (max-width: 1000px) { .ind { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contact { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .ind { grid-template-columns: 1fr; } .ind li { min-height: 0; } #lead { grid-template-columns: 1fr; padding: 22px; } }
@@ -463,12 +471,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .obj3d { display: block; width: 100%; pointer-events: none; }
 .obj-svc { height: clamp(220px, 34vh, 320px); margin-top: 24px; }
 #services .problem-copy { top: 14vh; }
-.faq-side { position: sticky; top: 18vh; }
-.obj-faq { height: 300px; margin-top: 16px; }
-.obj-contact { height: 230px; margin-top: 20px; }
+.faq-side { position: sticky; top: 18vh; width: fit-content; max-width: 100%; }
+.obj-faq { display: block; width: 100%; height: 300px; margin-top: 72px; }
 @media (max-width: 1000px) {
   .faq-side { position: static; }
-  .obj-faq { height: 200px; }
+  .obj-faq { height: 190px; margin-top: 32px; margin-bottom: -16px; }
   .obj-svc { height: 220px; }
 }
 
@@ -724,10 +731,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <p class="sub">Tell me what eats up your time, and I'll get back to you.</p>
       <a href="mailto:hello@pocketstaffs.com?subject=Free%2015-minute%20call&amp;body=Hi%20Brandon%2C%20I%27d%20like%20to%20book%20a%20free%2015-minute%20call.%20Good%20times%20for%20me%3A%20" class="btn btn-solid">Book a free 15-minute call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       <ul class="reach">
-        <li><span>Phone</span><a href="tel:+16082256286">(608) 225-6286</a></li>
-        <li><span>Email</span><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></li>
+        <li><a href="tel:+16082256286"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></span><span class="rt"><small>Call</small><b>(608) 225-6286</b></span><span class="ra" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></li>
+        <li><a href="mailto:hello@pocketstaffs.com"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="rt"><small>Email</small><b>hello@pocketstaffs.com</b></span><span class="ra" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></li>
       </ul>
-      <canvas class="obj3d obj-contact" data-3d="waves" aria-hidden="true"></canvas>
     </div>
     <form id="lead" novalidate>
       <input type="hidden" name="_subject" value="New message from the PocketStaffs website">
