@@ -563,7 +563,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="about" class="network" aria-labelledby="a-h">
     <div class="net-grid">
       <div class="me">
-        <!-- swap the initials for a photo: <img src="brandon.jpg" alt="Brandon Lee"> -->
         <div class="me-pic" aria-hidden="true">BL</div>
         <div>
           <h2 id="a-h">Built by Brandon Lee in Sun Prairie, WI</h2>
@@ -572,7 +571,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <p class="me-links"><a href="https://brandon-lee-portfolio.onrender.com" target="_blank" rel="noopener">See my work</a><span>Based in Sun Prairie, WI</span></p>
         </div>
       </div>
-      <!-- add client testimonials here once the first projects are live -->
     </div>
   </section>
 
@@ -588,6 +586,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       </ul>
     </div>
     <form id="lead" novalidate>
+      <input type="hidden" name="_subject" value="New message from the Crewly website">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name"></div>
       <div class="f"><label for="f-co">Business name</label><input id="f-co" name="company" autocomplete="organization" required><p class="err" id="e-co"></p></div>
       <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><p class="err" id="e-email"></p></div>
@@ -698,9 +699,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 
   /* ---------- contact form ----------
-     Paste your Formspree form URL below (like https://formspree.io/f/abcdwxyz) and messages go
-     straight to your inbox. Left empty, or if sending fails, the form falls back to the visitor's email app. */
-  const FORM_ENDPOINT = '';
+     Messages go straight to the inbox through FormSubmit (no account; the first message triggers a one-time
+     activation email). A Formspree URL (https://formspree.io/f/...) also works here. If sending fails, the form
+     falls back to the visitor's email app. */
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/migtyb7@gmail.com';
   const form = document.getElementById('lead');
   const setErr = (input, msgEl, msg) => { input.setAttribute('aria-invalid', msg ? 'true' : 'false'); msg ? input.setAttribute('aria-describedby', msgEl.id) : input.removeAttribute('aria-describedby'); msgEl.textContent = msg; };
   form.addEventListener('submit', async e => {
@@ -720,6 +722,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
         if (!res.ok) throw new Error('send failed');
+        const out = await res.json().catch(() => ({}));
+        if (out.success === false || out.success === 'false') throw new Error('not delivered');
         form.querySelectorAll('.f').forEach(el => el.hidden = true); btn.closest('.f-row').hidden = true;
         done.hidden = false; document.getElementById('sent-ok').hidden = false;
         document.getElementById('sent-ok').focus?.();
