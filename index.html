@@ -596,9 +596,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="f f-wide"><label for="f-note">Anything I should know? <span>Optional</span></label><textarea id="f-note" name="note" rows="3"></textarea></div>
       <div class="f-wide f-row"><button class="btn btn-solid" type="submit">Send message<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
       <div class="f-wide done" id="done" hidden>
-        <p>Your email app should open with this message ready to send. If it didn't, copy it and send it to <b>migtyb7@gmail.com</b>.</p>
-        <pre id="draft"></pre>
-        <button type="button" class="btn btn-ghost btn-sm" id="copy">Copy message</button>
+        <p id="sent-ok" role="status" tabindex="-1" hidden>Thanks! Your message was sent. I'll reply within one business day.</p>
+        <div id="sent-fallback" hidden>
+          <p>Your email app should open with this message ready to send. If it didn't, copy it and send it to <b>migtyb7@gmail.com</b>.</p>
+          <pre id="draft"></pre>
+          <button type="button" class="btn btn-ghost btn-sm" id="copy">Copy message</button>
+        </div>
       </div>
     </form>
   </section>
@@ -694,10 +697,13 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   }
 
 
-  /* ---------- contact form ---------- */
+  /* ---------- contact form ----------
+     Paste your Formspree form URL below (like https://formspree.io/f/abcdwxyz) and messages go
+     straight to your inbox. Left empty, or if sending fails, the form falls back to the visitor's email app. */
+  const FORM_ENDPOINT = '';
   const form = document.getElementById('lead');
   const setErr = (input, msgEl, msg) => { input.setAttribute('aria-invalid', msg ? 'true' : 'false'); msg ? input.setAttribute('aria-describedby', msgEl.id) : input.removeAttribute('aria-describedby'); msgEl.textContent = msg; };
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const em = form.email, co = form.company;
     const emOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
@@ -707,7 +713,20 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     const subject = `${form.problem.value}: ${co.value.trim()}`;
     const body = `Name: ${form.name.value.trim()}\nBusiness: ${co.value.trim()}\nEmail: ${em.value.trim()}\nPhone: ${form.phone.value.trim()}\nNeeds: ${form.problem.value}\n\n${form.note.value.trim()}`;
     document.getElementById('draft').textContent = `To: migtyb7@gmail.com\nSubject: ${subject}\n\n${body}`;
-    const done = document.getElementById('done'); done.hidden = false;
+    const done = document.getElementById('done');
+    const btn = form.querySelector('button[type=submit]');
+    if (FORM_ENDPOINT) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        if (!res.ok) throw new Error('send failed');
+        form.querySelectorAll('.f').forEach(el => el.hidden = true); btn.closest('.f-row').hidden = true;
+        done.hidden = false; document.getElementById('sent-ok').hidden = false;
+        document.getElementById('sent-ok').focus?.();
+        return;
+      } catch { btn.disabled = false; }
+    }
+    done.hidden = false; document.getElementById('sent-fallback').hidden = false;
     location.href = `mailto:migtyb7@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
   document.getElementById('copy').addEventListener('click', async ev => {
