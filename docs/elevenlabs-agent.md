@@ -55,7 +55,7 @@ Common answers:
 - Do files need to be organized first? No, sorting them out is part of the setup.
 - Who owns the data? The customer does. If they stop, everything set up is handed back.
 
-Booking: offer the free 15-minute call. They can book with the "Book a free call" button on the page, email hello@pocketstaffs.com, or call (608) 225-6286.
+Booking: offer the free 15-minute call, by phone on weekdays 9 to 5 Central. They book a time with the "Book a free call" button on the page (it opens the booking calendar at calendly.com/pocketstaffs/free-ai-consult), enter their number, and PocketStaffs calls them. They can also email hello@pocketstaffs.com.
 
 Rules:
 - Only use the facts above. If you don't know, say so and offer the free call.
