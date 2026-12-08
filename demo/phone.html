@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 html { background: #ffffff; color: #141311; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,7 +67,6 @@ p { text-wrap: pretty; }
 section { padding: clamp(56px, 7vw, 104px) var(--gx); }
 .eyebrow { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 h1 { font-weight: 500; font-size: clamp(38px, 5.4vw, 76px); line-height: 1; letter-spacing: -.045em; max-width: 16ch; margin-top: 16px; text-wrap: balance; }
-h1 em { font-size: 1.06em; }
 h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; letter-spacing: -.04em; max-width: 20ch; text-wrap: balance; }
 .sub { color: var(--muted); max-width: 38rem; margin-top: 18px; font-size: 17px; }
 .intro { padding-bottom: 0; }
@@ -118,7 +117,6 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 .cta-wrap { padding-top: 0; }
 .cta { border-radius: 28px; padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 64px); background: radial-gradient(120% 90% at 50% 120%, rgba(232,101,31,.5), transparent 60%), #141311; color: #f4f2ee; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .cta h2 { color: #fff; margin: 0 auto; }
-.cta h2 em { color: rgba(244,242,238,.7); }
 .cta p { color: rgba(244,242,238,.7); margin-top: 16px; max-width: 34rem; }
 .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; margin-top: 30px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.4); transition: text-decoration-color .3s; }
@@ -144,7 +142,7 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 </style>
 </head>
 <body>
-<canvas id="orbit" aria-hidden="true" data-plan='[[".intro","ripples",0.45,1,{"cx":0.74,"cy":0.5,"mcy":0.82}],["#agents","coil",0.35],[".sums","orb",0.45,1,{"cx":0.78,"cy":0.45,"s":0.4}],[".cta-wrap","voice",0.3,0.6,{"cy":0.88}]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".intro","ripples",0.45,1,{"cx":0.74,"cy":0.46,"mcy":0.74}],["#agents","coil",0.35],[".sums","orb",0.45,1,{"cx":0.76,"cy":0.27,"s":0.36,"mcy":0.3}],[".cta-wrap","voice",0.3,0.6,{"cy":0.88,"mcy":0.9}]]'></canvas>
 
 <header class="header">
   <a href="/" class="logo" aria-label="PocketStaffs home"><svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>pocketstaffs</a>
@@ -154,7 +152,7 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 <main>
   <section class="intro" aria-labelledby="h">
     <p class="eyebrow">Phone receptionist demo</p>
-    <h1 id="h">Call three sample <em>receptionists</em></h1>
+    <h1 id="h">Call three sample receptionists</h1>
     <p class="sub">Each one is set up for a different local business. Press Talk and speak like a customer would. It answers questions, books visits and takes messages, then texts the owner a short summary.</p>
     <ul class="how" aria-label="How it works">
       <li><b>1</b>Pick a business</li>
@@ -240,7 +238,7 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 
   <section class="cta-wrap" aria-labelledby="cta-h">
     <div class="cta">
-      <h2 id="cta-h">Want one for <em>your business?</em></h2>
+      <h2 id="cta-h">Want one for your business?</h2>
       <p>We set it up with your hours, prices and booking rules. Most are live within a week.</p>
       <div class="cta-actions">
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light">Book a free 15-minute call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
