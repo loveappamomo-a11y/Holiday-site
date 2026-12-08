@@ -87,7 +87,7 @@
     chatter: { cx: .5, cy: .55, s: .62, spin: .3, tilt: .3, f(i, t, o) {
       const C = [[-1.5, .2, 0, .42], [-.6, -.45, .4, .3], [.25, .3, -.3, .5], [1.15, -.35, .2, .34], [1.75, .4, -.2, .22], [-.2, -.95, -.4, .18]];
       const k = i % C.length, c = C[k], p = fib(Math.floor(i / C.length), Math.ceil(N / C.length)), bob = .12 * Math.sin(t * .8 + k * 1.7);
-      o[0] = c[0] + p[0] * c[3]; o[1] = c[1] + bob + p[1] * c[3]; o[2] = c[2] + p[2] * c[3]; o[3] = k === 5 || (k === 2 && p[1] < -.92) ? 1 : 0; } },
+      o[0] = c[0] + p[0] * c[3]; o[1] = c[1] + bob + p[1] * c[3]; o[2] = c[2] + p[2] * c[3]; o[3] = R[i * 4 + 2] < (k === 5 ? .3 : .025) ? 1 : 0; } },
     // chat: a thread of messages rolling upward, left and right
     thread: { cx: .5, cy: .55, s: .62, spin: .15, tilt: .15, f(i, t, o) {
       const K = 7, k = i % K, side = k % 2 ? 1 : -1, y = ((k * .5 - t * .18) % 3.5 + 3.5) % 3.5 - 1.75;
@@ -158,6 +158,30 @@
   const A = new Float32Array(4), B = new Float32Array(4);
   const ink = [], org = [];                                    // projected points, drawn in two passes
 
+  /* rich look (data-rich on the canvas): round dots that grow and darken toward you, warm tint by depth,
+     and the orange points glowing and joined into a loose constellation */
+  const rich = cv.dataset.rich !== undefined;
+  function drawRich() {
+    for (let j = 0; j < ink.length; j += 4) {
+      const a = ink[j + 3], s = ink[j + 2] * 1.25, w = Math.min(1, a / .45);
+      cx.globalAlpha = Math.min(.85, a * 1.35);
+      cx.fillStyle = `rgb(${20 + (1 - w) * 120 | 0},${19 + (1 - w) * 70 | 0},${17 + (1 - w) * 40 | 0})`;
+      cx.beginPath(); cx.arc(ink[j], ink[j + 1], s * .5, 0, 6.283); cx.fill();
+    }
+    cx.lineWidth = .8; cx.strokeStyle = '#e8651f';
+    const n = org.length;
+    for (let j = 0; j < n; j += 4) {                         // join each orange point to its nearest neighbours on screen
+      let b1 = -1, d1 = 1e9, b2 = -1, d2 = 1e9;
+      for (let k = j + 4; k < n; k += 4) { const d = (org[j] - org[k]) ** 2 + (org[j + 1] - org[k + 1]) ** 2; if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = k; } else if (d < d2) { d2 = d; b2 = k; } }
+      for (const [b, d] of [[b1, d1], [b2, d2]]) if (b >= 0 && d < 9000) { cx.globalAlpha = .28 * (1 - d / 9000) * Math.min(org[j + 3], org[b + 3]); cx.beginPath(); cx.moveTo(org[j], org[j + 1]); cx.lineTo(org[b], org[b + 1]); cx.stroke(); }
+    }
+    for (let j = 0; j < n; j += 4) {
+      const s = org[j + 2] * 1.5, a = org[j + 3];
+      cx.globalAlpha = a * .1; cx.fillStyle = '#ff8a3d'; cx.beginPath(); cx.arc(org[j], org[j + 1], s * 2.6, 0, 6.283); cx.fill();
+      cx.globalAlpha = Math.min(1, a * 1.1); cx.fillStyle = '#e8651f'; cx.beginPath(); cx.arc(org[j], org[j + 1], s * .55, 0, 6.283); cx.fill();
+    }
+  }
+
   const frame = now => {
     const t = still ? 3 : now / 1000;
     ss += (scrollY - ss) * (still ? 1 : .2); if (Math.abs(scrollY - ss) < .3) ss = scrollY;
@@ -214,10 +238,12 @@
       const s = Math.max(1.1, Math.min(3, (hw > .5 ? 2.4 : 1.9) * pr));
       (o > .5 ? org : ink).push(px, py, s, a);
     }
+    if (rich) drawRich(); else {
     cx.fillStyle = '#141311';
     for (let j = 0; j < ink.length; j += 4) { cx.globalAlpha = ink[j + 3]; cx.fillRect(ink[j] - ink[j + 2] / 2, ink[j + 1] - ink[j + 2] / 2, ink[j + 2], ink[j + 2]); }
     cx.fillStyle = '#e8651f';
     for (let j = 0; j < org.length; j += 4) { const s = org[j + 2] * 1.15; cx.globalAlpha = org[j + 3]; cx.fillRect(org[j] - s / 2, org[j + 1] - s / 2, s, s); }
+    }
     cx.globalAlpha = 1;
     if (!still && visible) requestAnimationFrame(frame);
   };
