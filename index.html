@@ -564,7 +564,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </section>
 
   <section id="intro" class="intro" aria-labelledby="i-h">
-    <div class="intro-art" aria-hidden="true"><canvas id="intro-circuit"></canvas></div>
     <h2 id="i-h">Less time on the phone and in folders. More time on the work.</h2>
     <p class="lede">PocketStaffs sets up AI tools that take repetitive work off your plate: an agent that answers customer questions, search that finds any document in seconds, and forecasts that tell you when to staff up. Most go live in about two weeks.</p>
   </section>
@@ -582,7 +581,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <div class="problem-copy">
       <h2 id="svc-h">Four things we set up for you</h2>
       <p class="sub">Every one starts with a free call and a demo built on your business. You get a fixed quote before anything is built.</p>
-      <canvas class="obj3d obj-svc" data-3d="globe" aria-hidden="true"></canvas>
     </div>
     <div class="stack">
         <article class="card stack-card tone-a" style="--k:0">
@@ -625,7 +623,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <div class="problem-copy">
       <h2 id="p-h">How it works</h2>
       <p class="sub">No long discovery phase. You see it working on your business before you commit.</p>
-      <canvas id="steps3d" aria-hidden="true"></canvas>
     </div>
     <div class="stack boxes">
       <article class="box tone-c" style="--k:0">
@@ -731,7 +728,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="faq" class="faq-wrap" aria-labelledby="f-h">
     <div class="faq-side">
       <h2 id="f-h">Common questions</h2>
-      <canvas class="obj3d obj-faq" data-3d="torus" aria-hidden="true"></canvas>
     </div>
     <div>
       <details><summary>What does it cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Support Agent from $499/month, Document Search from $399/month, Forecasting from $299/month, and Custom AI Features from $2,500 one-time. The first call and the demo are free, and you get a fixed quote before any work starts.</p></details>
@@ -863,124 +859,172 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 })();
 </script>
 <script>
-/* Horizon loop: a dotted landscape rolling toward the viewer, a sun on the horizon drawn like the PocketStaffs mark,
-   and small teams of nodes that light up and connect. Scrolling flies over the field, sets the sun,
-   and an orange thread carries on from the horizon through every section heading. */
+/* One 3D background for the whole page: a single field of dots that holds a shape for each section and
+   flows into the next as you scroll. Scroll position drives the morph and the camera, so the field moves
+   with the page: sun on the horizon (hero), a wave (intro), a globe (services), rising columns (results),
+   a spiral of steps (how it works), a ring around the voice demo, a lattice (who it's for), a calm sheet
+   (contact) and a torus (FAQ). Pure canvas 2D, no library. */
 (() => {
-  const cv = document.getElementById('orbit'); if (!cv) return;
+  const cv = document.getElementById('orbit'); if (!cv || !cv.getContext) return;
   const cx = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const anchors = [...document.querySelectorAll('main > section:not(.hero):not([hidden])')].map(sec => sec.querySelector('h2') || sec.firstElementChild).filter(Boolean);
-  const SP = .55, ZN = 1.1, ZF = 30, XS = 34;            // grid spacing, near and far planes, half-width in grid steps
-  const COLS = XS * 2 + 1, ROWS = Math.ceil((ZF - ZN) / SP) + 1;
-  let W = 0, H = 0, dpr = 1, last = 0, visible = true, mx = 0, tmx = 0, flow = 0, sy = scrollY, vel = 0;
-  let teams = [], nextTeam = 0;
-  const size = () => { W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
-  const height = (x, z, t) => .2 * Math.sin(x * .55 + t * .5) * Math.cos(z * .38 - t * .35) + .12 * Math.sin((x * .8 + z) * .32 + t * .25);
-  const newTeam = (rowOff) => {
-    const r = 4 + Math.floor(Math.random() * 12), c = XS + Math.round((Math.random() - .5) * 18);
-    const cells = [[r, c]]; while (cells.length < 4) { const [a, b] = cells[Math.floor(Math.random() * cells.length)]; const n = [a + Math.floor(Math.random() * 3) - 1, b + Math.floor(Math.random() * 3) - 1]; if (!cells.some(q => q[0] === n[0] && q[1] === n[1])) cells.push(n); }
-    return { cells, born: 0, life: 4200, rowOff };
+  const TAU = Math.PI * 2, D = 3;
+  let W = 0, H = 0, dpr = 1, small = false, N = 0, R = null, visible = true;
+  let ss = scrollY, mx = 0, tmx = 0, my = 0, tmy = 0;
+
+  /* ---------- shapes: each writes point i into out (x, y, z, orange 0..1); y points down ---------- */
+  const fib = (i, n) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  const SHAPES = {
+    horizon: { cx: .5, cy: .62, s: 1, spin: 0, tilt: 0, f(i, t, o) {
+      const nS = Math.floor(N * .15), nR = Math.floor(N * .03);
+      const SZ = 9, SR = .85, GY = 1;                         // sun distance, sun radius, ground height
+      if (i < nS) {                                           // the sun: a half disc on the horizon, like the mark
+        const r = SR * Math.sqrt((i + .5) / nS), a = Math.PI * (.03 + .94 * ((i * .381966) % 1));   // a sunflower spiral, so the disc reads crisp
+        o[0] = Math.cos(a) * r; o[1] = GY - Math.sin(a) * r; o[2] = SZ; o[3] = 1; return; }
+      if (i < nS + nR) {                                      // five rays ending in nodes
+        const j = i - nS, ray = j % 5, u = Math.floor(j / 5) / Math.floor(nR / 5), deg = [162, 126, 90, 54, 18][ray] * Math.PI / 180;
+        const L = (ray % 2 ? 1.46 : 1.58), rr = u < .7 ? SR * (1.18 + (L - 1.18) * u / .7) : SR * (L + .16) + (R[i * 4] - .5) * .09;
+        const pulse = 1 + .04 * Math.sin(t * 1.4);
+        o[0] = Math.cos(deg) * rr * pulse; o[1] = GY - Math.sin(deg) * rr * pulse; o[2] = SZ; o[3] = 1; return; }
+      const j = i - nS - nR, n = N - nS - nR, cols = small ? 44 : 64, rows = Math.ceil(n / cols);
+      const c = j % cols, r = Math.floor(j / cols), span = 10.5;
+      let z = (r / rows) * span - ((t * .35) % (span / rows)) ;  // rows roll toward you and wrap
+      z = z - .6; const x = (c / (cols - 1) - .5) * (small ? 9 : 14);
+      o[0] = x; o[2] = z;
+      o[1] = GY + .16 * Math.sin(x * .55 + t * .5) * Math.cos(z * .38 - t * .35) * Math.min(1, (SZ - z) / 3);
+      o[3] = R[i * 4 + 2] < .012 ? .6 + .4 * Math.sin(t * 2 + R[i * 4] * 20) : 0; } },
+    wave: { cx: .5, cy: .6, s: .95, spin: .25, tilt: .5, f(i, t, o) {
+      const cols = small ? 46 : 70, rows = Math.ceil(N / cols), c = i % cols, r = Math.floor(i / cols);
+      const x = (c / (cols - 1) - .5) * 5.2, z = (r / (rows - 1) - .5) * 3;
+      const y = .3 * Math.sin(1.3 * x + t * .8) * Math.cos(1.1 * z - t * .5) + .12 * Math.sin(2.1 * z + x + t * .6);
+      o[0] = x; o[1] = y; o[2] = z; o[3] = y < -.27 ? 1 : 0; } },
+    globe: { cx: .27, cy: .66, s: .55, spin: 1, tilt: .32, f(i, t, o) {
+      const nR = Math.floor(N * .12);
+      if (i < nR) { const a = i / nR * TAU + t * .25; o[0] = Math.cos(a) * 1.5; o[1] = Math.sin(a) * .22; o[2] = Math.sin(a) * 1.5; o[3] = 1; return; }
+      const p = fib(i - nR, N - nR), b = 1 + .02 * Math.sin(t * 1.2 + p[1] * 4);
+      o[0] = p[0] * b; o[1] = p[1] * b; o[2] = p[2] * b; o[3] = R[i * 4 + 2] < .04 ? 1 : 0; } },
+    columns: { cx: .5, cy: .74, s: .46, spin: .35, tilt: .28, f(i, t, o) {
+      const k = i % 3, j = Math.floor(i / 3), n = Math.ceil(N / 3), h = [1.1, 1.7, 2.4][k];
+      const u = j / n, a = u * TAU * 31, y = .9 - u * h, rr = .34;
+      const rise = .9 - Math.min(1, (t * .35 + k * .2) % 1.6) * h;   // a light climbs each column
+      o[0] = (k - 1) * 1.45 + Math.cos(a) * rr; o[1] = y; o[2] = Math.sin(a) * rr;
+      o[3] = u > .94 || Math.abs(y - rise) < .06 ? 1 : 0; } },
+    helix: { cx: .27, cy: .7, s: .5, spin: 1, tilt: .18, f(i, t, o) {
+      const nP = Math.floor(N * .2);
+      if (i < nP) {                                         // four platforms, one per step
+        const k = i % 4, u = Math.floor(i / 4) / (nP / 4), a = u * TAU, y = 1.25 - k * .83;
+        o[0] = Math.cos(a) * 1.05; o[1] = y; o[2] = Math.sin(a) * 1.05; o[3] = 1; return; }
+      const j = i - nP, n = N - nP, s = j % 2, u = Math.floor(j / 2) / (n / 2), a = u * TAU * 3.2 + s * Math.PI;
+      const rr = .78 + (R[i * 4] - .5) * .08;
+      o[0] = Math.cos(a) * rr; o[1] = 1.3 - u * 2.6; o[2] = Math.sin(a) * rr; o[3] = 0; } },
+    ring: { cx: .5, cy: .6, s: .68, spin: .12, tilt: 1.32, f(i, t, o) {
+      const u = R[i * 4], v = R[i * 4 + 1], a = u * TAU + t * .15, b = v * TAU, rr = .14 * (1 + .25 * Math.sin(a * 6 - t * 2));
+      o[0] = (1.55 + rr * Math.cos(b)) * Math.cos(a); o[2] = (1.55 + rr * Math.cos(b)) * Math.sin(a); o[1] = rr * Math.sin(b);
+      o[3] = Math.sin(a * 3 - t * 1.5) > .92 ? 1 : 0; } },
+    lattice: { cx: .5, cy: .58, s: .52, spin: 1, tilt: .55, f(i, t, o) {
+      const n = Math.max(2, Math.round(Math.cbrt(N))), x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / (n * n)) % n;
+      const g = v => (v / (n - 1) - .5) * 2, w = .05 * Math.sin(t + x * .7 + y * .5);
+      o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
+    sheet: { cx: .5, cy: .58, s: 1, spin: .15, tilt: .2, f(i, t, o) {
+      const cols = small ? 46 : 70, rows = Math.ceil(N / cols), c = i % cols, r = Math.floor(i / cols);
+      const x = (c / (cols - 1) - .5) * 9, z = (r / (rows - 1)) * 7 - .5;
+      o[0] = x; o[2] = z; o[1] = .95 + .08 * Math.sin(x * .8 + t * .5) * Math.cos(z * .6 + t * .3); o[3] = R[i * 4 + 2] < .01 ? 1 : 0; } },
+    torus: { cx: .25, cy: .68, s: .5, spin: 1, tilt: .9, f(i, t, o) {
+      const u = R[i * 4] * TAU, v = R[i * 4 + 1] * TAU, Rm = 1.05, rm = .42;
+      o[0] = (Rm + rm * Math.cos(v)) * Math.cos(u); o[2] = (Rm + rm * Math.cos(v)) * Math.sin(u); o[1] = rm * Math.sin(v);
+      o[3] = Math.abs(Math.sin(u * 2 + t * .8)) > .985 ? 1 : 0; } }
   };
+
+  /* ---------- which shape belongs to which part of the page ---------- */
+  const PLAN = [['.hero', 'horizon'], ['#intro', 'wave'], ['#services', 'globe'], ['#results', 'columns'], ['#process', 'helix'],
+    ['#demo', 'ring'], ['#industries', 'lattice'], ['#contact', 'sheet'], ['#faq', 'torus']]
+    .map(([sel, k]) => ({ el: document.querySelector(sel), k })).filter(p => p.el && !p.el.hidden);
+  let anchors = [];
+  const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * .45 : 0);
+    for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
+
+  const size = () => {
+    W = innerWidth; H = innerHeight; small = W < 900; dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = small ? 1900 : 3300;
+    if (n !== N) { N = n; R = new Float32Array(N * 4); for (let i = 0; i < R.length; i++) R[i] = Math.random(); }
+    measure();
+  };
+
+  const sm = v => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v);
+  const A = new Float32Array(4), B = new Float32Array(4);
+  const ink = [], org = [];                                    // projected points, drawn in two passes
+
   const frame = now => {
-    const dt = Math.min(50, now - last || 16); last = now;
-    const y = scrollY; vel += ((y - sy) - vel) * .12; sy = y;
-    mx += (tmx - mx) * .04;
-    const t = still ? 2 : now / 1000;
-    const small = W < 900, p = ease(y / (H * .8));
-    if (!still) flow += dt * .00045 + Math.abs(vel) * .0016;
-    const steps = Math.floor(flow / SP), off = flow - steps * SP;   // the field slides toward us and wraps seamlessly
-    const HZ = H * (small ? .75 : .79) - p * H * .12;               // horizon line
-    const F = Math.max(W, H * 1.2) * .55, camH = .9 + p * .35, pan = mx * .8;
-    const proj = (x, yy, z) => [W / 2 + (x - pan) / z * F, HZ + (camH - yy) / z * F];
-    const fieldA = 1 - (small ? .68 : .6) * p;
+    const t = still ? 3 : now / 1000;
+    ss += (scrollY - ss) * (still ? 1 : .2); if (Math.abs(scrollY - ss) < .3) ss = scrollY;
+    mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+
+    // where are we: holding shape k, or flowing from k-1 into k
+    let k = 0, m = 1;
+    for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8); if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
+    const sa = SHAPES[PLAN[k].k], sb = k ? SHAPES[PLAN[k - 1].k] : sa, g = sm(m);
+    const L = (p, q) => q + (p - q) * g;                       // from previous (q) to current (p)
+    const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.cy, sb.cy) * .95 + .03 : L(sa.cy, sb.cy);
+    const S = Math.min(W, H * 1.15) * .5 * L(sa.s, sb.s) * (small ? 1.05 : 1);
+    const spin = L(sa.spin, sb.spin), tilt = L(sa.tilt, sb.tilt) + my * .12;
+    const ry = (ss * .0012 + t * .07) * spin + mx * .35, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(tilt), sxR = Math.sin(tilt);
+    const OX = W * pcx, OY = H * pcy, fade = small ? .7 : 1;
+    const blending = m < 1 && k > 0;
+
     cx.clearRect(0, 0, W, H);
 
-    // sun on the horizon, built like the logo: a half disc with five rays ending in nodes
-    const Rs = small ? Math.min(W * .15, 58) : Math.min(W * .062, 94), sunY = HZ + p * Rs * 1.6, SX = W / 2, pulse = still ? 1 : 1 + .05 * Math.sin(t * 1.4);
-    const sunA = 1 - ease(p * 1.4);
-    if (sunA > .01) { cx.save(); cx.globalAlpha = sunA; cx.beginPath(); cx.rect(0, 0, W, HZ); cx.clip();
-    const glow = cx.createRadialGradient(SX, sunY, Rs * .4, SX, sunY, Rs * 3.2);
-    glow.addColorStop(0, 'rgba(255,170,110,.22)'); glow.addColorStop(1, 'rgba(255,170,110,0)');
-    cx.fillStyle = glow; cx.fillRect(0, sunY - Rs * 3.2, W, Rs * 3.2);
-    const disc = cx.createLinearGradient(0, sunY - Rs, 0, sunY);
-    disc.addColorStop(0, 'rgba(255,190,140,.38)'); disc.addColorStop(1, 'rgba(232,101,31,.55)');
-    cx.fillStyle = disc; cx.beginPath(); cx.arc(SX, sunY, Rs, Math.PI, 0); cx.fill();
-    [162, 126, 90, 54, 18].forEach((deg, k) => {
-      const a = -deg * Math.PI / 180, L = (k % 2 ? 1.46 : 1.58) * pulse, x0 = SX + Math.cos(a) * Rs * 1.18, y0 = sunY + Math.sin(a) * Rs * 1.18, x1 = SX + Math.cos(a) * Rs * L, y1 = sunY + Math.sin(a) * Rs * L;
-      cx.strokeStyle = 'rgba(232,101,31,.5)'; cx.lineWidth = Math.max(1.6, Rs * .035); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
-      cx.fillStyle = 'rgba(232,101,31,.75)'; cx.beginPath(); cx.arc(SX + Math.cos(a) * Rs * (L + .14), sunY + Math.sin(a) * Rs * (L + .14), Math.max(2.4, Rs * .045), 0, 7); cx.fill();
-    });
-    cx.restore(); }
+    // the sun's glow, only while the horizon is on screen
+    const hz = PLAN[k].k === 'horizon' ? 1 : k === 1 ? 1 - g : 0;
+    if (hz > .01) {
+      const sy0 = OY + S * (1 * D / (D + 9)), rr = S * 1.7 * D / (D + 9);
+      const gl = cx.createRadialGradient(OX, sy0, rr * .2, OX, sy0, rr * 3);
+      gl.addColorStop(0, `rgba(255,170,110,${.22 * hz})`); gl.addColorStop(1, 'rgba(255,170,110,0)');
+      cx.fillStyle = gl; cx.fillRect(0, 0, W, sy0);
+      const hl = cx.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, 'rgba(20,19,17,0)'); hl.addColorStop(.5, `rgba(20,19,17,${.28 * hz})`); hl.addColorStop(1, 'rgba(20,19,17,0)');
+      cx.fillStyle = hl; cx.fillRect(0, sy0 - .5, W, 1.2);
+    }
 
-    // horizon line, fading at the ends
-    const hl = cx.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, 'rgba(20,19,17,0)'); hl.addColorStop(.5, `rgba(20,19,17,${.3 * sunA})`); hl.addColorStop(1, 'rgba(20,19,17,0)');
-    cx.fillStyle = hl; cx.fillRect(0, HZ - .5, W, 1.2);
-
-    // the dotted field
-    const pos = new Map();
-    for (let r = 0; r < ROWS; r++) {
-      const z = ZN + r * SP - off; if (z < ZN * .9) continue;
-      const fog = Math.pow(1 - (z - ZN) / (ZF - ZN), 1.4), near = Math.min(1, (z - ZN) / 2.2);
-      const a = fieldA * fog * (.18 + .5 * near);
+    ink.length = 0; org.length = 0;
+    for (let i = 0; i < N; i++) {
+      sa.f(i, t, A);
+      let x = A[0], y = A[1], z = A[2], o = A[3], e = 1;
+      if (blending) {
+        sb.f(i, t, B);
+        e = sm((m - R[i * 4 + 3] * .4) / .6);                    // each dot leaves at its own moment, so the field flows
+        const sw = Math.sin(Math.PI * e) * .35;                  // and swirls a little on the way
+        x = B[0] + (x - B[0]) * e + (R[i * 4] - .5) * sw; y = B[1] + (y - B[1]) * e + (R[i * 4 + 1] - .5) * sw; z = B[2] + (z - B[2]) * e + (R[i * 4 + 2] - .5) * sw;
+        o = B[3] + (o - B[3]) * e;
+      }
+      // the horizon is laid out in camera space; other shapes turn with the scroll
+      const hw = PLAN[k].k === 'horizon' ? 1 : k === 1 ? (1 - e) : 0;
+      let X = x * cyR - z * syR, Z = x * syR + z * cyR, Y = y;
+      const Y2 = Y * cxR - Z * sxR, Z2 = Y * sxR + Z * cxR;
+      X = x + (X - x) * (1 - hw); Y = y + (Y2 - y) * (1 - hw); Z = z + (Z2 - z) * (1 - hw);
+      const dz = D + Z; if (dz < .35) continue;
+      const pr = D / dz, px = OX + X * S * pr, py = OY + Y * S * pr;
+      if (px < -6 || px > W + 6 || py < -6 || py > H + 6) continue;
+      const depth = Math.min(1, Math.max(0, (Z + 1.6) / 11));
+      const fog = hw > .5 ? (o > .5 && Z > 8.5 ? 1 : (1 - .75 * Math.min(1, Math.max(0, (Z - 4) / 5.5))) * Math.min(1, Math.max(0, Z + .6))) : 1 - depth * .55;
+      const a = fade * fog * (o > .5 ? .8 : (hw > .5 ? .42 : .3) + .12 * (1 - depth));
       if (a < .015) continue;
-      cx.fillStyle = `rgba(20,19,17,${a.toFixed(3)})`;
-      const sz = Math.max(.8, 2.6 / Math.sqrt(z));
-      for (let c = 0; c < COLS; c++) {
-        const x = (c - XS) * SP, yy = height(x, z + steps * SP, t), q = proj(x, yy, z);
-        if (q[0] < -10 || q[0] > W + 10 || q[1] > H + 10) continue;
-        cx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz);
-        if (r < 20) pos.set(r * 1000 + c, [q[0], q[1], z]);
-      }
+      const s = Math.max(1.1, Math.min(3, (hw > .5 ? 2.4 : 1.9) * pr));
+      (o > .5 ? org : ink).push(px, py, s, a);
     }
-
-    // teams: four nearby nodes light up, connect and fade, again and again
-    if (!still && now > nextTeam && teams.length < (small ? 2 : 3)) { teams.push(newTeam(steps)); teams[teams.length - 1].born = now; nextTeam = now + 1300 + Math.random() * 900; }
-    if (still && !teams.length) { teams.push(newTeam(steps)); teams[0].born = -1500; }
-    teams = teams.filter(tm => {
-      const age = still ? 1500 : now - tm.born; if (age > tm.life) return false;
-      const e = Math.min(1, age / 700, (tm.life - age) / 900) * fieldA * (1 - .55 * p);
-      const pts = tm.cells.map(([r, c]) => pos.get((r - (steps - tm.rowOff)) * 1000 + c)).filter(Boolean);
-      if (pts.length < 2) return false;
-      const k = Math.min(1, age / 1400);   // links draw in one after another
-      cx.lineWidth = 1.3; cx.strokeStyle = `rgba(232,101,31,${(.85 * e).toFixed(3)})`;
-      for (let i = 1; i < pts.length; i++) { const f = Math.max(0, Math.min(1, k * pts.length - (i - 1))); if (!f) break; const a = pts[i - 1], b = pts[i]; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); cx.stroke(); }
-      if (k >= 1) { cx.strokeStyle = `rgba(232,101,31,${(.35 * e).toFixed(3)})`; cx.beginPath(); cx.moveTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); cx.lineTo(pts[0][0], pts[0][1]); cx.stroke(); }
-      pts.forEach(q => { const rr = 2.2 + 5 / q[2]; const g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr * 3.5); g.addColorStop(0, `rgba(232,101,31,${(.45 * e).toFixed(3)})`); g.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(q[0], q[1], rr * 3.5, 0, 7); cx.fill(); cx.fillStyle = `rgba(232,101,31,${e.toFixed(3)})`; cx.beginPath(); cx.arc(q[0], q[1], rr, 0, 7); cx.fill(); });
-      return true;
-    });
-
-    // the thread: down the left edge through each section heading, fed from the horizon
-    const gx = small ? 12 : Math.max(18, Math.min(40, W * .022)), reach = H * .6;
-    const ys = anchors.map(h => { const r = h.getBoundingClientRect(); return r.top + Math.min(26, r.height / 2); });
-    const tp = Math.min(1, p * 1.6);
-    if (tp > .01 && ys.length) {
-      const y0 = Math.max(-10, ys[0]), yEnd = Math.min(H + 10, ys[ys.length - 1]);
-      cx.globalAlpha = tp; cx.lineCap = 'round';
-      if (yEnd > Math.max(reach, y0)) { cx.setLineDash([2, 6]); cx.strokeStyle = 'rgba(20,19,17,.22)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(gx, Math.max(reach, y0)); cx.lineTo(gx, yEnd); cx.stroke(); cx.setLineDash([]); }
-      if (y0 < reach) { cx.strokeStyle = 'rgba(232,101,31,.85)'; cx.lineWidth = 1.8; cx.beginPath(); cx.moveTo(gx, y0); cx.lineTo(gx, Math.min(reach, yEnd)); cx.stroke(); }
-      const ey = Math.min(reach, yEnd);
-      if (!small && sunA > .05 && ey > y0 - 1) { cx.globalAlpha = tp * sunA;   // a curve from the horizon into the line, with a travelling spark
-        const sx = W * .3, syy = HZ, c1x = sx - (sx - gx) * .5, c2x = gx + (sx - gx) * .3;
-        cx.strokeStyle = 'rgba(232,101,31,.45)'; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(sx, syy); cx.bezierCurveTo(c1x, syy, c2x, ey, gx, ey); cx.stroke();
-        if (!still) { const u = (now % 2600) / 2600, v = 1 - u; const bx = v * v * v * sx + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u * u * u * gx, by = v * v * v * syy + 3 * v * v * u * syy + 3 * v * u * u * ey + u * u * u * ey;
-          const g = cx.createRadialGradient(bx, by, 0, bx, by, 10); g.addColorStop(0, 'rgba(232,101,31,.7)'); g.addColorStop(1, 'rgba(232,101,31,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(bx, by, 10, 0, 7); cx.fill(); }
-        cx.fillStyle = '#e8651f'; cx.beginPath(); cx.arc(gx, ey, 3, 0, 7); cx.fill();
-        cx.globalAlpha = tp;
-      }
-      ys.forEach(yy => { if (yy < -20 || yy > H + 20) return; const on = yy <= reach;
-        cx.fillStyle = on ? '#e8651f' : '#ffffff'; cx.strokeStyle = on ? '#e8651f' : 'rgba(20,19,17,.3)'; cx.lineWidth = 1.5;
-        cx.beginPath(); cx.arc(gx, yy, on ? 4.5 : 3.5, 0, 7); cx.fill(); cx.stroke();
-        if (on) { cx.strokeStyle = 'rgba(232,101,31,.28)'; cx.beginPath(); cx.arc(gx, yy, 9.5, 0, 7); cx.stroke(); } });
-      cx.globalAlpha = 1;
-    }
+    cx.fillStyle = '#141311';
+    for (let j = 0; j < ink.length; j += 4) { cx.globalAlpha = ink[j + 3]; cx.fillRect(ink[j] - ink[j + 2] / 2, ink[j + 1] - ink[j + 2] / 2, ink[j + 2], ink[j + 2]); }
+    cx.fillStyle = '#e8651f';
+    for (let j = 0; j < org.length; j += 4) { const s = org[j + 2] * 1.15; cx.globalAlpha = org[j + 3]; cx.fillRect(org[j] - s / 2, org[j + 1] - s / 2, s, s); }
+    cx.globalAlpha = 1;
     if (!still && visible) requestAnimationFrame(frame);
   };
+
   size();
   addEventListener('resize', () => { size(); if (still) frame(0); });
+  new ResizeObserver(() => { measure(); if (still) frame(0); }).observe(document.body);
+  addEventListener('load', measure);
   addEventListener('scroll', () => { if (still) requestAnimationFrame(frame); }, { passive: true });
-  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; }, { passive: true });
+  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; }, { passive: true });
   document.addEventListener('visibilitychange', () => { const was = visible; visible = !document.hidden; if (visible && !was && !still) requestAnimationFrame(frame); });
   requestAnimationFrame(tt => { cv.classList.add('ready'); frame(tt); });
 })();
