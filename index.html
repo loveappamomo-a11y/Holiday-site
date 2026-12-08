@@ -1154,7 +1154,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
     // chips sit in the side margins when there is room for them
     const sideW = k.x0;
-    if (sideW > 220) {
+    if (false) {
       [[0.5 * sideW, 0.36], [W - 0.5 * sideW, 0.62]].forEach(([x, fy]) => {
         const n = 4, c0 = Math.round((x - ox) / G) - 2, r0 = Math.round((H * fy - oy) / G) - 2;
         for (let c = c0 - 1; c <= c0 + n + 1; c++) for (let r = r0 - 1; r <= r0 + n + 1; r++) used.add(key(c, r));
@@ -1168,7 +1168,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       used.add(key(c, r));
       let dx = mx, dy = my, run = 0, len = 0, jog = 0;
       while (len < maxLen) {
-        if (jog === 0 && run > 2 && rnd() < .22) { jog = 1 + Math.floor(rnd() * 3); const s = rnd() < .5 ? 1 : -1; dx = mx || s; dy = my || s; }
+        if (jog === 0 && run > 4 && rnd() < .12) { jog = 1 + Math.floor(rnd() * 3); const s = rnd() < .5 ? 1 : -1; dx = mx || s; dy = my || s; }
         let nc = c + dx, nr = r + dy;
         if (blocked(nc, nr)) {
           if (jog) { jog = 0; dx = mx; dy = my; nc = c + dx; nr = r + dy; if (blocked(nc, nr)) break; }
@@ -1196,20 +1196,16 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       }
     });
     // edge traces heading for the copy
-    const target = Math.min(90, Math.round(W * H / (W < 700 ? 9000 : 11000)));
-    for (let a = 0; a < target * 4 && traces.length < target + chips.length * 12; a++) {
-      const side = rnd();
-      if (side < .36) route(0, rnd() * R | 0, 1, 0, 60, null);
-      else if (side < .72) route(C, rnd() * R | 0, -1, 0, 60, null);
-      else if (side < .86) route(rnd() * C | 0, 0, 0, 1, 60, null);
-      else route(rnd() * C | 0, R, 0, -1, 60, null);
+    // a few evenly spaced traces from the left and right edges only
+    const per = W < 700 ? 2 : 4, gap = R / (per + 1), reach = Math.max(4, Math.floor(k.x0 / G) - 1);
+    for (let i = 1; i <= per; i++) {
+      route(0, Math.round(i * gap), 1, 0, reach, null);
+      route(C, Math.round(i * gap + gap / 2), -1, 0, reach, null);
     }
 
     // static layer
     base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
     const b = base.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
-    b.fillStyle = `rgba(${INK},.07)`;
-    for (let c = 0; c <= C; c += 2) for (let r = 0; r <= R; r += 2) { const [x, y] = P(c, r); b.fillRect(x - .6, y - .6, 1.2, 1.2); }
     b.lineJoin = 'round'; b.lineCap = 'round';
     traces.forEach(t => {
       b.strokeStyle = `rgba(${INK},${W < 700 ? .13 : .17})`; b.lineWidth = 1.25;
@@ -1234,7 +1230,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       b.beginPath(); b.arc(ch.x + 10, ch.y + 10, 2, 0, 7); b.fill();
     });
     pulses = []; flashes = [];
-    if (still) { for (let i = 0; i < 10; i++) spawn(.3 + Math.random() * .6); }
+    if (still) { for (let i = 0; i < 3; i++) spawn(.3 + Math.random() * .6); }
     draw(0);
   }
 
@@ -1293,7 +1289,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     if (!live) return;
     const dt = Math.min(50, now - (last || now)); last = now;
     spawnT -= dt;
-    if (spawnT <= 0 && pulses.length < (W < 700 ? 8 : 18)) { spawn(); spawnT = 140 + Math.random() * 220; }
+    if (spawnT <= 0 && pulses.length < 2) { spawn(); spawnT = 1200 + Math.random() * 1200; }
     draw(dt);
     requestAnimationFrame(loop);
   }
