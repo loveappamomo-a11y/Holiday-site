@@ -12,6 +12,33 @@
 
   /* ---------- shapes: each writes point i into out (x, y, z, orange 0..1); y points down ---------- */
   const fib = (i, n) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  /* the question mark, drawn like a type glyph (y down, centred on 0): one stroke of cubic curves (a round bowl, a neck
+     sweeping back in, a short stem) whose weight swells a little round the bowl and ends in soft round terminals,
+     then a round dot a stroke's width below. QP holds QM samples spaced by ink area (so dots spread evenly
+     however thick the stroke is): x, y, the unit normal, the half width and how far along the stroke (0..1) */
+  const QM = 1024, QP = new Float32Array(QM * 6), QDY = 1.07, QDR = .162, QDP = 1.14;   // dot centre, radius, place on the sweep
+  (() => {
+    const off = .14, segs = [
+      [[-.56, -.6], [-.56, -1.04], [-.3, -1.25], [0, -1.25]],
+      [[0, -1.25], [.33, -1.25], [.58, -1.02], [.58, -.7]],
+      [[.58, -.7], [.58, -.45], [.45, -.33], [.27, -.21]],
+      [[.27, -.21], [.1, -.1], [0, -.02], [0, .19]],
+      [[0, .19], [0, .28], [0, .38], [0, .47]]];
+    const pts = [];
+    segs.forEach((g, si) => { for (let k = si ? 1 : 0; k <= 200; k++) { const u = k / 200, v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
+      pts.push([a * g[0][0] + b * g[1][0] + c * g[2][0] + d * g[3][0], a * g[0][1] + b * g[1][1] + c * g[2][1] + d * g[3][1] + off]); } });
+    const L = [0]; for (let k = 1; k < pts.length; k++) L.push(L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    const T = L[L.length - 1], KW = [[0, .11], [.28, .128], [.5, .158], [.76, .14], [1, .144]];
+    const wid = d => { const p = d / T; let i = 1; while (i < KW.length - 1 && KW[i][0] < p) i++;
+      const f = (p - KW[i - 1][0]) / (KW[i][0] - KW[i - 1][0]), e = (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, f)))) / 2, w = KW[i - 1][1] + (KW[i][1] - KW[i - 1][1]) * e;
+      const end = Math.min(d, T - d); return end < w ? w * Math.sqrt(1 - (1 - end / w) ** 2) : w; };   // round caps at both ends
+    const Ar = [0]; for (let k = 1; k < pts.length; k++) Ar.push(Ar[k - 1] + (wid(L[k]) + wid(L[k - 1])) * (L[k] - L[k - 1]));
+    for (let q = 0, k = 1; q < QM; q++) {
+      const A = (q + .5) / QM * Ar[Ar.length - 1]; while (k < pts.length - 1 && Ar[k] < A) k++;
+      const a = pts[k - 1], b = pts[k], f = (A - Ar[k - 1]) / (Ar[k] - Ar[k - 1] || 1), dx = b[0] - a[0], dy = b[1] - a[1], h = Math.hypot(dx, dy) || 1, d = L[k - 1] + (L[k] - L[k - 1]) * f;
+      QP.set([a[0] + dx * f, a[1] + dy * f, -dy / h, dx / h, wid(d), d / T], q * 6);
+    }
+  })();
   const SHAPES = {
     horizon: { cx: .5, cy: .62, s: 1, spin: 0, tilt: 0, f(i, t, o) {
       const nS = Math.floor(N * .15), nR = Math.floor(N * .03);
@@ -69,10 +96,32 @@
       o[0] = x; o[1] = .32 * Math.sin(1.25 * x + ph) + (k - 2) * .15 + .05 * Math.sin(3 * x - t * 1.3);
       o[2] = .45 * Math.cos(.9 * x + ph * .6) + (R[i * 4] - .5) * .05;
       o[3] = (Math.floor(i / K) % 47 === 0) ? 1 : 0; } },
-    torus: { cx: .25, cy: .68, s: .5, spin: 1, tilt: .9, f(i, t, o) {
-      const u = R[i * 4] * TAU, v = R[i * 4 + 1] * TAU, Rm = 1.05, rm = .42;
-      o[0] = (Rm + rm * Math.cos(v)) * Math.cos(u); o[2] = (Rm + rm * Math.cos(v)) * Math.sin(u); o[1] = rm * Math.sin(v);
-      o[3] = Math.abs(Math.sin(u * 2 + t * .8)) > .985 ? 1 : 0; } },
+    qmark: { cx: .23, cy: .66, mcy: .66, s: .45, ms: .56, keep: 1.3, keepUp: 1.32, spin: 1, tilt: .9, f(i, t, o) {   // a question mark set like a glyph, with a light sweeping along it
+      const nD = Math.floor(N * .13), lx = .5, ly = .8;     // dots in the dot; which way the shade falls (down and right)
+      const back = R[i * 4 + 1] < .18;                      // most dots sit on the front of the stroke, a few behind give it body
+      let x, y, z, p, k;
+      if (i < nD) {                                          // the dot: a sunflower disc bulging toward you, denser on its shaded side
+        const r = Math.min(1, Math.sqrt((i + .5 + (R[i * 4] - .5) * 1.2) / nD)), a = i * 2.39996 + (R[i * 4 + 3] - .5) * .25, b = QDR * (1 + .025 * Math.sin(t * 1.6));
+        let ux = Math.cos(a) * r, uy = Math.sin(a) * r; const pull = .08 * (1 - r * r); ux += lx * pull; uy += ly * pull;
+        x = ux * b; y = QDY + uy * b; z = (back ? 1 : -1) * Math.sqrt(Math.max(0, 1 - ux * ux - uy * uy)) * b * .6; p = QDP;
+      } else {                                               // the stroke: evenly spread by ink, across it a little denser on the shaded side
+        const j = i - nD, n = N - nD, u = Math.min(QM - 1.001, Math.max(0, ((j + .5) / n + (R[i * 4] - .5) * .9 / n) * QM - .5)), q = u | 0, f = u - q;
+        k = q * 6; const m = k + 6, Lp = (c) => QP[k + c] + (QP[m + c] - QP[k + c]) * f;
+        const cx0 = Lp(0), cy0 = Lp(1), nx = Lp(2), ny = Lp(3), w = Lp(4); p = Lp(5);
+        const sh = .5 * (nx * lx + ny * ly), U = (j * .618034 + R[i * 4 + 3] * .08) % 1;
+        const sv = Math.abs(sh) < 1e-3 ? 2 * U - 1 : (-1 + Math.sqrt(Math.max(0, 1 - 2 * sh * (1 - sh / 2 - 2 * U)))) / sh;
+        const se = sv * (1.12 - .12 * sv * sv);                // a touch more ink toward the edges, so they read crisp
+        x = cx0 + nx * se * w; y = cy0 + ny * se * w; z = (back ? 1 : -1) * Math.sqrt(Math.max(0, 1 - sv * sv)) * w * .6;
+      }
+      // the light: a comet of orange that runs from the top terminal, round the bowl, down the stem and into the dot, then rests
+      const c = (t * .19) % 2 - .3, d = p - c, g = d > 0 ? Math.exp(-((d / .045) ** 2)) : Math.exp(-((d / .16) ** 2));
+      o[3] = !back && R[i * 4 + 2] < .92 * g ? 1 : 0;
+      // the field turns with the scroll; undo that here (keeping a gentle sway) so the "?" always faces you
+      const sw0 = .45 * Math.sin(t * .35 + ss * .0006), cw = Math.cos(sw0), sw = Math.sin(sw0);
+      const X = x * cw - z * sw, Z = x * sw + z * cw;
+      const ry = ss * .0012 + t * .07, ct = Math.cos(.9), st = Math.sin(.9), cr = Math.cos(ry), sr = Math.sin(ry);
+      const Y1 = y * ct + Z * st, Z1 = -y * st + Z * ct;
+      o[0] = X * cr + Z1 * sr; o[1] = Y1; o[2] = -X * sr + Z1 * cr; } },
     /* ---------- demo pages: their own shapes ---------- */
     // chat: a speech bubble with three typing dots
     bubble: { cx: .7, cy: .5, s: .5, spin: .45, tilt: .2, f(i, t, o) {
@@ -142,8 +191,10 @@
   const PLAN = plan.map(([sel, k, off = .45, wf = 1, o = {}]) => ({ el: document.querySelector(sel), k, off, wf, sh: Object.assign({}, SHAPES[k], o) }))
     .filter(p => p.el && !p.el.hidden && SHAPES[p.k]);
   if (!PLAN.length) return;
-  let anchors = [];
+  let anchors = [], ends = [], hdr = 0;
   const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * p.off : 0);
+    ends = PLAN.map(p => p.el.getBoundingClientRect().bottom + scrollY);
+    const hd = document.querySelector('.header'); hdr = hd ? hd.getBoundingClientRect().bottom : 0;
     for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
 
   const size = () => {
@@ -193,10 +244,20 @@
     const sa = PLAN[k].sh, sb = k ? PLAN[k - 1].sh : sa, g = sm(m);
     const L = (p, q) => q + (p - q) * g;                       // from previous (q) to current (p)
     const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.mcy ?? sa.cy, sb.mcy ?? sb.cy) * .95 + .03 : L(sa.cy, sb.cy);   // mcy: where it sits on phones
-    const S = Math.min(W, H * 1.15) * .5 * L(sa.s, sb.s) * (small ? 1.05 : 1);
+    let S = Math.min(W, H * 1.15) * .5 * (small ? L(sa.ms ?? sa.s, sb.ms ?? sb.s) * 1.05 : L(sa.s, sb.s));   // ms: its size on phones
     const spin = L(sa.spin, sb.spin), tilt = L(sa.tilt, sb.tilt) + my * .12;
     const ry = (ss * .0012 + t * .07) * spin + mx * .35, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(tilt), sxR = Math.sin(tilt);
-    const OX = W * pcx, OY = H * pcy, fade = small ? .7 : 1;
+    // keep: a shape that stays inside its section, between the fixed header and the section's bottom edge.
+    // keep / keepUp: how far it reaches below / above its centre (shape units). Once the bottom edge comes up past
+    // it, the shape rises half that much and shrinks to fit what's left, never under the header, lightening as it
+    // packs tighter and fading out when there's no room left
+    let OY = H * pcy, fade = small ? .7 : 1;
+    if (sa.keep) {
+      const up = sa.keepUp * S, lo = sa.keep * S, over = Math.max(0, OY + lo - (ends[k] - ss - 24));
+      const t1 = Math.max(hdr + 12, OY - up - over * .5), b1 = OY + lo - over, sc = Math.max(0, (b1 - t1) / (up + lo));
+      OY += (t1 + up * sc - OY) * g; S *= 1 + (sc - 1) * g; fade *= 1 - (1 - sm(sc / .3) * (.45 + .55 * sc)) * g;   // lighter as it packs tighter
+    }
+    const OX = W * pcx;
     const blending = m < 1 && k > 0;
 
     cx.clearRect(0, 0, W, H);
