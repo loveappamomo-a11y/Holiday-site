@@ -349,12 +349,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .problem-copy { position: sticky; top: 28vh; }
 .problem-copy h2 { max-width: 13ch; }
 .stack { display: grid; gap: 22vh; padding-bottom: 6vh; }
-.stack-card { position: sticky; top: calc(14vh + var(--k) * 22px); min-height: 440px; border: 0; border-radius: 22px; padding: 36px; box-shadow: 0 24px 60px rgba(20,19,17,.12); background: var(--c-bg); color: var(--c-fg); }
+.stack-card { position: sticky; top: calc(14vh + var(--k) * 22px); border: 0; border-radius: 22px; padding: 32px; box-shadow: 0 24px 60px rgba(20,19,17,.12); background: var(--c-bg); color: var(--c-fg); }
 .stack-card .card-top { display: flex; justify-content: space-between; align-items: center; }
 .stack-card .icon { border-color: var(--c-line); color: var(--c-fg); }
 .stack-card .num { font-size: 13px; letter-spacing: .12em; opacity: .7; }
-.stack-card h3 { margin-top: auto; padding-top: 64px; font-size: clamp(30px, 3vw, 40px); }
-.stack-card p { color: var(--c-fg); opacity: .82; max-width: 30ch; }
+.stack-card h3 { margin-top: 28px; padding-top: 0; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.08; }
+.stack-card p { color: var(--c-fg); opacity: .82; max-width: 42ch; line-height: 1.5; }
 .stack-card ul { border-top-color: var(--c-line); }
 .stack-card li { color: var(--c-fg); border-bottom-color: var(--c-line); }
 .tone-a { --c-bg: #e8651f; --c-fg: #fff8f1; --c-line: rgba(255,248,241,.28); }
@@ -392,7 +392,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 @media (max-width: 820px) {
   .foot-top { grid-template-columns: 1fr 1fr; }
   .foot-lead { grid-column: 1 / -1; }
-  .stack-card { min-height: 400px; padding: 26px; top: calc(84px + var(--k) * 16px); }
   .results .hero-stats { gap: 30px; }
   .hdr-mark { display: none; }
   .header { grid-template-columns: 1fr auto; }
@@ -419,7 +418,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .dots .off { opacity: .16; }
 .dots .on { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); transition: opacity .35s ease, transform .45s cubic-bezier(.23,1,.32,1); transition-delay: calc(var(--i) * 14ms); }
 .lit .dots .on { opacity: 1; transform: none; }
-.stack-card .dots { width: 48px; height: 48px; }
 @media (max-width: 1000px) { .boxes { justify-items: stretch; gap: 16vh; } .box { width: 100%; } }
 @media (max-width: 820px) { .box { top: calc(84px + var(--k) * 14px); aspect-ratio: auto; min-height: 360px; padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { .dots .on { transition: none; } }
@@ -434,6 +432,47 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .stack-card .tags { display: flex; align-items: center; gap: 12px; }
 .stack-card .badge { padding: 6px 12px; border-radius: 999px; background: #a8431a; color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .stack-card .save { margin-left: 8px; font-size: 14px; color: #a8431a; }
+
+/* ---------- pricing deck: five identical cards ----------
+   Every grid row takes the height of the tallest card (1fr rows in an auto-height grid),
+   and each card stretches to fill its row, so 01-05 are always exactly the same size,
+   whatever the viewport, font loading or text wrapping, and nothing can be clipped.
+   Inside, the top (icon + number, title, text) flows from the top and .plan-foot sits on
+   the bottom edge. The foot is a 4-row grid with fixed slots (price / terms / demo links /
+   button) whose minimum heights are reserved even when a slot is empty, so the price and
+   button land in the same spot on every card. */
+#services .stack { grid-auto-rows: 1fr; }
+.stack-card { --dots: 48px; --terms-h: 47px; --demo-h: 64px; }   /* terms: 6 + 2 lines of 14/1.45; demo: 12 + 2 lines of 15/1.45 + 8 gap */
+.stack-card .dots { width: var(--dots); height: var(--dots); }
+.stack-card .plan-foot { margin-top: auto; padding-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(var(--terms-h), auto) minmax(var(--demo-h), auto) auto; }
+.stack-card .plan-foot > * { margin: 0; align-self: start; }
+.stack-card .plan-foot .price { grid-row: 1; line-height: 1.4; }
+.stack-card .plan-foot .plan-terms { grid-row: 2; margin-top: 6px; line-height: 1.45; }
+.stack-card .plan-foot .demo-links { grid-row: 3; margin-top: 12px; line-height: 1.45; }
+.stack-card .plan-foot .plan-btn { grid-row: 4; margin-top: 18px; justify-self: start; }
+/* wide two-column layout: terms and demo links fit on one line, so reserve one line each */
+@media (min-width: 1200px) { .stack-card { --terms-h: 27px; --demo-h: 34px; } }
+/* short desktop / tablet windows: tuck the deck right under the header and tighten spacing */
+@media (min-width: 821px) and (max-height: 820px) { .stack-card { top: calc(88px + var(--k) * 14px); } }
+@media (min-width: 821px) and (max-height: 700px) {
+  .stack-card { padding: 26px; --dots: 40px; }
+  .stack-card h3 { margin-top: 18px; font-size: clamp(26px, 2.3vw, 30px); }
+  .stack-card .plan-foot { padding-top: 14px; }
+  .stack-card .plan-foot .plan-btn { margin-top: 14px; }
+}
+/* phones and small tablets: full-width text, compact type, smaller even step under the 84px header */
+@media (max-width: 820px) {
+  .stack-card { padding: 22px; top: calc(84px + var(--k) * 12px); --dots: 40px; }
+  .stack-card h3 { margin-top: 20px; font-size: 26px; line-height: 1.1; }
+  .stack-card > p { margin-top: 10px; max-width: none; }
+  .stack-card .plan-foot { padding-top: 16px; }
+  .stack-card .plan-foot .plan-btn { margin-top: 16px; }
+}
+@media (max-width: 820px) and (max-height: 620px) {
+  .stack-card { top: calc(84px + var(--k) * 10px); --dots: 32px; }
+  .stack-card h3 { margin-top: 14px; font-size: 24px; }
+  .stack-card > p { font-size: 14px; }
+}
 .ind { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 48px; text-align: left; }
 .ind li { border: 1px solid var(--line); border-radius: 20px; padding: 24px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,.8); transition: border-color .3s, transform .3s var(--ease); }
 .ind li:hover { border-color: rgba(232,101,31,.45); transform: translateY(-2px); }
@@ -596,43 +635,53 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">01</span></div>
           <h3>AI Support Agent</h3>
           <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you.</p>
-          <p class="price">$250/month</p>
-          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
-          <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
-          <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          <div class="plan-foot">
+            <p class="price">$250/month</p>
+            <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+            <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
+            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
         </article>
         <article class="card stack-card tone-b" style="--k:1">
           <div class="card-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">02</span></div>
           <h3>Document Search</h3>
           <p>Ask a question in plain English and get the answer from your own files, contracts and manuals in seconds.</p>
-          <p class="price">$150/month</p>
-          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
-          <a href="https://buy.stripe.com/dRm8wPaCJ3lOgjB1q5cwg01" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          <div class="plan-foot">
+            <p class="price">$150/month</p>
+            <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+            <a href="https://buy.stripe.com/dRm8wPaCJ3lOgjB1q5cwg01" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
         </article>
         <article class="card stack-card tone-c" style="--k:2">
           <div class="card-top"><span class="dots" data-dots="chart" aria-hidden="true"></span><span class="num">03</span></div>
           <h3>Forecasting</h3>
           <p>Predicts your busy and slow weeks from your past sales, so you can plan staff and stock ahead.</p>
-          <p class="price">$200/month</p>
-          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
-          <p class="demo-links"><a href="/demo/forecast.html">See a forecast demo <span aria-hidden="true">→</span></a></p>
-          <a href="https://buy.stripe.com/6oU14n6mt6y00kD6Kpcwg02" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          <div class="plan-foot">
+            <p class="price">$200/month</p>
+            <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+            <p class="demo-links"><a href="/demo/forecast.html">See a forecast demo <span aria-hidden="true">→</span></a></p>
+            <a href="https://buy.stripe.com/6oU14n6mt6y00kD6Kpcwg02" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
         </article>
         <article class="card stack-card tone-d" style="--k:3">
           <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">04</span></div>
           <h3>Custom AI Build</h3>
           <p>A one-off AI tool built around a task your business repeats every day.</p>
-          <p class="price">$1,000 one-time + $150/month</p>
-          <p>Monthly plan covers hosting, AI usage, fixes and small updates.</p>
-          <a href="https://buy.stripe.com/8x2bJ1bGN1dG3wPb0Fcwg04" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          <div class="plan-foot">
+            <p class="price">$1,000 one-time + $150/month</p>
+            <p class="plan-terms">Monthly plan covers hosting, AI usage, fixes and small updates.</p>
+            <a href="https://buy.stripe.com/8x2bJ1bGN1dG3wPb0Fcwg04" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
         </article>
         <article class="card stack-card tone-e" style="--k:4">
           <div class="card-top"><span class="dots" data-dots="bundle" aria-hidden="true"></span><span class="tags"><span class="badge">Best value</span><span class="num">05</span></span></div>
           <h3>Bundle: Support Agent + Document Search</h3>
           <p>The phone receptionist, website chat and search across your own files, together for less than buying them separately.</p>
-          <p class="price">$350/month <span class="save">Save $50/month</span></p>
-          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
-          <a href="https://buy.stripe.com/eVq9AT7qxe0s0kD9WBcwg03" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          <div class="plan-foot">
+            <p class="price">$350/month <span class="save">Save $50/month</span></p>
+            <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+            <a href="https://buy.stripe.com/eVq9AT7qxe0s0kD9WBcwg03" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
         </article>
     </div>
   </section>
