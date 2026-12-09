@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PocketStaffs — AI for small businesses</title>
-<meta name="description" content="AI that answers your calls, finds your files, and predicts your busy weeks. Support agents, document search and forecasting for small businesses, from $299/month.">
+<meta name="description" content="AI that answers your calls, finds your files, and predicts your busy weeks. Support agents, document search and forecasting for small businesses, from $150/month with free setup and a 14-day free trial.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -360,6 +360,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .tone-a { --c-bg: #e8651f; --c-fg: #fff8f1; --c-line: rgba(255,248,241,.28); }
 .tone-b { --c-bg: #1d1b18; --c-fg: #f4efe8; --c-line: rgba(244,239,232,.18); }
 .tone-c { --c-bg: #efe4d3; --c-fg: #2a2621; --c-line: rgba(42,38,33,.16); }
+.tone-e { --c-bg: #fff1e8; --c-fg: #2a1a10; --c-line: rgba(42,26,16,.16); outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .results { padding-top: clamp(64px, 7vw, 104px); padding-bottom: clamp(64px, 7vw, 104px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .eyebrow-h { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; max-width: none; line-height: 1.4; }
@@ -428,6 +429,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .stack-card .demo-links a { color: inherit; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .stack-card .demo-links a:hover { text-decoration-thickness: 2px; }
 .stack-card .price { margin-top: 18px; font-size: 18px; font-weight: 500; letter-spacing: -.01em; opacity: 1; }
+.stack-card .plan-terms { margin-top: 6px; font-size: 14px; max-width: none; }
+.stack-card .plan-btn { align-self: flex-start; margin-top: 22px; }
+.stack-card .tags { display: flex; align-items: center; gap: 12px; }
+.stack-card .badge { padding: 6px 12px; border-radius: 999px; background: #a8431a; color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.stack-card .save { margin-left: 8px; font-size: 14px; color: #a8431a; }
 .ind { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 48px; text-align: left; }
 .ind li { border: 1px solid var(--line); border-radius: 20px; padding: 24px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,.8); transition: border-color .3s, transform .3s var(--ease); }
 .ind li:hover { border-color: rgba(232,101,31,.45); transform: translateY(-2px); }
@@ -582,36 +588,51 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="services" class="problem" aria-labelledby="svc-h">
     <div class="problem-copy">
-      <h2 id="svc-h">Four things we set up for you</h2>
-      <p class="sub">Every one starts with a free call and a demo built on your business. You get a fixed quote before anything is built.</p>
+      <h2 id="svc-h">What we set up for you, at flat prices</h2>
+      <p class="sub">No quotes to wait for. Every monthly plan comes with free setup, no contract (cancel anytime) and a 14-day free trial. Not sure which fits? Book a free call first.</p>
     </div>
     <div class="stack">
         <article class="card stack-card tone-a" style="--k:0">
           <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">01</span></div>
-          <h3>Support Agent</h3>
-          <p>Answers customer calls and messages around the clock, books appointments and hands the tricky ones to you.</p>
-          <p class="price">From $499/month</p>
+          <h3>AI Support Agent</h3>
+          <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you.</p>
+          <p class="price">$250/month</p>
+          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
           <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
+          <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </article>
         <article class="card stack-card tone-b" style="--k:1">
           <div class="card-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">02</span></div>
           <h3>Document Search</h3>
           <p>Ask a question in plain English and get the answer from your own files, contracts and manuals in seconds.</p>
-          <p class="price">From $399/month</p>
+          <p class="price">$150/month</p>
+          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+          <a href="https://buy.stripe.com/dRm8wPaCJ3lOgjB1q5cwg01" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </article>
         <article class="card stack-card tone-c" style="--k:2">
           <div class="card-top"><span class="dots" data-dots="chart" aria-hidden="true"></span><span class="num">03</span></div>
           <h3>Forecasting</h3>
           <p>Predicts your busy and slow weeks from your past sales, so you can plan staff and stock ahead.</p>
-          <p class="price">From $299/month</p>
+          <p class="price">$200/month</p>
+          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
           <p class="demo-links"><a href="/demo/forecast.html">See a forecast demo <span aria-hidden="true">→</span></a></p>
+          <a href="https://buy.stripe.com/6oU14n6mt6y00kD6Kpcwg02" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </article>
         <article class="card stack-card tone-d" style="--k:3">
           <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">04</span></div>
-          <h3>Custom AI Features</h3>
+          <h3>Custom AI Build</h3>
           <p>A one-off AI tool built around a task your business repeats every day.</p>
-          <p class="price">From $2,500 to build + $199/month</p>
+          <p class="price">$1,000 one-time + $150/month</p>
           <p>Monthly plan covers hosting, AI usage, fixes and small updates.</p>
+          <a href="https://buy.stripe.com/8x2bJ1bGN1dG3wPb0Fcwg04" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </article>
+        <article class="card stack-card tone-e" style="--k:4">
+          <div class="card-top"><span class="dots" data-dots="bundle" aria-hidden="true"></span><span class="tags"><span class="badge">Best value</span><span class="num">05</span></span></div>
+          <h3>Bundle: Support Agent + Document Search</h3>
+          <p>The phone receptionist, website chat and search across your own files, together for less than buying them separately.</p>
+          <p class="price">$350/month <span class="save">Save $50/month</span></p>
+          <p class="plan-terms">Free setup · No contract, cancel anytime · 14-day free trial</p>
+          <a href="https://buy.stripe.com/eVq9AT7qxe0s0kD9WBcwg03" class="btn btn-solid plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </article>
     </div>
   </section>
@@ -736,7 +757,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <h2 id="f-h">Common questions</h2>
     </div>
     <div>
-      <details><summary>What does it cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Support Agent from $499/month, Document Search from $399/month, Forecasting from $299/month, and Custom AI Features from $2,500 to build plus $199/month for hosting, AI usage and upkeep. The first call and the demo are free, and you get a fixed quote before any work starts.</p></details>
+      <details><summary>What does it cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Flat prices: AI Support Agent (phone receptionist and website chat) $250/month, Document Search $150/month, Forecasting $200/month, and the Support Agent + Document Search Bundle $350/month. Every monthly plan includes free setup, no contract (cancel anytime) and a 14-day free trial. A Custom AI Build is $1,000 one-time plus $150/month for hosting, AI usage and upkeep. The first call is free.</p></details>
       <details><summary>How fast can it be live?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Most projects go live in about two weeks after the demo.</p></details>
       <details><summary>Who does the work?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Brandon Lee, who answers your calls and builds your setup. When a project needs extra skills, we bring in specialists and tell you who they are.</p></details>
       <details><summary>Do I need to be technical?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. We set it up in the tools you already use and show your team how it works.</p></details>
@@ -877,7 +898,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     sprint:   ['.........', '#...#....', '.#...#...', '..#...#..', '...#...#.', '..#...#..', '.#...#...', '#...#....', '.........'],
     chat:     ['.#######.', '#.......#', '#.#.#.#.#', '#.......#', '.#######.', '..#......', '.#.......', '#........', '.........'],
     chart:    ['........#', '.......#.', '...#..#..', '..#.#.#..', '.#...#...', '#........', '.........', '#########', '.........'],
-    handoff:  ['....#....', '...###...', '..#.#.#..', '....#....', '....#....', '#...#...#', '#.......#', '#.......#', '#########']
+    handoff:  ['....#....', '...###...', '..#.#.#..', '....#....', '....#....', '#...#...#', '#.......#', '#.......#', '#########'],
+    bundle:   ['.##...##.', '...###...', '#########', '#...#...#', '#########', '.#..#..#.', '.#..#..#.', '.#..#..#.', '.#######.']
   };
   const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll('[data-dots]').forEach(el => {
@@ -913,6 +935,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     handoff: g => { const arrow = g.map((r, y) => y < 5 ? r : r.map(() => 0)), offs = [4, 3, 2, 1, 0, 0, -1, -2, -3, -4, -5]; return (x, y, t) => y >= 5 ? g[y][x] : at(arrow, x, y - offs[Math.floor(t * 6) % offs.length]); },
     // the line draws itself left to right, holds, and begins again
     chart: g => (x, y, t) => { if (y === 7) return g[y][x]; const step = Math.floor(t * 8) % 16; return step < 12 ? g[y][x] * (x < step - 1 ? 1 : 0) : g[y][x]; },
+    // the gift box: lid and bow pop up off the box, hold, then settle back down
+    bundle: g => { const lid = g.map((r, y) => y < 5 ? r : r.map(() => 0)), offs = [0, 0, 0, 0, 0, 0, 1, 1, 1, 0]; return (x, y, t) => y >= 5 ? g[y][x] : at(lid, x, y + offs[Math.floor(t * 5) % offs.length]); },
     // the big star pulses (arms pull in, then shoot back out) and the small star twinkles in between
     spark: g => (x, y, t) => {
       const step = Math.floor(t * 6) % 12;
