@@ -596,7 +596,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .ask-src svg { width: 14px; height: 14px; flex-shrink: 0; }
 .ask-more { margin-top: 26px; }
 .ask-qs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.ask-qs li { padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); font-size: 14px; color: rgba(244,241,236,.88); }
+.ask-qs button { font: inherit; font-size: 14px; line-height: 1.35; text-align: left; padding: 9px 14px; min-height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: rgba(244,241,236,.88); cursor: pointer; transition: background .25s, border-color .25s, color .25s, transform .16s var(--ease); }
+.ask-qs button:hover { border-color: rgba(255,255,255,.4); color: #fff; }
+.ask-qs button:active { transform: scale(.97); }
+.ask-qs button[aria-pressed="true"] { background: rgba(232,101,31,.22); border-color: rgba(232,101,31,.6); color: #fff; }
+.ask-answer.swap { animation: rise .5s var(--ease) both; }
 #faq details a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1000px) { .mid-grid { grid-template-columns: 1fr; } .ask { margin-top: 8px; } }
 @media (max-width: 560px) { .pilot { padding: 20px; } .pilot .btn { width: 100%; justify-content: space-between; } .ask { border-radius: 22px; } .ask-bar { border-radius: 18px; align-items: flex-start; font-size: 15px; } }
@@ -626,7 +630,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","ripples",0.45,1,{"cx":0.73,"cy":0.6,"s":0.34,"ms":0.22,"mcy":0.94}],["#contact","ribbons"],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","computer",0.45,1,{"cx":0.73,"cy":0.66,"s":0.29,"ms":0.26,"mcy":0.88}],["#contact","ribbons",0.45,0.35],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -808,18 +812,19 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         </div>
       </div>
       <div class="ask" aria-label="Example of the assistant answering a question">
-        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>What's our PTO policy for part-timers?</span></div>
-        <div class="ask-answer">
+        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's our PTO policy for part-timers?</span></div>
+        <div class="ask-answer" id="ask-answer" aria-live="polite">
           <p class="ask-k">Example answer</p>
-          <p>Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
-          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg>Source: Employee Handbook.pdf, section 4</p>
+          <p id="ask-a">Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
+          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg><span id="ask-s">Source: Employee Handbook.pdf, section 4</span></p>
         </div>
-        <p class="ask-k ask-more">Other things people ask</p>
+        <p class="ask-k ask-more">Try another question</p>
         <ul class="ask-qs">
-          <li>What did we quote Acme last spring?</li>
-          <li>Which vendors are approved for IT purchases?</li>
-          <li>Where's the latest safety checklist?</li>
-          <li>How do I submit an expense report?</li>
+          <li><button type="button" aria-pressed="true" data-a="Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off." data-s="Source: Employee Handbook.pdf, section 4">What's our PTO policy for part-timers?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="The quote sent to Acme last spring covered the annual service plan, with pricing broken out by location. The signed copy is saved in the Sales drive." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="IT purchases go through the approved vendor list kept by the IT team. Buying from anyone not on the list needs a manager's sign-off first." data-s="Source: IT Purchasing Policy.docx, section 2">Which vendors are approved for IT purchases?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
         </ul>
       </div>
     </div>
@@ -995,6 +1000,15 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   });
   // "Book a pilot call" jumps to the form with the pilot already picked
   document.querySelectorAll('[data-pilot]').forEach(a => a.addEventListener('click', () => { form.problem.value = 'Company-wide document search pilot'; }));
+  // example questions in the mid-sized section: each shows its own sample answer and source
+  const askBtns = [...document.querySelectorAll('.ask-qs button')];
+  askBtns.forEach(b => b.addEventListener('click', () => {
+    askBtns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    document.getElementById('ask-q').textContent = b.textContent;
+    document.getElementById('ask-a').textContent = b.dataset.a;
+    document.getElementById('ask-s').textContent = b.dataset.s;
+    const box = document.getElementById('ask-answer'); box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+  }));
   document.getElementById('copy').addEventListener('click', async ev => {
     const b = ev.currentTarget;
     try { await navigator.clipboard.writeText(document.getElementById('draft').textContent); b.firstChild.textContent = 'Copied'; }

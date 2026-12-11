@@ -142,6 +142,38 @@
       const K = 7, k = i % K, side = k % 2 ? 1 : -1, y = ((k * .5 - t * .18) % 3.5 + 3.5) % 3.5 - 1.75;
       const th = R[i * 4] * TAU, c = Math.cos(th), s = Math.sin(th), w = [1.1, .8, 1.3, .7, 1, .9, 1.2][k] * .6;
       o[0] = side * .45 + w * Math.sign(c) * Math.sqrt(Math.abs(c)); o[1] = y + .17 * Math.sign(s) * Math.sqrt(Math.abs(s)); o[2] = (R[i * 4 + 2] - .5) * .12; o[3] = side > 0 && R[i * 4 + 1] < .25 ? 1 : 0; } },
+    // a desktop computer: monitor with a search bar and answer lines on screen, stand, base and a keyboard that types.
+    // it undoes the scroll turn (keeping a gentle sway) so the screen always faces you
+    computer: { cx: .74, cy: .78, s: .3, spin: 1, tilt: .32, f(i, t, o) {
+      const u = i / N, r0 = R[i * 4], r1 = R[i * 4 + 1], r2 = R[i * 4 + 2];
+      let x, y, z, c = 0;
+      if (u < .2) {                                          // the monitor's bezel, outer and inner edge, front and back
+        const ins = r1 < .5 ? 0 : .1, w = 1.25 - ins, top = -1.15 + ins, bot = .42 - ins, hh = bot - top;
+        let d = r0 * 2 * (2 * w + hh);
+        if (d < 2 * w) { x = -w + d; y = top; } else if ((d -= 2 * w) < hh) { x = w; y = top + d; } else if ((d -= hh) < 2 * w) { x = w - d; y = bot; } else { d -= 2 * w; x = -w; y = bot - d; }
+        z = r2 < .7 ? -.05 : .07;
+      } else if (u < .52) {                                  // on screen: an orange search bar, answer lines read one by one, a source chip
+        const k = Math.floor(r0 * 6);
+        if (k === 0) {
+          if (r1 < .85) { x = -.88 + 1.76 * r2; y = -.86 + (r1 < .425 ? -.08 : .08); }
+          else { const a = r2 * TAU; x = (r1 < .925 ? -.88 : .88) + Math.cos(a) * .08; y = -.86 + Math.sin(a) * .08; }
+          c = 1;
+        } else if (k === 5) { x = -.95 + r2 * .7; y = .1 + (r1 - .5) * .1; c = 1; }
+        else { const L = [.92, .8, .88, .55][k - 1]; x = -.95 + r2 * 1.9 * L; y = [-.56, -.42, -.28, -.14][k - 1] + (r1 - .5) * .04; c = Math.floor(t * .9) % 6 === k ? 1 : 0; }
+        z = -.06;
+      } else if (u < .62) { x = (r0 - .5) * 2.3; y = -1.1 + r1 * 1.48; z = .1; }   // back panel
+      else if (u < .68) { x = (r0 - .5) * .18; y = .42 + r1 * .38; z = .1 + (r2 - .5) * .08; }   // stand
+      else if (u < .78) { const a = r0 * TAU, rr = Math.sqrt(r1); x = Math.cos(a) * .55 * rr; z = .1 + Math.sin(a) * .32 * rr; y = .82; }   // base
+      else {                                                 // keyboard: 14 x 4 keys, one lighting at a time as if typing
+        const kc = Math.floor(r0 * 14), kr = Math.floor(r1 * 4);
+        x = -1.05 + (kc + .5) * .15 + (r2 - .5) * .08; z = -.5 - (kr + .5) * .15 + (R[i * 4 + 3] - .5) * .08; y = .86;
+        c = (kc * 5 + kr * 3) % 56 === Math.floor(t * 6) % 56 ? 1 : 0;
+      }
+      y += .03 * Math.sin(t * .8);
+      const sw0 = .35 * Math.sin(t * .3 + ss * .0005), cw = Math.cos(sw0), sw = Math.sin(sw0);
+      const X = x * cw - z * sw, Z = x * sw + z * cw;
+      const ry = ss * .0012 + t * .07, cr = Math.cos(ry), sr = Math.sin(ry);
+      o[0] = X * cr + Z * sr; o[1] = y; o[2] = -X * sr + Z * cr; o[3] = c; } },
     // phone: rings rippling out from a call
     ripples: { cx: .72, cy: .55, s: .5, spin: .2, tilt: .55, f(i, t, o) {
       const K = 8, k = i % K, u = ((k + t * .45) % K) / K, r = .15 + u * 2.1, a = R[i * 4] * TAU;
