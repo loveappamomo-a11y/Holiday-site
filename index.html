@@ -602,6 +602,23 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .ask-qs button[aria-pressed="true"] { background: rgba(232,101,31,.22); border-color: rgba(232,101,31,.6); color: #fff; }
 .ask-answer.swap { animation: rise .5s var(--ease) both; }
 #faq details a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.mid-pricing { margin-top: clamp(56px, 8vw, 104px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
+.mid-pricing-h { font-size: clamp(26px, 2.6vw, 36px); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.mid-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.mid-plan { border: 1px solid var(--line); border-radius: 22px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; transition: border-color .3s, transform .3s var(--ease); }
+.mid-plan:hover { border-color: rgba(232,101,31,.45); transform: translateY(-2px); }
+.mid-plan h3 { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+.mid-price { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.mid-price span { width: 100%; font-size: 13px; color: var(--dim); }
+.mid-price b { font-size: clamp(34px, 3vw, 44px); font-weight: 500; letter-spacing: -.04em; white-space: nowrap; }
+.mid-price i { font-style: normal; color: var(--muted); font-size: 15px; }
+.mid-plan ul { list-style: none; margin: 20px 0 24px; border-top: 1px solid var(--line); }
+.mid-plan li { font-size: 14.5px; color: #3b3833; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--line); position: relative; }
+.mid-plan li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.mid-plan .btn { margin-top: auto; align-self: flex-start; }
+.mid-note { margin-top: 18px; font-size: 14.5px; color: var(--muted); max-width: 44rem; }
+@media (max-width: 900px) { .mid-plans { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .mid-plan { padding: 22px; } .mid-plan .btn { width: 100%; justify-content: space-between; } }
 @media (max-width: 1000px) { .mid-grid { grid-template-columns: 1fr; } .ask { margin-top: 8px; } }
 @media (max-width: 560px) { .pilot { padding: 20px; } .pilot .btn { width: 100%; justify-content: space-between; } .ask { border-radius: 22px; } .ask-bar { border-radius: 18px; align-items: flex-start; font-size: 15px; } }
 </style>
@@ -821,12 +838,36 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <p class="ask-k ask-more">Try another question</p>
         <ul class="ask-qs">
           <li><button type="button" aria-pressed="true" data-a="Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off." data-s="Source: Employee Handbook.pdf, section 4">What's our PTO policy for part-timers?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="The quote sent to Acme last spring covered the annual service plan, with pricing broken out by location. The signed copy is saved in the Sales drive." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="It finds the quote you sent Acme last spring and shows the key terms, with a link to the file so you can open the full copy." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
           <li><button type="button" aria-pressed="false" data-a="IT purchases go through the approved vendor list kept by the IT team. Buying from anyone not on the list needs a manager's sign-off first." data-s="Source: IT Purchasing Policy.docx, section 2">Which vendors are approved for IT purchases?</button></li>
           <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
           <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
         </ul>
       </div>
+    </div>
+    <div class="mid-pricing" aria-labelledby="mp-h">
+      <h3 id="mp-h" class="mid-pricing-h">Pricing for mid-sized companies</h3>
+      <div class="mid-plans">
+        <article class="mid-plan">
+          <h3>Pilot</h3>
+          <p class="mid-price"><span>Starting at</span><b>$2,500</b></p>
+          <ul><li>4 to 6 weeks on one team's documents</li><li>Credited toward setup if you continue</li></ul>
+          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </article>
+        <article class="mid-plan">
+          <h3>Full Setup</h3>
+          <p class="mid-price"><span>Starting at</span><b>$7,500</b><i>one-time</i></p>
+          <ul><li>Connect your document sources</li><li>Roll out to more teams</li></ul>
+          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </article>
+        <article class="mid-plan">
+          <h3>Ongoing</h3>
+          <p class="mid-price"><span>Starting at</span><b>$1,000</b><i>/month</i></p>
+          <ul><li>Hosting and AI usage</li><li>Updates and support</li></ul>
+          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </article>
+      </div>
+      <p class="mid-note">Final pricing depends on the number of teams and document sources. Every engagement starts with a free 15-minute call.</p>
     </div>
   </section>
 
@@ -881,7 +922,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <details><summary>Who does the work?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Brandon Lee, who answers your calls and builds your setup. When a project needs extra skills, we bring in specialists and tell you who they are.</p></details>
       <details><summary>Do I need to be technical?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. We set it up in the tools you already use and show your team how it works.</p></details>
       <details><summary>Do we need our files organized first?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. Sorting out your files is part of the setup, and we tell you plainly if a project should wait.</p></details>
-      <details><summary>Do you work with larger companies?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. For mid-sized companies, about 50 to 500 people, we start with a paid pilot on one team or department, then roll it out company-wide once it works. <a href="#midsize">See how it works</a>.</p></details>
+      <details><summary>Do you work with larger companies?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. For mid-sized companies, about 50 to 500 people, we start with a paid pilot on one team or department (from $2,500, credited toward setup if you continue), then roll it out company-wide once it works. <a href="#midsize">See how it works and pricing</a>.</p></details>
       <details><summary>Who owns our data?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>You do. Your data stays yours, and if you stop, we hand back everything we set up.</p></details>
     </div>
   </section>
@@ -936,7 +977,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#intro': ['h2', '.lede'],
       '#labs': ['h2', '.lab-row li'],
       '#industries': ['h2', '.sub', '.ind > li'],
-      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.mid-list > li', '.pilot', '.ask'],
+      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.mid-list > li', '.pilot', '.ask', '.mid-pricing-h', '.mid-plan', '.mid-note'],
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#services': ['h2', '.sub'],
