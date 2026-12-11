@@ -142,15 +142,42 @@
       const K = 7, k = i % K, side = k % 2 ? 1 : -1, y = ((k * .5 - t * .18) % 3.5 + 3.5) % 3.5 - 1.75;
       const th = R[i * 4] * TAU, c = Math.cos(th), s = Math.sin(th), w = [1.1, .8, 1.3, .7, 1, .9, 1.2][k] * .6;
       o[0] = side * .45 + w * Math.sign(c) * Math.sqrt(Math.abs(c)); o[1] = y + .17 * Math.sign(s) * Math.sqrt(Math.abs(s)); o[2] = (R[i * 4 + 2] - .5) * .12; o[3] = side > 0 && R[i * 4 + 1] < .25 ? 1 : 0; } },
-    // a plain cube of dots, always turning, with light running along its edges
-    cube: { cx: .73, cy: .62, s: .28, spin: .4, tilt: .35, f(i, t, o) {
-      const e = i % 12, ax = e >> 2, sg = e & 3, u = Math.floor(i / 12) / Math.ceil(N / 12), p = [0, 0, 0];
-      p[ax] = u * 2 - 1; p[(ax + 1) % 3] = sg & 1 ? 1 : -1; p[(ax + 2) % 3] = sg & 2 ? 1 : -1;
-      for (let q = 0; q < 3; q++) p[q] += (R[i * 4 + q] - .5) * .025;
-      const a = t * .22, b = t * .15, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-      const x1 = p[0] * ca + p[2] * sa, z1 = -p[0] * sa + p[2] * ca;
-      o[0] = x1; o[1] = p[1] * cb - z1 * sb; o[2] = p[1] * sb + z1 * cb;
-      o[3] = ((u - t * .3 + e * .37) % 1 + 1) % 1 < .07 ? 1 : 0; } },
+    // document search: a stack of pages, the front one with lines of text and a scanning beam sweeping down it.
+    // Every few seconds a page slides out of the back of the stack and rises clear above it with its answer lit,
+    // then settles back. The stack is solid: back pages show only the edges that peek out past the pages in front.
+    // spin 0: it never turns with the scroll (only a gentle sway of its own), so it always reads as pages
+    docs: { cx: .76, cy: .74, s: .24, spin: 0, tilt: .22, f(i, t, o) {
+      const P = 4, k = i % P, r0 = R[i * 4], r1 = R[i * 4 + 1], r2 = R[i * 4 + 2], r3 = R[i * 4 + 3];
+      const hs = q => { const v = Math.sin(q * 12.9898 + 7.3) * 43758.5453; return v - Math.floor(v); };
+      const hw = .6, hh = .78, DX = .2, DY = .17;              // page half size; how far each page sits up and right of the one in front
+      const cyc = t / 5.5, who = 1 + Math.floor(cyc) % (P - 1), ph = cyc - Math.floor(cyc);   // a back page each cycle
+      const L = k === who ? Math.sin(Math.PI * Math.min(1, Math.max(0, (ph - .06) / .8))) ** 2 : 0;   // rises, holds, settles
+      const shows = k === 0 || L > .15;                        // which pages show their text
+      let x, y, c = 0, line = -1;
+      const edge = q => { let d = q * 2 * (2 * hw + 2 * hh), f = .16;
+        if (d < 2 * hw) { x = -hw + d; y = -hh; } else if ((d -= 2 * hw) < 2 * hh) { x = hw; y = -hh + d; } else if ((d -= 2 * hh) < 2 * hw) { x = hw - d; y = hh; } else { d -= 2 * hw; x = -hw; y = hh - d; }
+        if (x > hw - f && y < -hh + f) { const a = (x - (hw - f)) / f; x = hw - f + a * f; y = -hh + f * (1 - a); } };   // folded corner
+      if (r0 < .38 || !shows) edge(r1);
+      else {                                                  // lines of text: a heading, then lines of uneven length
+        line = Math.floor(r1 * 8); const len = line === 0 ? .55 : .45 + .5 * hs(k * 31 + line), x0 = -hw + .14;
+        x = x0 + r2 * (2 * hw - .28) * len; y = -hh + .22 + line * .16 + (line > 0 ? .07 : 0) + (r3 - .5) * (line === 0 ? .05 : .025);
+      }
+      // a back page's edge hidden behind a page in front moves to its exposed top or right edge
+      if (k > 0 && L < .05) for (let m = 0; m < k; m++) {
+        if (m === who && ph > .06 && ph < .86) continue;
+        if (Math.abs(x + (k - m) * DX) < hw && Math.abs(y - (k - m) * DY) < hh) {
+          if (r3 < .55) { x = -hw + r2 * (2 * hw - .16); y = -hh; } else { x = hw; y = -hh + .16 + r2 * (2 * hh - .16); }
+          break;
+        }
+      }
+      let X = x + k * DX, Y = y - k * DY, Z = k * .18;
+      X += L * (-k * DX + .15); Y += L * (k * DY - 1.5); Z += L * (-k * .18 - .5);   // the lifted page rises above the stack, toward you
+      const beam = ((t * .28) % 1) * 2.1 - 1.05;              // the scanning beam on the front page
+      if (k === 0 && line >= 0 && Math.abs(y - beam) < .05) c = 1;
+      if (line >= 2 && line <= 3 && L > .45) c = 1;           // the answer, lit while the page is up
+      X -= .1; Y += .38;                                      // centre the whole thing
+      const sw = .22 * Math.sin(t * .35), cs = Math.cos(sw), sn = Math.sin(sw);   // a gentle sway of its own
+      o[0] = X * cs - Z * sn; o[1] = Y + .03 * Math.sin(t * .8); o[2] = X * sn + Z * cs; o[3] = c; } },
     // an AI chip on a circuit board, seen from above at an angle: the die with a grid of compute cells lighting up,
     // pins on all four sides, and traces running out across the board with orange pulses travelling along them
     chip: { cx: .73, cy: .62, s: .3, spin: .22, tilt: .95, f(i, t, o) {
