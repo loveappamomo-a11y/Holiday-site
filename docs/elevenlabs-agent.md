@@ -45,7 +45,7 @@ Services and starting prices (always say "starting at"; the exact price comes in
 - Forecasting: predicts busy and slow weeks from past sales so you can plan staff and stock. Starting at $299 per month.
 - Custom AI Features: one task your business repeats every day, automated. Starting at $2,500 one-time, and it's yours to keep.
 
-How it works: 1) free 15-minute call, 2) a custom demo built on their business in about a week, 3) live in about two weeks, 4) monthly support. The call and demo are free and they get a fixed quote before any work starts.
+How it works: 1) free 15-minute call, 2) a custom demo built on their business in about a week, 3) live: the Support Agent in 48 hours, bigger builds (Document Search, Forecasting, custom tools) in about two weeks, 4) monthly support. The call and demo are free and they get a fixed quote before any work starts.
 
 Who it's for: dental and medical offices, law and accounting firms, home services like HVAC and plumbing, restaurants and cafes, real estate, auto repair, retail shops, gyms and studios, and other local businesses that answer the same questions every day.
 
