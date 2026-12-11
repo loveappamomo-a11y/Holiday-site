@@ -389,6 +389,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .foot-col { display: flex; flex-direction: column; gap: 12px; }
 .foot-col p { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #8a8379; margin-bottom: 6px; }
 .foot-bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; font-size: 12.5px; color: #8a8379; position: relative; z-index: 1; }
+.foot-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); }
+@keyframes foot-pulse { 0%, 100% { color: rgba(255,255,255,.045); } 50% { color: rgba(232,101,31,.15); } }
+.foot-word { position: relative; z-index: 1; animation: foot-pulse 5s ease-in-out infinite; }
 .foot-word { font-size: clamp(48px, 13vw, 220px); font-weight: 600; letter-spacing: -.07em; line-height: .8; color: rgba(255,255,255,.045); margin: 28px 0 -0.16em; text-align: center; user-select: none; }
 
 @media (max-width: 1000px) {
@@ -587,6 +590,15 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .mid-list { list-style: none; margin-top: 32px; border-top: 1px solid var(--line); max-width: 36rem; }
 .mid-list li { position: relative; padding: 16px 0 16px 26px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .mid-list li::before { content: ""; position: absolute; left: 2px; top: 25px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.mid-side .mid-list { max-width: none; }
+.mid-cards { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22vh; margin-top: 12vh; padding-bottom: 6vh; }
+.mid-cards .box { position: sticky; top: calc(13vh + var(--k) * 22px); width: auto; aspect-ratio: auto; min-height: 300px; padding: 30px; }
+@media (min-width: 1001px) { .mid-copy { position: sticky; top: 16vh; } }
+@media (max-width: 820px) { .mid-cards { gap: 16vh; } .mid-cards .box { top: calc(84px + var(--k) * 14px); } }
+.mid-cards .box h3 { margin-top: auto; margin-bottom: 0; padding-top: 32px; font-size: clamp(22px, 1.8vw, 28px); line-height: 1.1; letter-spacing: -.03em; }
+.mid-cards .box p { margin-top: 10px; padding-top: 0; font-size: 14.5px; }
+.mid-cards .dots { width: 44px; height: 44px; }
+@media (max-width: 560px) { .mid-cards .box { min-height: 0; padding: 22px; } }
 .mid-list b { font-weight: 500; font-size: 17px; letter-spacing: -.01em; }
 .mid-list span { color: var(--muted); font-size: 15px; }
 .pilot { margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff7f1; max-width: 36rem; }
@@ -654,7 +666,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","chip",0.45,1,{"cx":0.73,"cy":0.64,"s":0.3,"ms":0.3,"mcy":0.86,"vis":1.5}],["#midsize .mid-pricing","chip",0.72,0.45,{"cx":0.76,"cy":0.27,"s":0.19,"ms":0.16,"mcy":0.17,"vis":1.5}],["#contact","ribbons",0.45,1],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","cube",0.45,1.2,{"cx":0.25,"cy":0.62,"s":0.28,"ms":0.26,"mcy":0.88}],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -824,17 +836,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <p class="eyebrow-h">For mid-sized companies · about 50 to 500 people</p>
         <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
         <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
-        <ul class="mid-list">
-          <li><b>Less time hunting for files</b><span>Stop digging through shared drives and old email threads for the one document you need.</span></li>
-          <li><b>Faster onboarding for new hires</b><span>New people get answers on day one without waiting for a coworker to be free.</span></li>
-          <li><b>Consistent answers on policy and pricing</b><span>Everyone gets the same answer from the same source, whichever team they're on.</span></li>
-          <li><b>Your data stays private to your company</b><span>Answers come only from your files, and only your people can ask.</span></li>
-        </ul>
         <div class="pilot">
           <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
           <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </div>
       </div>
+      <div class="mid-side">
       <div class="ask" aria-label="Example of the assistant answering a question">
         <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's our PTO policy for part-timers?</span></div>
         <div class="ask-answer" id="ask-answer" aria-live="polite">
@@ -850,6 +857,13 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
           <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
         </ul>
+      </div>
+      <ul class="mid-cards">
+        <li class="box tone-b" style="--k:0"><div class="box-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">01</span></div><h3>Less time hunting for files</h3><p>Stop digging through shared drives and old email threads for the one document you need.</p></li>
+        <li class="box tone-a" style="--k:1"><div class="box-top"><span class="dots" data-dots="sprint" aria-hidden="true"></span><span class="num">02</span></div><h3>Faster onboarding for new hires</h3><p>New people get answers on day one without waiting for a coworker to be free.</p></li>
+        <li class="box tone-c" style="--k:2"><div class="box-top"><span class="dots" data-dots="equal" aria-hidden="true"></span><span class="num">03</span></div><h3>Consistent answers on policy and pricing</h3><p>Everyone gets the same answer from the same source, whichever team they're on.</p></li>
+        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Your data stays private to your company</h3><p>Answers come only from your files, and only your people can ask.</p></li>
+      </ul>
       </div>
     </div>
     <div class="mid-pricing" aria-labelledby="mp-h">
@@ -938,6 +952,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 
 <footer class="foot">
+  <canvas class="foot-art" aria-hidden="true"></canvas>
   <div class="foot-top">
     <div class="foot-lead">
       <a href="#top" class="logo" aria-label="PocketStaffs home"><svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>pocketstaffs</a>
@@ -984,7 +999,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#intro': ['h2', '.lede'],
       '#labs': ['h2', '.lab-row li'],
       '#industries': ['h2', '.sub', '.ind > li'],
-      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.mid-list > li', '.pilot', '.ask', '.mid-pricing-h', '.mid-plan', '.mid-note'],
+      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask', '.mid-pricing-h', '.mid-plan', '.mid-note'],
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#services': ['h2', '.sub'],
@@ -1065,6 +1080,35 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 })();
 </script>
+<script>
+/* footer: a faint field of light dots rolling like a slow wave, behind the dark footer */
+(() => {
+  const cv = document.querySelector('.foot-art'); if (!cv || !cv.getContext) return;
+  const cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, on = false, raf = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * d) && cv.height === Math.round(H * d)) return; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const draw = now => {
+    const t = still ? 2 : now / 1000, cols = W < 700 ? 42 : 76, rows = 24;
+    const yaw = .22 * Math.sin(t * .07), cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(.42), st = Math.sin(.42);
+    const S = W / 4.6, ox = W / 2, oy = H * .66;
+    cx.clearRect(0, 0, W, H);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = (c / (cols - 1) - .5) * 6, z = (r / (rows - 1) - .5) * 3.2;
+      const y = .24 * Math.sin(1.1 * x + t * .55) * Math.cos(1.3 * z - t * .4) + .1 * Math.sin(2 * z + x + t * .5);
+      const X = x * cy - z * sy, Z = x * sy + z * cy, Y = y * ct - Z * st, Z2 = y * st + Z * ct, f = 5 / (5 + Z2);
+      const px = ox + X * S * f, py = oy + Y * S * f; if (px < -4 || px > W + 4 || py < -4 || py > H + 4) continue;
+      const near = Math.min(1, Math.max(0, 1 - (Z2 + 1.6) / 3.2)), crest = y < -.22;
+      cx.globalAlpha = crest ? .85 : .16 + .38 * near; cx.fillStyle = crest ? '#e8651f' : '#f4efe8';
+      const s = 2 * f; cx.fillRect(px - s / 2, py - s / 2, s, s);
+    }
+    cx.globalAlpha = 1;
+    if (on && !still) raf = requestAnimationFrame(draw);
+  };
+  size();
+  new ResizeObserver(() => { size(); if (still || !on) draw(performance.now()); }).observe(cv);
+  new IntersectionObserver(es => { const was = on; on = es[0].isIntersecting; if (on && !was) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } }).observe(cv);
+})();
+</script>
 <script src="/js/orbit.js" defer></script>
 <script>
 /* dot-matrix icons: each is a 9x9 grid; '#' dots light up one by one when the card comes into view */
@@ -1079,6 +1123,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     chat:     ['.#######.', '#.......#', '#.#.#.#.#', '#.......#', '.#######.', '..#......', '.#.......', '#........', '.........'],
     chart:    ['........#', '.......#.', '...#..#..', '..#.#.#..', '.#...#...', '#........', '.........', '#########', '.........'],
     handoff:  ['....#....', '...###...', '..#.#.#..', '....#....', '....#....', '#...#...#', '#.......#', '#.......#', '#########'],
+    equal:    ['.........', '.........', '.#######.', '.#######.', '.........', '.#######.', '.#######.', '.........', '.........'],
+    lock:     ['...###...', '..#...#..', '..#...#..', '.#######.', '.#######.', '.###.###.', '.###.###.', '.#######.', '.........'],
     bundle:   ['.##...##.', '...###...', '#########', '#...#...#', '#########', '.#..#..#.', '.#..#..#.', '.#..#..#.', '.#######.']
   };
   const NS = 'http://www.w3.org/2000/svg';
@@ -1115,6 +1161,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     handoff: g => { const arrow = g.map((r, y) => y < 5 ? r : r.map(() => 0)), offs = [4, 3, 2, 1, 0, 0, -1, -2, -3, -4, -5]; return (x, y, t) => y >= 5 ? g[y][x] : at(arrow, x, y - offs[Math.floor(t * 6) % offs.length]); },
     // the line draws itself left to right, holds, and begins again
     chart: g => (x, y, t) => { if (y === 7) return g[y][x]; const step = Math.floor(t * 8) % 16; return step < 12 ? g[y][x] * (x < step - 1 ? 1 : 0) : g[y][x]; },
+    // both bars of the equals sign fill in step, left to right, then hold: the same answer twice
+    equal: g => (x, y, t) => { const step = Math.floor(t * 8) % 18; return step < 11 ? g[y][x] * (x < step - 1 ? 1 : .3) : g[y][x]; },
+    // the padlock: the shackle lifts open, holds, snaps shut, and the keyhole blinks as it locks
+    lock: g => { const top = g.map((r, y) => y < 3 ? r : r.map(() => 0)), offs = [0, 0, 0, 0, 0, 0, 1, 1, 1, 0]; return (x, y, t) => { const s = Math.floor(t * 5) % offs.length; if (y >= 3) return x === 4 && (y === 5 || y === 6) && s === 0 ? .45 : g[y][x]; return at(top, x, y + offs[s]); }; },
     // the gift box: lid and bow pop up off the box, hold, then settle back down
     bundle: g => { const lid = g.map((r, y) => y < 5 ? r : r.map(() => 0)), offs = [0, 0, 0, 0, 0, 0, 1, 1, 1, 0]; return (x, y, t) => y >= 5 ? g[y][x] : at(lid, x, y + offs[Math.floor(t * 5) % offs.length]); },
     // the big star pulses (arms pull in, then shoot back out) and the small star twinkles in between

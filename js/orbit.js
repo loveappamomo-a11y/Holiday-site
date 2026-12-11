@@ -142,6 +142,15 @@
       const K = 7, k = i % K, side = k % 2 ? 1 : -1, y = ((k * .5 - t * .18) % 3.5 + 3.5) % 3.5 - 1.75;
       const th = R[i * 4] * TAU, c = Math.cos(th), s = Math.sin(th), w = [1.1, .8, 1.3, .7, 1, .9, 1.2][k] * .6;
       o[0] = side * .45 + w * Math.sign(c) * Math.sqrt(Math.abs(c)); o[1] = y + .17 * Math.sign(s) * Math.sqrt(Math.abs(s)); o[2] = (R[i * 4 + 2] - .5) * .12; o[3] = side > 0 && R[i * 4 + 1] < .25 ? 1 : 0; } },
+    // a plain cube of dots, always turning, with light running along its edges
+    cube: { cx: .73, cy: .62, s: .28, spin: .4, tilt: .35, f(i, t, o) {
+      const e = i % 12, ax = e >> 2, sg = e & 3, u = Math.floor(i / 12) / Math.ceil(N / 12), p = [0, 0, 0];
+      p[ax] = u * 2 - 1; p[(ax + 1) % 3] = sg & 1 ? 1 : -1; p[(ax + 2) % 3] = sg & 2 ? 1 : -1;
+      for (let q = 0; q < 3; q++) p[q] += (R[i * 4 + q] - .5) * .025;
+      const a = t * .22, b = t * .15, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      const x1 = p[0] * ca + p[2] * sa, z1 = -p[0] * sa + p[2] * ca;
+      o[0] = x1; o[1] = p[1] * cb - z1 * sb; o[2] = p[1] * sb + z1 * cb;
+      o[3] = ((u - t * .3 + e * .37) % 1 + 1) % 1 < .07 ? 1 : 0; } },
     // an AI chip on a circuit board, seen from above at an angle: the die with a grid of compute cells lighting up,
     // pins on all four sides, and traces running out across the board with orange pulses travelling along them
     chip: { cx: .73, cy: .62, s: .3, spin: .22, tilt: .95, f(i, t, o) {
