@@ -283,7 +283,7 @@
     // keep / keepUp: how far it reaches below / above its centre (shape units). Once the bottom edge comes up past
     // it, the shape rises half that much and shrinks to fit what's left, never under the header, lightening as it
     // packs tighter and fading out when there's no room left
-    let OY = H * pcy, fade = small ? .7 : 1;
+    let OY = H * pcy, fade = (small ? .7 : 1) * L(sa.vis ?? 1, sb.vis ?? 1);   // vis: a shape drawn darker than the rest
     if (sa.keep) {
       const up = sa.keepUp * S, lo = sa.keep * S, over = Math.max(0, OY + lo - (ends[k] - ss - 24));
       const t1 = Math.max(hdr + 12, OY - up - over * .5), b1 = OY + lo - over, sc = Math.max(0, (b1 - t1) / (up + lo));
