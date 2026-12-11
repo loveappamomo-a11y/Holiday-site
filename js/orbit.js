@@ -298,7 +298,7 @@
       OY += (t1 + up * sc - OY) * g; S *= 1 + (sc - 1) * g; fade *= 1 - (1 - sm(sc / .3) * (.45 + .55 * sc)) * g;   // lighter as it packs tighter
     }
     const OX = W * pcx;
-    const blending = m < 1 && k > 0;
+    const blending = m < 1 && k > 0 && sa.f !== sb.f;           // the same shape moving or resizing glides as one piece, no scatter
 
     cx.clearRect(0, 0, W, H);
 
