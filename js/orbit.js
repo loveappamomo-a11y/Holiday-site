@@ -309,7 +309,14 @@
     }
   }
 
+  /* a page can ask every scene to hold still (the phone demo does during a voice call): it puts the class ps-calm
+     on <html> and fires a ps:calm event on document. The last frame stays on screen; it carries on when the class goes. */
+  const calm = () => document.documentElement.classList.contains('ps-calm');
+  let raf = 0;
+  const go = () => { if (!raf && !still && visible && !calm()) raf = requestAnimationFrame(frame); };
+
   const frame = now => {
+    raf = 0;
     const t = still ? 3 : now / 1000;
     ss += (scrollY - ss) * (still ? 1 : .2); if (Math.abs(scrollY - ss) < .3) ss = scrollY;
     mx += (tmx - mx) * .05; my += (tmy - my) * .05;
@@ -382,15 +389,16 @@
     for (let j = 0; j < org.length; j += 4) { const s = org[j + 2] * 1.15; cx.globalAlpha = org[j + 3]; cx.fillRect(org[j] - s / 2, org[j + 1] - s / 2, s, s); }
     }
     cx.globalAlpha = 1;
-    if (!still && visible) requestAnimationFrame(frame);
+    go();
   };
 
   size();
-  addEventListener('resize', () => { size(); if (still) frame(0); });
+  addEventListener('resize', () => { size(); if (still) frame(0); else if (calm()) frame(performance.now()); });   // a resize clears the canvas: redraw it once even when holding still
   new ResizeObserver(() => { measure(); if (still) frame(0); }).observe(document.body);
   addEventListener('load', measure);
   addEventListener('scroll', () => { if (still) requestAnimationFrame(frame); }, { passive: true });
   addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; }, { passive: true });
-  document.addEventListener('visibilitychange', () => { const was = visible; visible = !document.hidden; if (visible && !was && !still) requestAnimationFrame(frame); });
-  requestAnimationFrame(tt => { cv.classList.add('ready'); frame(tt); });
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; go(); });
+  document.addEventListener('ps:calm', go);
+  raf = requestAnimationFrame(tt => { cv.classList.add('ready'); frame(tt); });
 })();

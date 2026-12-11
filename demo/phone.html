@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phone receptionist demo — PocketStaffs</title>
+<link rel="preconnect" href="https://api.elevenlabs.io" crossorigin>
+<link rel="preconnect" href="https://livekit.rtc.elevenlabs.io" crossorigin>
+<link rel="dns-prefetch" href="https://api.elevenlabs.io">
+<link rel="dns-prefetch" href="https://livekit.rtc.elevenlabs.io">
+<link rel="preload" href="/vendor/elevenlabs-client-1.40.0.js" as="script">
 <meta name="description" content="Talk in your browser to three sample AI phone receptionists: a heating and air company, a hair salon and a vet clinic. See the summary the owner gets after every call.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
@@ -281,15 +286,30 @@ h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; l
 const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m9ehc0cef1vv740fza52t86v', vet: 'agent_8901m9ehcbvhfdyrm20da5qsvx00' };
 
 /* Talk to a sample receptionist: starts an ElevenLabs voice conversation with that card's agent.
-   Same approach as the homepage demo. The client library loads only on the first press. Only one call at a time. */
+   Same approach as the homepage demo. The client library is preloaded in <head> and run once the page is idle,
+   so a press goes straight to connecting. Only one call at a time. */
 (() => {
   const LIB = '/vendor/elevenlabs-client-1.40.0.js';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   const isSet = id => !!id && !/^AGENT_ID/.test(id.trim());
-  const loadLib = () => window.ElevenLabsClient ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.append(s); });
+  let lib = null;      // one shared load, whoever asks first (idle time, a hover or a press)
+  const loadLib = () => window.ElevenLabsClient ? Promise.resolve() : lib || (lib = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = () => { lib = null; s.remove(); no(new Error('lib')); }; document.head.append(s);
+  }));
+  const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 300));
+  const warm = () => idle(() => loadLib().catch(() => {}));
+  document.readyState === 'complete' ? warm() : addEventListener('load', warm, { once: true });
 
   let active = null;   // the card that has a call (or is connecting)
+  let kick = () => {}; // restarts the orb loop (set up below)
+  /* while a call is on, the page's other scenes hold still (orbit.js, glow.js) and only the live card's orb moves */
+  const setActive = c => {
+    active = c;
+    document.documentElement.classList.toggle('ps-calm', !!c);
+    document.dispatchEvent(new CustomEvent('ps:calm', { detail: { calm: !!c } }));
+    kick();
+  };
 
   const cards = [...document.querySelectorAll('.rc')].map(el => {
     const name = el.querySelector('h3').textContent, agent = (AGENTS[el.dataset.key] || '').trim();
@@ -309,6 +329,8 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
       c.state.textContent = 'Ready when you are'; c.label.textContent = 'Talk';
       c.note.textContent = 'Uses your microphone. Free, no sign-up.';
       c.btn.addEventListener('click', () => press(c));
+      c.btn.addEventListener('pointerenter', () => loadLib().catch(() => {}), { once: true });
+      c.btn.addEventListener('touchstart', () => loadLib().catch(() => {}), { once: true, passive: true });
     }
     return c;
   });
@@ -319,7 +341,7 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
     c.el.classList.remove('live', 'connecting'); c.el.removeAttribute('data-mode');
     c.btn.setAttribute('aria-label', 'Talk to ' + c.name);
     set(c, msg || 'Ready when you are', 'Talk');
-    if (active === c) active = null;
+    if (active === c) setActive(null);
   };
   const end = async (c, msg) => {
     const convo = c.convo; reset(c, msg);
@@ -330,13 +352,11 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
     if (c.busy) return;
     if (c.convo || c.el.classList.contains('connecting')) return end(c, 'Call ended. Thanks for trying it');
     if (active && active !== c) await end(active, 'Ready when you are');   // only one call at a time
-    active = c; c.busy = true; const token = ++c.token;
+    setActive(c); c.busy = true; const token = ++c.token;
     c.el.classList.add('connecting'); c.btn.setAttribute('aria-label', 'Cancel call to ' + c.name);
     set(c, 'Connecting…', 'Cancel');
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach(t => t.stop());   // only asking for permission here; the library opens its own stream
-      await loadLib();
+      await loadLib();                         // usually already loaded; the library asks for the mic itself, once
       if (token !== c.token) return;           // cancelled while loading
       const convo = await window.ElevenLabsClient.Conversation.startSession({
         agentId: c.agent,
@@ -357,7 +377,7 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
   /* the orbs: the same glowing 3D network sphere as the homepage demo, one per card.
      Idle it breathes; connecting it pulls into a tight burst, then blooms open;
      listening it ripples with your voice; speaking it swells, brightens and shivers with the receptionist's voice. */
-  const P = [], links = [];
+  const P = [], links = [], liteLinks = [];   // liteLinks: the same strands through every fourth point, for during a call
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const add = (x, y, z, big) => { const l = Math.hypot(x, y, z) || 1; P.push({ x: x / l, y: y / l, z: z / l, ph: rnd() * 6.28, sp: .6 + rnd() * .9, big }); return P.length - 1; };
   const SH = 220;
@@ -369,7 +389,7 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
     const d = [];
     for (let k = 0; k < SH; k++) if (k !== i) { const a = P[i], b = P[k]; d.push([(a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2, k]); }
     d.sort((a, b) => a[0] - b[0]);
-    for (let m = 0; m < 4; m++) if (d[m][1] > i) links.push([i, d[m][1], 0]);
+    for (let m = 0; m < 4; m++) if (d[m][1] > i) { links.push([i, d[m][1], 0]); liteLinks.push([i, d[m][1], 0]); }
   }
   for (let s2 = 0; s2 < 30; s2++) {                       // strands: bundles of 2-4 near-parallel arcs over the surface
     let ax = rnd() - .5, ay = rnd() - .5, az = rnd() - .5; const al = Math.hypot(ax, ay, az); ax /= al; ay /= al; az /= al;
@@ -377,25 +397,38 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
     const vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
     const a0 = rnd() * 6.28, span = 1 + rnd() * 2.2, steps = 16 + (span * 9 | 0), lanes = 2 + (rnd() * 3 | 0);
     for (let ln = 0; ln < lanes; ln++) {
-      const off = (ln - lanes / 2) * .035; let prev = -1;
+      const off = (ln - lanes / 2) * .035; let prev = -1, lp = -1;
       for (let k = 0; k <= steps; k++) {
         const a = a0 + span * k / steps, wig = Math.sin(k * .7 + ln) * .02;
         const id = add(ux * Math.cos(a) + vx * Math.sin(a) + ax * (off + wig), uy * Math.cos(a) + vy * Math.sin(a) + ay * (off + wig), uz * Math.cos(a) + vz * Math.sin(a) + az * (off + wig), false);
         if (prev >= 0) links.push([prev, id, 1]); prev = id;
+        if (k === 0) lp = id; else if (k % 4 === 0 || k === steps) { liteLinks.push([lp, id, 1]); lp = id; }
       }
     }
   }
   const N = P.length;
+  const FULL = { links, pts: Int32Array.from({ length: N }, (_, i) => i) };
+  const LITE = { links: liteLinks, pts: Int32Array.from(new Set([...Array(SH).keys(), ...liteLinks.flatMap(l => l.slice(0, 2))])) };
+
+  /* The orbs are drawn at most 30 times a second, only while on screen (IntersectionObserver), and during a call
+     only the live card's orb moves: the others hold their last frame. Lines and dots are batched into a few
+     paths by depth and brightness, so each frame is a couple of dozen draw calls rather than thousands. */
+  const FRAME = 1000 / 30, LQ = 6, DQ = 4, AQ = 8;
+  const lineBins = Array.from({ length: LQ * 2 }, () => []), dotBins = Array.from({ length: DQ * AQ }, () => []), halo = [];
+  const ease = (a, dt) => 1 - Math.pow(1 - a, dt / 16.67);   // per-frame easing that keeps its pace at any frame rate
 
   const orbs = cards.map((c, k) => {
     const cv = c.orb.querySelector('canvas');
-    const o = { c, cv, ctx: cv.getContext('2d'), W: 0, lvl: 0, bands: [0, 0, 0], rot: k * 2.1, form: 1, ot: 0, seen: false, S: [] };
-    new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; }).observe(c.orb);
+    const o = { c, cv, ctx: cv.getContext('2d'), W: 0, d: 0, lite: false, lvl: 0, bands: [0, 0, 0], rot: k * 2.1, form: 1, ot: 0, seen: false, S: new Float32Array(N * 3), R: new Float32Array(SH) };
+    new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; if (o.seen) { o.ot = 0; kick(); } }, { rootMargin: '80px' }).observe(c.orb);
     return o;
   });
-  const size = () => orbs.forEach(o => { const d = Math.min(devicePixelRatio || 1, 2); o.W = o.cv.clientWidth; o.cv.width = o.cv.height = o.W * d; o.ctx.setTransform(d, 0, 0, d, 0, 0); });
+  // during a call the live orb is drawn lighter: fewer strand segments and fewer canvas pixels (it is small and glowing)
+  const fit = (o, lite) => { const d = Math.min(devicePixelRatio || 1, lite ? 1.25 : 2), W = o.cv.clientWidth; o.lite = lite;
+    if (o.W === W && o.d === d) return; o.W = W; o.d = d; o.cv.width = o.cv.height = Math.round(W * d); o.ctx.setTransform(d, 0, 0, d, 0, 0); };
+  const size = () => orbs.forEach(o => { o.W = 0; fit(o, o.lite); });
 
-  function readAudio(o) {
+  function readAudio(o, dt) {
     const c = o.c; let v = 0, f = null;
     if (c.convo) {
       const speaking = c.mode === 'speaking';
@@ -404,34 +437,35 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
         f = speaking ? c.convo.getOutputByteFrequencyData?.() : c.convo.getInputByteFrequencyData?.();
       } catch (e) {}
     }
-    o.lvl += (Math.min(1, v * 2.4) - o.lvl) * (v * 2.4 > o.lvl ? .35 : .08);
+    o.lvl += (Math.min(1, v * 2.4) - o.lvl) * ease(v * 2.4 > o.lvl ? .35 : .08, dt);
     const b = [0, 0, 0];
     if (f && f.length) {
       const n = f.length, cut = [0, n * .08 | 0, n * .25 | 0, n * .6 | 0];
       for (let i = 0; i < 3; i++) { let sum = 0; for (let j = cut[i]; j < cut[i + 1]; j++) sum += f[j]; b[i] = sum / Math.max(1, cut[i + 1] - cut[i]) / 255; }
     } else b[0] = b[1] = b[2] = o.lvl;
-    for (let i = 0; i < 3; i++) o.bands[i] += (Math.min(1, b[i] * 1.6) - o.bands[i]) * .2;
+    for (let i = 0; i < 3; i++) o.bands[i] += (Math.min(1, b[i] * 1.6) - o.bands[i]) * ease(.2, dt);
   }
 
   function drawOrb(o, now) {
-    const dt = Math.min(50, now - (o.ot || now)); o.ot = now;
-    readAudio(o);
-    const { ctx: ox, W, bands, S } = o, c = o.c, speaking = c.mode === 'speaking', energy = speaking ? o.lvl : o.lvl * .55, t = now * .001 + o.rot;
+    const dt = Math.min(66, now - (o.ot || now - FRAME)); o.ot = now;
+    const lite = active === o.c; if (lite !== o.lite) fit(o, lite);
+    const set = lite ? LITE : FULL, pts = set.pts, LN = set.links;
+    readAudio(o, dt);
+    const { ctx: ox, W, bands, S, R: rad } = o, c = o.c, speaking = c.mode === 'speaking', energy = speaking ? o.lvl : o.lvl * .55, t = now * .001 + o.rot;
     const formTo = c.el.classList.contains('connecting') ? .28 : 1;
-    o.form += (formTo - o.form) * (formTo > o.form ? .045 : .12);
+    o.form += (formTo - o.form) * ease(formTo > o.form ? .045 : .12, dt);
     const form = o.form, live = !!c.convo;
     o.rot += dt * .001 * (.16 + energy * .9);
     const cx = W / 2, R = W * .29 * (.97 + (!live ? Math.sin(t * 1.2) * .02 : 0) + energy * .06) * form;
     const cy = Math.cos(o.rot), sy = Math.sin(o.rot), tilt = .38 + Math.sin(t * .23) * .12, ct = Math.cos(tilt), st = Math.sin(tilt);
-    for (let i = 0; i < N; i++) {
-      const p = P[i];
-      const field = Math.sin(p.x * 3.1 + t * 1.3) * Math.sin(p.y * 2.6 - t * 1.1) * (.03 + bands[0] * .085)
-                  + Math.sin(p.z * 4.3 + p.y * 2 + t * 2.1) * (.015 + bands[1] * .06)
-                  + Math.sin(p.x * 7 - p.z * 5 + t * 3.4) * bands[2] * .035;
-      const wob = 1 + field + energy * .03 + (1 - form) * Math.sin(p.ph * 3 + t * 7) * .35;
+    const f0 = .03 + bands[0] * .085, f1 = .015 + bands[1] * .06, f2 = bands[2] * .035, burst = (1 - form) * .35, t13 = t * 1.3, t11 = t * 1.1, t21 = t * 2.1, t34 = t * 3.4, t7 = t * 7;
+    for (let q = 0; q < pts.length; q++) {
+      const i = pts[q], p = P[i];
+      const field = Math.sin(p.x * 3.1 + t13) * Math.sin(p.y * 2.6 - t11) * f0 + Math.sin(p.z * 4.3 + p.y * 2 + t21) * f1 + (f2 ? Math.sin(p.x * 7 - p.z * 5 + t34) * f2 : 0);
+      const wob = 1 + field + energy * .03 + (burst > .002 ? Math.sin(p.ph * 3 + t7) * burst : 0);
       const x = p.x * wob, y = p.y * wob, z = p.z * wob;
       const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct, persp = 2.6 / (2.6 + z2);
-      S[i] = [cx + x1 * R * persp, cx + y2 * R * persp, z2];
+      S[i * 3] = cx + x1 * R * persp; S[i * 3 + 1] = cx + y2 * R * persp; S[i * 3 + 2] = z2;
     }
     ox.clearRect(0, 0, W, W);
     const g = ox.createRadialGradient(cx, cx, 0, cx, cx, W * .48);
@@ -439,30 +473,65 @@ const AGENTS = { hvac: 'agent_8601m9ehc3t8edesrs30frzc06vx', salon: 'agent_8901m
     ox.fillStyle = g; ox.fillRect(0, 0, W, W);
     ox.globalCompositeOperation = 'lighter';
     const bright = (live ? .62 : .5) + energy * .5;
-    for (const [a, b, strand] of links) {
-      const A = S[a], B = S[b], depth = (2 - A[2] - B[2]) / 4;
+
+    // lines, sorted into depth bands (fine links and strands apart) and stroked one band at a time
+    for (const b of lineBins) b.length = 0;
+    for (let l = 0; l < LN.length; l++) {
+      const [a, b, strand] = LN[l], depth = (2 - S[a * 3 + 2] - S[b * 3 + 2]) / 4;
+      lineBins[strand * LQ + Math.max(0, Math.min(LQ - 1, depth * LQ | 0))].push(a * 3, b * 3);
+    }
+    for (let k = 0; k < lineBins.length; k++) {
+      const bin = lineBins[k]; if (!bin.length) continue;
+      const strand = k >= LQ, depth = ((k % LQ) + .5) / LQ;
       ox.lineWidth = strand ? 1.1 : .65;
       ox.strokeStyle = `rgba(255,${105 + depth * 55 | 0},${30 + depth * 30 | 0},${(strand ? .1 + depth * .55 : .05 + depth * .3) * bright})`;
-      ox.beginPath(); ox.moveTo(A[0], A[1]); ox.lineTo(B[0], B[1]); ox.stroke();
+      ox.beginPath();
+      for (let j = 0; j < bin.length; j += 2) { const A = bin[j], B = bin[j + 1]; ox.moveTo(S[A], S[A + 1]); ox.lineTo(S[B], S[B + 1]); }
+      ox.stroke();
     }
+
+    // dots, sorted by depth and brightness
+    for (const b of dotBins) b.length = 0; halo.length = 0;
     for (let i = 0; i < SH; i++) {
-      const [x, y, z] = S[i], depth = (1 - z) / 2, p = P[i];
-      const tw = .6 + .4 * Math.sin(t * 3 * p.sp + p.ph), a = (.15 + depth * .75) * (.55 + bright * .6) * tw;
-      ox.fillStyle = `rgba(255,${190 + depth * 40 | 0},${130 + depth * 60 | 0},${Math.min(1, a)})`;
-      const r = (p.big ? 1.5 : .9) * (.6 + depth * .8) * (1 + bands[i % 3] * .6);
-      ox.beginPath(); ox.arc(x, y, r, 0, 6.283); ox.fill();
-      if (p.big && depth > .55) { ox.fillStyle = `rgba(255,140,60,${.1 * bright})`; ox.beginPath(); ox.arc(x, y, r * 3, 0, 6.283); ox.fill(); }
+      const z = S[i * 3 + 2], depth = Math.max(0, Math.min(1, (1 - z) / 2)), p = P[i];
+      const tw = .6 + .4 * Math.sin(t * 3 * p.sp + p.ph), a = Math.min(1, (.15 + depth * .75) * (.55 + bright * .6) * tw);
+      rad[i] = (p.big ? 1.5 : .9) * (.6 + depth * .8) * (1 + bands[i % 3] * .6);
+      dotBins[Math.min(DQ - 1, depth * DQ | 0) * AQ + Math.min(AQ - 1, a * AQ | 0)].push(i);
+      if (p.big && depth > .55) halo.push(i);
+    }
+    for (let k = 0; k < dotBins.length; k++) {
+      const bin = dotBins[k]; if (!bin.length) continue;
+      const depth = ((k / AQ | 0) + .5) / DQ, a = ((k % AQ) + .5) / AQ;
+      ox.fillStyle = `rgba(255,${190 + depth * 40 | 0},${130 + depth * 60 | 0},${a})`;
+      ox.beginPath();
+      for (const i of bin) { const x = S[i * 3], y = S[i * 3 + 1]; ox.moveTo(x + rad[i], y); ox.arc(x, y, rad[i], 0, 6.283); }
+      ox.fill();
+    }
+    if (halo.length) {
+      ox.fillStyle = `rgba(255,140,60,${.1 * bright})`;
+      ox.beginPath();
+      for (const i of halo) { const x = S[i * 3], y = S[i * 3 + 1], r = rad[i] * 3; ox.moveTo(x + r, y); ox.arc(x, y, r, 0, 6.283); }
+      ox.fill();
     }
     ox.globalCompositeOperation = 'source-over';
   }
 
+  // which orbs move: on screen, and during a call only the live card's
+  const moving = o => (o.seen || still) && (!active || o.c === active);
+  let raf = 0, last = 0;
   function tick(now) {
-    orbs.forEach(o => { if (o.seen || still) drawOrb(o, now); });
-    if (!still || active) requestAnimationFrame(tick);
+    raf = 0;
+    if (!last || now - last >= FRAME - 4) {   // a 30 fps cap (the 4 ms slack keeps 60 Hz screens at an even 30)
+      last = now;
+      orbs.forEach(o => { if (moving(o)) drawOrb(o, now); });
+      if (still && !active) return;           // reduced motion: one still frame unless a call is on
+    }
+    if (orbs.some(moving)) raf = requestAnimationFrame(tick);
   }
-  size(); addEventListener('resize', size);
-  requestAnimationFrame(tick);
-  if (still) cards.forEach(c => c.btn.addEventListener('click', () => requestAnimationFrame(tick)));
+  kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  size(); addEventListener('resize', () => { size(); kick(); });
+  kick();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; kick(); } });
   addEventListener('pagehide', () => { if (active) end(active); });
 })();
 </script>

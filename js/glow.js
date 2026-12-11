@@ -4,6 +4,9 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI * 2;
+  // a page can ask the scenes to hold still (the phone demo does during a voice call): class ps-calm on <html>
+  // plus a ps:calm event on document. The last frame stays on screen.
+  const calm = () => document.documentElement.classList.contains('ps-calm');
 
   function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
   const fib = (i, n) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
@@ -102,7 +105,10 @@
     host.addEventListener('pointerleave', () => { tpx = tpy = 0; });
     host.addEventListener('pointerdown', ev => { if (!ev.target.closest('a,button,input')) e = 1; });
 
+    let raf = 0;
+    const go = () => { if (!raf && seen && !still && !calm()) { raf = requestAnimationFrame(draw); } };
     function draw(now) {
+      raf = 0;
       const dt = Math.min(50, now - (ot || now)); ot = now;
       const t = still ? 2.4 : now * .001;
       px += (tpx - px) * .06; py += (tpy - py) * .06; e *= .965;
@@ -136,10 +142,11 @@
         if ((p.big || p.glow > .5) && depth > .4) { ctx.fillStyle = `rgba(255,130,50,${.09 * bright + p.glow * .12})`; ctx.beginPath(); ctx.arc(S[i * 3], S[i * 3 + 1], r * 3.4, 0, TAU); ctx.fill(); }
       }
       ctx.globalCompositeOperation = 'source-over';
-      if (seen && !still) requestAnimationFrame(draw);
+      go();
     }
-    size(); addEventListener('resize', () => { size(); if (still) requestAnimationFrame(draw); });
-    new IntersectionObserver(([en]) => { const was = seen; seen = en.isIntersecting; if (seen && !was) { ot = 0; requestAnimationFrame(draw); } }).observe(cv);
+    size(); addEventListener('resize', () => { size(); if (still || (calm() && seen)) requestAnimationFrame(draw); });
+    new IntersectionObserver(([en]) => { const was = seen; seen = en.isIntersecting; if (seen && !was) { ot = 0; go(); } }).observe(cv);
+    document.addEventListener('ps:calm', () => { ot = 0; go(); });
     if (still) requestAnimationFrame(draw);
   }
   const run = () => document.querySelectorAll('canvas[data-glow]').forEach(mount);
