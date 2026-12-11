@@ -97,7 +97,7 @@
     P.forEach((p, i) => { p.ph = (i * 2.399) % TAU; p.sp = .6 + ((i * .618) % 1) * .9; p.big = (i * 7919) % 23 === 0; p.dx = p.dy = p.dz = 0; p.glow = p.glow || 0; });
     let W = 0, H = 0, seen = false, ot = 0, px = 0, py = 0, tpx = 0, tpy = 0, e = 0, rot = 0;
     const S = new Float32Array(N * 3);
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * d) && cv.height === Math.round(H * d)) return; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     host.addEventListener('pointermove', ev => { const b = cv.getBoundingClientRect(); tpx = Math.max(-1, Math.min(1, (ev.clientX - b.left) / b.width * 2 - 1)); tpy = Math.max(-1, Math.min(1, (ev.clientY - b.top) / b.height * 2 - 1)); }, { passive: true });
     host.addEventListener('pointerleave', () => { tpx = tpy = 0; });
     host.addEventListener('pointerdown', ev => { if (!ev.target.closest('a,button,input')) e = 1; });

@@ -77,8 +77,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .btn-sm .arrow { width: 26px; height: 26px; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; }
-#orbit { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; }
+#orbit { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 #orbit.ready { opacity: 1; }
 .hero-copy { text-align: center; padding: 110px var(--gx) 0; display: flex; flex-direction: column; align-items: center; margin: auto 0; }
 h1 { font-weight: 500; font-size: clamp(42px, 6.4vw, 96px); line-height: .98; letter-spacing: -.045em; }
@@ -276,6 +276,13 @@ html.rv-on .rv.in { opacity: 1; transform: none; filter: blur(0); transition: op
   .header { grid-template-columns: 1fr auto auto; }
 }
 
+@media (max-width: 820px) {
+  html.rv-on .rv, html.rv-on .rv.in { filter: none; }
+  /* phones: a plain header bar instead of frosted glass, and no grain layer, so nothing re-blurs on every scroll frame */
+  .header::before { background: rgba(255,255,255,.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .grain { display: none; }
+}
+
 /* ---------- full-screen menu, every width ---------- */
 /* full-screen menu: fades in, links slide up in a short stagger; closing is faster and all at once */
 .nav, .nav.appear { display: flex; position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: safe center; align-items: stretch; padding: 84px 20px 28px; border: 0; border-radius: 0; background: #ffffff; gap: 8px; overflow-y: auto; overscroll-behavior: contain; animation: none; opacity: 0; visibility: hidden; transition: opacity .16s cubic-bezier(.23,1,.32,1), visibility 0s linear .16s; }
@@ -340,7 +347,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .scroll-cue svg { width: 16px; height: 16px; animation: cue 2.4s cubic-bezier(.77,0,.175,1) infinite; }
 @keyframes cue { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(3px); } }
 
-.intro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.intro { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .intro h2 { max-width: 16ch; font-size: clamp(38px, 5.4vw, 80px); line-height: 1; }
 .intro .lede { margin-top: 28px; max-width: 36rem; }
 .intro .actions { margin-top: 34px; }
@@ -1155,7 +1162,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   const boxes = [...document.querySelectorAll('#process .box')], N = 4, TURN = .95 * Math.PI * 2, HEIGHT = 2.5;
   const STOPS = [0, 1, 2, 3].map(k => k / 3);
   let W = 0, H = 0, active = 0, glow = 0, last = 0, onScreen = false, raf = 0, t = 0, fit = null;
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * d) && cv.height === Math.round(H * d)) return; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
   const pt = u => { const a = u * TURN - Math.PI / 2 - 1.1; return [Math.cos(a), (u - .5) * HEIGHT, Math.sin(a)]; };
   const TILT = .42;
   const project = (p, yaw, R) => { const [x, y, z] = p, c = Math.cos(yaw), s = Math.sin(yaw), x1 = x * c - z * s, z1 = x * s + z * c,
@@ -1244,7 +1251,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   document.querySelectorAll('canvas[data-3d]').forEach(cv => {
     const make = SHAPES[cv.dataset['3d']]; if (!make || !cv.getContext) return;
     const S = make(), cx = cv.getContext('2d'), K = 'strong' in cv.dataset ? 1.7 : 1; let W = 0, H = 0, rot = .6, last = 0, on = false, raf = 0, t = 0;
-    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * d) && cv.height === Math.round(H * d)) return; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
     const draw = now => {
       const dt = Math.min(50, now - last || 16); last = now; if (!still) { rot += dt * S.spin; t += dt; } else t = 900;
       cx.clearRect(0, 0, W, H);
@@ -1536,7 +1543,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   const ocv = orb.querySelector('canvas'), ox = ocv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, lvl = 0, bands = [0, 0, 0], seen = false, ot = 0, rot = 0, form = 1, formTo = 1;
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = ocv.clientWidth; ocv.width = ocv.height = W * d; ox.setTransform(d, 0, 0, d, 0, 0); };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = ocv.clientWidth; if (ocv.width === Math.round(W * d)) return; ocv.width = ocv.height = W * d; ox.setTransform(d, 0, 0, d, 0, 0); };
 
   // points: a fibonacci sphere shell, plus curved strands that run along the surface (great-circle arcs)
   const P = [], links = [];

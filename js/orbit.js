@@ -230,7 +230,11 @@
     for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
 
   const size = () => {
-    W = innerWidth; H = innerHeight; small = W < 900; dpr = Math.min(2, devicePixelRatio || 1);
+    // the canvas is sized in CSS to the full screen (100lvh), so a phone's address bar sliding in and out
+    // changes nothing here: only a real resize or rotation reallocates it
+    const w = innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (w === W && h === H && d === dpr) return;
+    W = w; H = h; small = W < 900; dpr = d;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = small ? 1900 : 3300;
     if (n !== N) { N = n; R = new Float32Array(N * 4); for (let i = 0; i < R.length; i++) R[i] = Math.random(); }
