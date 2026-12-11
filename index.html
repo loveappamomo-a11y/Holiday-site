@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PocketStaffs — AI for small businesses</title>
-<meta name="description" content="AI that answers your calls, finds your files, and predicts your busy weeks. Support agents, document search and forecasting for small businesses, from $150/month with free setup and a 7-day free trial.">
+<title>PocketStaffs — AI for small businesses and growing teams</title>
+<meta name="description" content="AI that answers your calls, finds your files, and predicts your busy weeks. Support agents, document search and forecasting for small businesses and mid-sized companies, from $150/month with free setup and a 7-day free trial.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://pocketstaffs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PocketStaffs">
-<meta property="og:title" content="PocketStaffs — AI for small businesses">
+<meta property="og:title" content="PocketStaffs — AI for small businesses and growing teams">
 <meta property="og:description" content="AI that answers your calls, finds your files, and predicts your busy weeks.">
 <meta property="og:url" content="https://pocketstaffs.com/">
 <meta property="og:image" content="https://pocketstaffs.com/og-image.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PocketStaffs: AI that answers your calls, finds your files, and predicts your busy weeks.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PocketStaffs — AI for small businesses">
+<meta name="twitter:title" content="PocketStaffs — AI for small businesses and growing teams">
 <meta name="twitter:description" content="AI that answers your calls, finds your files, and predicts your busy weeks.">
 <meta name="twitter:image" content="https://pocketstaffs.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -572,6 +572,34 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .sw { white-space: nowrap; }
 .sc { display: inline-block; text-align: center; overflow: visible; }
 .sc.on { color: var(--accent); font-style: normal; }
+/* ---------- for mid-sized companies: company-wide document search ---------- */
+.midsize { border-top: 1px solid var(--line); }
+.midsize h2 { margin-top: 18px; max-width: 20ch; }
+.mid-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; margin-top: 48px; }
+.mid-copy .sub { margin-top: 0; }
+.mid-list { list-style: none; margin-top: 32px; border-top: 1px solid var(--line); max-width: 36rem; }
+.mid-list li { position: relative; padding: 16px 0 16px 26px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.mid-list li::before { content: ""; position: absolute; left: 2px; top: 25px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.mid-list b { font-weight: 500; font-size: 17px; letter-spacing: -.01em; }
+.mid-list span { color: var(--muted); font-size: 15px; }
+.pilot { margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff7f1; max-width: 36rem; }
+.pilot p { color: #3b3833; font-size: 15.5px; }
+.pilot b { font-weight: 500; color: var(--fg); }
+.pilot .btn { margin-top: 20px; }
+.ask { position: sticky; top: 110px; border-radius: 28px; padding: clamp(22px, 2.6vw, 32px); background: radial-gradient(120% 90% at 50% 115%, rgba(232,101,31,.5), transparent 60%), #141311; color: #f4f1ec; box-shadow: 0 24px 60px rgba(20,19,17,.14); }
+.ask-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-size: 16px; }
+.ask-bar svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
+.ask-answer { margin-top: 14px; padding: 20px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.ask-answer p { font-size: 15.5px; line-height: 1.55; color: rgba(244,241,236,.92); }
+.ask-k { font-size: 12px !important; letter-spacing: .14em; text-transform: uppercase; color: rgba(244,241,236,.6) !important; margin-bottom: 10px; }
+.ask-src { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 7px 12px; border-radius: 999px; background: rgba(232,101,31,.18); color: #ffc9a8 !important; font-size: 13.5px !important; }
+.ask-src svg { width: 14px; height: 14px; flex-shrink: 0; }
+.ask-more { margin-top: 26px; }
+.ask-qs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-qs li { padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); font-size: 14px; color: rgba(244,241,236,.88); }
+#faq details a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1000px) { .mid-grid { grid-template-columns: 1fr; } .ask { position: static; } }
+@media (max-width: 560px) { .pilot { padding: 20px; } .pilot .btn { width: 100%; justify-content: space-between; } .ask { border-radius: 22px; } .ask-bar { border-radius: 18px; align-items: flex-start; font-size: 15px; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -587,6 +615,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <a href="#services">Services</a>
     <a href="#demo">Demo</a>
     <a href="#industries">Who it's for</a>
+    <a href="#midsize">Mid-sized companies</a>
     <a href="#process">How it works</a>
     <a href="#faq">FAQ</a>
     <a href="#contact" class="nav-cta">Contact</a>
@@ -597,7 +626,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#contact","ribbons"],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","ripples",0.45,1,{"cx":0.74,"cy":0.56,"s":0.24,"ms":0.22,"mcy":0.94}],["#contact","ribbons"],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -606,14 +635,14 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <span class="line"><span style="--d:.5s">finds your files,</span></span>
         <span class="line"><span style="--d:.65s">and predicts your busy weeks.</span></span>
       </h1>
-      <p class="eyebrow appear" style="--d:.8s">AI tools for small businesses</p>
+      <p class="eyebrow appear" style="--d:.8s">AI staff for small businesses and growing teams</p>
     </div>
     <a href="#intro" class="scroll-cue appear" style="--d:1.1s" aria-label="Scroll to the next section"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></a>
   </section>
 
   <section id="intro" class="intro" aria-labelledby="i-h">
     <h2 id="i-h">Less time on the phone and in folders. More time on the work.</h2>
-    <p class="lede">PocketStaffs sets up AI tools that take repetitive work off your plate: an agent that answers customer questions, search that finds any document in seconds, and forecasts that tell you when to staff up. Most go live in about two weeks.</p>
+    <p class="lede">PocketStaffs sets up AI tools for small businesses and growing companies that take repetitive work off your plate: an agent that answers customer questions, search that finds any document in seconds, and forecasts that tell you when to staff up. Most go live in about two weeks.</p>
   </section>
 
   <section id="labs" class="labs" aria-labelledby="lab-h">
@@ -645,10 +674,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <article class="card stack-card tone-b" style="--k:1">
           <div class="card-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">02</span></div>
           <h3>Document Search</h3>
-          <p>Ask a question in plain English and get the answer from your own files, contracts and manuals in seconds.</p>
+          <p>Ask a question in plain English and get the answer from your own files, contracts and manuals in seconds. Scales from one office to mid-sized teams across departments.</p>
           <div class="plan-foot">
             <p class="price">$150/month</p>
             <p class="plan-terms">Free setup · No contract, cancel anytime · 7-day free trial</p>
+            <p class="demo-links"><a href="#midsize">For mid-sized companies <span aria-hidden="true">→</span></a></p>
             <a href="https://buy.stripe.com/dRm8wPaCJ3lOgjB1q5cwg01" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
@@ -746,7 +776,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="industries" class="industries" aria-labelledby="ind-h">
     <div class="uc-head">
       <h2 id="ind-h">Who it's for</h2>
-      <p class="sub">Small and local businesses that answer the same questions every day and keep their know-how in files.</p>
+      <p class="sub">Small and local businesses that answer the same questions every day and keep their know-how in files, and growing companies whose files have outgrown anyone's memory.</p>
     </div>
     <ul class="ind">
         <li><b>Dental and medical offices</b><span>Answer booking calls and insurance questions.</span></li>
@@ -758,6 +788,41 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <li><b>Retail shops</b><span>Plan stock for the busy season.</span></li>
         <li><b>Gyms and studios</b><span>Handle class questions and sign-ups.</span></li>
     </ul>
+  </section>
+
+  <section id="midsize" class="midsize" aria-labelledby="m-h">
+    <p class="eyebrow-h">For mid-sized companies · about 50 to 500 people</p>
+    <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
+    <div class="mid-grid">
+      <div class="mid-copy">
+        <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
+        <ul class="mid-list">
+          <li><b>Less time hunting for files</b><span>Stop digging through shared drives and old email threads for the one document you need.</span></li>
+          <li><b>Faster onboarding for new hires</b><span>New people get answers on day one without waiting for a coworker to be free.</span></li>
+          <li><b>Consistent answers on policy and pricing</b><span>Everyone gets the same answer from the same source, whichever team they're on.</span></li>
+          <li><b>Your data stays private to your company</b><span>Answers come only from your files, and only your people can ask.</span></li>
+        </ul>
+        <div class="pilot">
+          <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
+          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </div>
+      <div class="ask" aria-label="Example of the assistant answering a question">
+        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>What's our PTO policy for part-timers?</span></div>
+        <div class="ask-answer">
+          <p class="ask-k">Example answer</p>
+          <p>Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
+          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg>Source: Employee Handbook.pdf, section 4</p>
+        </div>
+        <p class="ask-k ask-more">Other things people ask</p>
+        <ul class="ask-qs">
+          <li>What did we quote Acme last spring?</li>
+          <li>Which vendors are approved for IT purchases?</li>
+          <li>Where's the latest safety checklist?</li>
+          <li>How do I submit an expense report?</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="testimonials" class="testimonials" aria-labelledby="t-h" hidden>
@@ -787,7 +852,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="f"><label for="f-co">Business name</label><input id="f-co" name="company" autocomplete="organization" required><p class="err" id="e-co"></p></div>
       <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><p class="err" id="e-email"></p></div>
       <div class="f"><label for="f-phone">Phone <span>Optional</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="f f-wide"><label for="f-prob">What do you need?</label><select id="f-prob" name="problem"><option>Support Agent</option><option>Document Search</option><option>Forecasting</option><option>Custom AI Feature</option><option>Not sure yet</option></select></div>
+      <div class="f f-wide"><label for="f-prob">What do you need?</label><select id="f-prob" name="problem"><option>Support Agent</option><option>Document Search</option><option>Forecasting</option><option>Custom AI Feature</option><option>Company-wide document search pilot</option><option>Not sure yet</option></select></div>
       <div class="f f-wide"><label for="f-note">Anything I should know? <span>Optional</span></label><textarea id="f-note" name="note" rows="3"></textarea></div>
       <div class="f-wide f-row"><button class="btn btn-solid" type="submit">Send message<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
       <div class="f-wide done" id="done" hidden>
@@ -811,6 +876,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <details><summary>Who does the work?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Brandon Lee, who answers your calls and builds your setup. When a project needs extra skills, we bring in specialists and tell you who they are.</p></details>
       <details><summary>Do I need to be technical?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. We set it up in the tools you already use and show your team how it works.</p></details>
       <details><summary>Do we need our files organized first?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. Sorting out your files is part of the setup, and we tell you plainly if a project should wait.</p></details>
+      <details><summary>Do you work with larger companies?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. For mid-sized companies, about 50 to 500 people, we start with a paid pilot on one team or department, then roll it out company-wide once it works. <a href="#midsize">See how it works</a>.</p></details>
       <details><summary>Who owns our data?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>You do. Your data stays yours, and if you stop, we hand back everything we set up.</p></details>
     </div>
   </section>
@@ -827,7 +893,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light btn-sm">Book a free 15-minute call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
-    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Services</a><a href="#demo">Demo</a><a href="#industries">Who it's for</a><a href="#process">How it works</a><a href="#faq">FAQ</a></nav>
+    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Services</a><a href="#demo">Demo</a><a href="#industries">Who it's for</a><a href="#midsize">Mid-sized companies</a><a href="#process">How it works</a><a href="#faq">FAQ</a></nav>
     <nav class="foot-col" aria-label="Contact"><p>Contact</p><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></nav>
   </div>
   <div class="foot-bottom"><span>© 2026 PocketStaffs</span><a href="#top">Back to top ↑</a></div>
@@ -865,6 +931,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#intro': ['h2', '.lede'],
       '#labs': ['h2', '.lab-row li'],
       '#industries': ['h2', '.sub', '.ind > li'],
+      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.mid-list > li', '.pilot', '.ask'],
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#services': ['h2', '.sub'],
@@ -926,6 +993,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     done.hidden = false; document.getElementById('sent-fallback').hidden = false;
     location.href = `mailto:hello@pocketstaffs.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+  // "Book a pilot call" jumps to the form with the pilot already picked
+  document.querySelectorAll('[data-pilot]').forEach(a => a.addEventListener('click', () => { form.problem.value = 'Company-wide document search pilot'; }));
   document.getElementById('copy').addEventListener('click', async ev => {
     const b = ev.currentTarget;
     try { await navigator.clipboard.writeText(document.getElementById('draft').textContent); b.firstChild.textContent = 'Copied'; }
