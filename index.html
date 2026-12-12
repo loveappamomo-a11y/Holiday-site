@@ -898,6 +898,13 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   .ops-foot .ap-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ops-ev, .ops-bar i { transition: none; } }
+/* demo sections: the eyebrow becomes a highlighted tag naming which service the demo shows */
+.eyebrow-h.demo-tag { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; border-radius: 999px; background: #fff1e8; border: 1px solid rgba(232,101,31,.35); color: #a8431a; font-weight: 600; letter-spacing: .12em; }
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(232,101,31,.5); animation: demo-ping 2.4s ease-out infinite; flex: none; }
+@keyframes demo-ping { 0% { box-shadow: 0 0 0 0 rgba(232,101,31,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(232,101,31,0); } }
+#demo .uc-head .demo-tag + h2 { margin-top: 18px; }
+@media (max-width: 520px) { .eyebrow-h.demo-tag { font-size: 11px; letter-spacing: .06em; padding: 7px 12px 7px 10px; gap: 7px; } }
+@media (prefers-reduced-motion: reduce) { .demo-dot { animation: none; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -1027,7 +1034,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="invoice-demo" class="apdemo" aria-labelledby="ap-h">
     <div class="ap-head">
-      <p class="eyebrow-h">Document Intelligence, in action</p>
+      <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Document Intelligence, in action</p>
       <h2 id="ap-h">Watch an invoice get checked against its purchase order.</h2>
       <p class="sub">A working demo with a fictional supplier invoice. Step through it the way your accounts payable team would: upload, extract, match, review, record.</p>
     </div>
@@ -1183,7 +1190,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="ops-demo" class="opsdemo" aria-labelledby="ops-h">
     <div class="ap-head">
-      <p class="eyebrow-h">Operations Automation, in action</p>
+      <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Operations Automation, in action</p>
       <h2 id="ops-h">See what runs before your team clocks in.</h2>
       <p class="sub">A working demo with fictional data. Press run to watch one morning's automated checks: stock alerts, purchase-order updates, supplier follow-ups and the daily report.</p>
     </div>
@@ -1231,7 +1238,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="midsize" class="midsize" aria-labelledby="m-h">
     <div class="mid-grid">
       <div class="mid-copy">
-        <p class="eyebrow-h">Enterprise Knowledge Assistant, in action</p>
+        <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Enterprise Knowledge Assistant, in action</p>
         <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
         <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
         <div class="pilot">
@@ -1302,7 +1309,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="demo" class="demo" aria-labelledby="d-h">
     <div class="uc-head">
-      <h2 id="d-h">Talk to the AI receptionist</h2>
+      <div><p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>AI Support Agent, in action</p>
+      <h2 id="d-h">Talk to the AI receptionist</h2></div>
       <p class="sub">Press the button and talk to it like a customer would. Ask what we do, what it costs, or how fast it can be live.</p>
     </div>
     <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
@@ -1517,7 +1525,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#security': ['h2', '.sub', '.ind > li'],
       '#approach': ['h2', '.lede'],
       '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask'],
-      '#demo': ['h2', '.sub', '.demo-frame'],
+      '#demo': ['.demo-tag', 'h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#assessment': ['.eyebrow-h', 'h2', '.sub', '.fa-promise', '.fa-card'],
       '#services': ['h2', '.sub'],
