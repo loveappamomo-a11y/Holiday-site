@@ -660,6 +660,131 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 @media (max-width: 560px) { .mid-plan { padding: 22px; } .mid-plan .btn { width: 100%; justify-content: space-between; } }
 @media (max-width: 1000px) { .mid-grid { grid-template-columns: 1fr; } .ask { margin-top: 8px; } }
 @media (max-width: 560px) { .pilot { padding: 20px; } .pilot .btn { width: 100%; justify-content: space-between; } .ask { border-radius: 22px; } .ask-bar { border-radius: 18px; align-items: flex-start; font-size: 15px; } }
+/* ---------- invoice demo: three-way matching, step by step ---------- */
+.apdemo { border-top: 1px solid var(--line); }
+.ap-head { max-width: 46rem; }
+.ap-head h2 { margin-top: 18px; max-width: 20ch; }
+.ap-head .sub { margin-top: 18px; }
+.ap-frame { margin-top: 44px; display: grid; grid-template-columns: 210px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(20,19,17,.10); overflow: hidden; text-align: left; }
+.ap-side { border-right: 1px solid var(--line); padding: 22px 16px; background: #fbfaf8; display: flex; flex-direction: column; }
+.ap-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.02em; }
+.ap-logo { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); box-shadow: inset 0 0 0 6px rgba(255,255,255,.28); }
+.ap-nav { list-style: none; margin-top: 26px; display: grid; gap: 2px; }
+.ap-nav li { font-size: 14px; color: #3b3833; padding: 9px 12px; border-radius: 10px; }
+.ap-nav li.on { background: rgba(232,101,31,.12); color: #a8431a; font-weight: 500; }
+.ap-side-note { margin-top: auto; padding-top: 24px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.ap-main { padding: 0 24px 24px; min-width: 0; }
+.ap-top { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.ap-user { font-size: 12.5px; color: var(--muted); }
+.ap-titlerow { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
+.ap-titlerow h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; letter-spacing: -.03em; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform .16s var(--ease), background-color .2s, opacity .2s; }
+.ap-btn:active { transform: scale(.97); }
+.ap-btn[disabled] { opacity: .45; cursor: default; transform: none; }
+.ap-btn-dark { background: #141311; color: #fff; }
+.ap-btn-dark:hover { background: #2b2925; }
+.ap-btn-ok { background: #1f7a45; color: #fff; }
+.ap-btn-ok:hover { background: #196239; }
+.ap-btn-bad { background: #fff; color: #a3261c; box-shadow: inset 0 0 0 1px rgba(163,38,28,.35); }
+.ap-btn-bad:hover { background: #fdf1ef; }
+.ap-btn-line { background: #fff; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); margin-top: 16px; }
+.ap-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.ap-stat { border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; border: 1px solid; }
+.ap-stat span { font-size: 13.5px; }
+.ap-stat b { font-size: clamp(26px, 2.6vw, 36px); font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: transform .3s var(--ease); }
+.ap-stat b.bump { transform: scale(1.12); }
+.s-pend { background: #eef4fd; border-color: #b8cff2; color: #1d4f9c; }
+.s-ok { background: #edf8f0; border-color: #b6e0c3; color: #1f7a45; }
+.s-alert { background: #fdf0ef; border-color: #f0bdb8; color: #a3261c; }
+.ap-steps { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 22px; counter-reset: s; }
+.ap-steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); position: relative; }
+.ap-steps li::before { content: ""; position: absolute; top: 14px; left: calc(-50% + 18px); right: calc(50% + 18px); height: 2px; background: var(--line); transition: background-color .4s; }
+.ap-steps li:first-child::before { display: none; }
+.ap-steps i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-2); background: #fff; color: var(--muted); transition: background-color .3s, color .3s, border-color .3s, transform .3s var(--ease); position: relative; }
+.ap-steps li.is-done i { background: #141311; border-color: #141311; color: #fff; }
+.ap-steps li.is-done::before, .ap-steps li.is-now::before { background: #141311; }
+.ap-steps li.is-now i { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.1); box-shadow: 0 0 0 5px rgba(232,101,31,.18); }
+.ap-steps li.is-now span, .ap-steps li.is-done span { color: var(--fg); }
+.ap-status { margin-top: 14px; font-size: 14px; color: #3b3833; min-height: 1.5em; }
+.ap-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
+.ap-docwrap { min-width: 0; }
+.ap-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; min-height: 360px; padding: 28px; border: 1.5px dashed var(--line-2); border-radius: 16px; background: #fbfaf8; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.ap-drop:hover, .ap-drop.over { border-color: var(--accent); background: #fff7f2; }
+.ap-drop b { font-weight: 500; font-size: 17px; }
+.ap-drop > span:not(.ap-btn):not(.ap-drop-ic) { font-size: 13.5px; color: var(--muted); max-width: 30ch; }
+.ap-drop .ap-btn { margin-top: 6px; }
+.ap-drop-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(232,101,31,.12); color: var(--accent); }
+.ap-drop-ic svg { width: 22px; height: 22px; }
+.ap-doc { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(20,19,17,.06); animation: apIn .5s var(--ease); }
+@keyframes apIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.ap-doc-h { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ap-doc-h > div:first-child { display: flex; flex-direction: column; gap: 3px; }
+.ap-doc-h > div:first-child span { font-size: 11.5px; color: var(--muted); }
+.ap-doc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: var(--muted); }
+.ap-doc-meta b { letter-spacing: .14em; font-size: 12px; color: var(--fg); }
+.ap-doc-meta span span { color: var(--fg); }
+.ap-doc-t { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.ap-doc-t th { text-align: left; font-weight: 500; font-size: 11.5px; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.ap-doc-t td { padding: 7px 4px; border-bottom: 1px solid rgba(20,19,17,.06); }
+.ap-doc-t th:not(:first-child), .ap-doc-t td:not(:first-child) { text-align: right; white-space: nowrap; }
+.ap-doc-tot { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin-top: 12px; justify-content: end; text-align: right; }
+.ap-doc-tot dt { color: var(--muted); }
+.ap-doc-tot dt:nth-last-of-type(1), .ap-doc-tot dd:last-child { font-weight: 600; color: var(--fg); }
+.hl { border-radius: 4px; transition: background-color .35s, box-shadow .35s; }
+.hl.lit { background: rgba(232,101,31,.16); box-shadow: 0 0 0 2px rgba(232,101,31,.55); }
+.ap-scan { position: absolute; left: 0; right: 0; height: 60px; top: -60px; background: linear-gradient(180deg, transparent, rgba(232,101,31,.14) 70%, rgba(232,101,31,.5)); pointer-events: none; opacity: 0; }
+.ap-doc.scanning .ap-scan { opacity: 1; animation: apScan 2.6s linear; }
+@keyframes apScan { to { top: 100%; } }
+.ap-panel { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: #fbfaf8; min-height: 360px; min-width: 0; }
+.ap-pane { animation: apIn .45s var(--ease); }
+.apdemo [hidden] { display: none !important; }
+.ap-pane:not([hidden]) ~ .ap-pane:not([hidden]) { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ap-pane-h { font-weight: 500; font-size: 16px; letter-spacing: -.01em; }
+.ap-muted { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.ap-fields { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ap-fields > div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; opacity: .25; transform: translateY(4px); transition: opacity .35s, transform .35s var(--ease), border-color .35s; }
+.ap-fields > div.got { opacity: 1; transform: none; border-color: rgba(232,101,31,.45); }
+.ap-fields dt { font-size: 11.5px; color: var(--muted); }
+.ap-fields dd { font-size: 14px; font-weight: 500; margin-top: 2px; }
+.ap-po { margin-top: 10px; display: grid; gap: 8px; }
+.ap-po p { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ap-po span { font-size: 12.5px; color: var(--muted); }
+.ap-tscroll { overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; }
+.ap-cmp, .ap-q { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.ap-cmp th, .ap-q th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ap-cmp td, .ap-q td { padding: 9px 10px; border-bottom: 1px solid rgba(20,19,17,.07); background: #fff; }
+.ap-cmp tr { opacity: .3; transition: opacity .35s; }
+.ap-cmp tr.seen, .ap-cmp thead tr { opacity: 1; }
+.ap-cmp td.bad { color: #a3261c; font-weight: 600; }
+.ap-tag { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 500; }
+.ap-tag.ok { background: #e3f4e8; color: #1f7a45; }
+.ap-tag.bad { background: #fbe4e1; color: #a3261c; }
+.ap-tag.wait { background: #eef4fd; color: #1d4f9c; }
+.ap-tag.done { background: #141311; color: #fff; }
+.ap-flags { list-style: none; margin-top: 10px; display: grid; gap: 8px; }
+.ap-flags li { background: #fff; border: 1px solid #f0bdb8; border-left: 4px solid #d2402f; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.ap-flags b { font-weight: 500; font-size: 14px; color: #a3261c; }
+.ap-flags span { font-size: 13px; color: #3b3833; }
+.ap-diff { margin-top: 10px; font-size: 13.5px; color: #3b3833; }
+.ap-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.ap-log { list-style: none; margin-top: 10px; display: grid; gap: 0; border-left: 2px solid var(--line); padding-left: 14px; }
+.ap-log li { position: relative; font-size: 13px; padding: 5px 0; color: #3b3833; }
+.ap-log li::before { content: ""; position: absolute; left: -20px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--line-2); }
+.ap-log li.key::before { background: var(--accent); border-color: var(--accent); }
+.ap-log time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.ap-queue { margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 6px; }
+.ap-queue-h { font-weight: 500; font-size: 15px; }
+.ap-q tr[data-new] td { background: #fff7f2; }
+@media (max-width: 1100px) { .ap-frame { grid-template-columns: minmax(0, 1fr); } .ap-side { display: none; } }
+@media (max-width: 860px) { .ap-work { grid-template-columns: minmax(0, 1fr); } .ap-drop, .ap-panel { min-height: 0; } }
+@media (max-width: 560px) {
+  .ap-main { padding: 0 14px 16px; }
+  .ap-stats { gap: 8px; } .ap-stat { padding: 12px; border-radius: 12px; } .ap-stat span { font-size: 11.5px; line-height: 1.25; }
+  .ap-steps span { font-size: 10.5px; } .ap-steps i { width: 24px; height: 24px; font-size: 11px; } .ap-steps li::before { top: 12px; }
+  .ap-doc { padding: 16px; font-size: 12px; } .ap-doc-h { flex-direction: column; } .ap-doc-meta { align-items: flex-start; }
+  .ap-fields { grid-template-columns: 1fr; } .ap-actions .ap-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ap-doc.scanning .ap-scan { animation: none; opacity: 0; } .ap-doc, .ap-pane { animation: none; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -778,6 +903,162 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
+    </div>
+  </section>
+
+  <section id="invoice-demo" class="apdemo" aria-labelledby="ap-h">
+    <div class="ap-head">
+      <p class="eyebrow-h">Document Intelligence, in action</p>
+      <h2 id="ap-h">Watch an invoice get checked against its purchase order.</h2>
+      <p class="sub">A working demo with a fictional supplier invoice. Step through it the way your accounts payable team would: upload, extract, match, review, record.</p>
+    </div>
+
+    <div class="ap-frame">
+      <aside class="ap-side" aria-hidden="true">
+        <p class="ap-brand"><span class="ap-logo"></span>PocketStaffs AP</p>
+        <ul class="ap-nav">
+          <li>Dashboard</li><li>Invoices</li><li>Purchase Orders</li><li>Receiving Logs</li><li class="on">Three-Way Match</li><li>Suppliers</li><li>Reporting</li>
+        </ul>
+        <p class="ap-side-note">Demo data only. No real companies or documents.</p>
+      </aside>
+
+      <div class="ap-main">
+        <div class="ap-top"><span>Accounts Payable</span><span class="ap-user">AP Clerk · Demo</span></div>
+        <div class="ap-titlerow">
+          <h3>Three-Way Matching Center</h3>
+          <button type="button" class="ap-btn ap-btn-dark" data-ap="upload">Upload sample invoice</button>
+        </div>
+
+        <div class="ap-stats">
+          <div class="ap-stat s-pend"><span>Pending matches</span><b data-stat="pend">14</b></div>
+          <div class="ap-stat s-ok"><span>Matched successfully</span><b data-stat="ok">215</b></div>
+          <div class="ap-stat s-alert"><span>Matching alerts</span><b data-stat="alert">8</b></div>
+        </div>
+
+        <ol class="ap-steps" aria-label="Workflow steps">
+          <li data-step="1"><i>1</i><span>Upload</span></li>
+          <li data-step="2"><i>2</i><span>Extract</span></li>
+          <li data-step="3"><i>3</i><span>Find PO</span></li>
+          <li data-step="4"><i>4</i><span>Compare</span></li>
+          <li data-step="5"><i>5</i><span>Flag</span></li>
+          <li data-step="6"><i>6</i><span>Review</span></li>
+          <li data-step="7"><i>7</i><span>Record</span></li>
+        </ol>
+        <p class="ap-status" aria-live="polite" data-ap="status">Step 1 of 7: upload a supplier invoice to start.</p>
+
+        <div class="ap-work">
+          <!-- left: the document -->
+          <div class="ap-docwrap">
+            <label class="ap-drop" data-ap="drop">
+              <input type="file" accept=".pdf,image/*" hidden data-ap="file">
+              <span class="ap-drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+              <b>Drop an invoice here</b>
+              <span>or use the sample. The demo always processes the same fictional invoice, so nothing you pick leaves your browser.</span>
+              <span class="ap-btn ap-btn-dark" role="button" data-ap="upload2">Use sample invoice</span>
+            </label>
+
+            <article class="ap-doc" data-ap="doc" hidden aria-label="Sample supplier invoice">
+              <div class="ap-scan" aria-hidden="true"></div>
+              <header class="ap-doc-h">
+                <div><b class="hl" data-k="supplier">Brightline Industrial Supply</b><span>Sample supplier · not a real company</span></div>
+                <div class="ap-doc-meta"><b>INVOICE</b><span>No. <span class="hl" data-k="number">BIS-20417</span></span><span>Date <span class="hl" data-k="date">Dec 8, 2026</span></span><span>Your PO <span class="hl" data-k="po">PO-8890</span></span></div>
+              </header>
+              <table class="ap-doc-t">
+                <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead>
+                <tbody>
+                  <tr><td>Hex bolt M10 × 40, zinc</td><td class="hl" data-k="q1">500</td><td>$0.42</td><td>$210.00</td></tr>
+                  <tr><td>Flange nut M10</td><td class="hl" data-k="q2">500</td><td>$0.19</td><td>$95.00</td></tr>
+                  <tr><td>Bearing 6204-2RS</td><td class="hl" data-k="q3">120</td><td>$3.85</td><td>$462.00</td></tr>
+                  <tr><td>Hydraulic hose ½″ × 10 ft</td><td class="hl" data-k="q4">40</td><td>$18.50</td><td>$740.00</td></tr>
+                </tbody>
+              </table>
+              <dl class="ap-doc-tot"><dt>Subtotal</dt><dd>$1,507.00</dd><dt>Sales tax 5.5%</dt><dd>$82.89</dd><dt>Total due</dt><dd class="hl" data-k="total">$1,589.89</dd></dl>
+            </article>
+          </div>
+
+          <!-- right: what the system is doing -->
+          <div class="ap-panel">
+            <div class="ap-pane" data-pane="1">
+              <p class="ap-pane-h">Waiting for a document</p>
+              <p class="ap-muted">Invoices usually arrive by email or a shared inbox. Here you upload one by hand. Once it's in, extraction, PO lookup, comparison and flagging run on their own.</p>
+            </div>
+
+            <div class="ap-pane" data-pane="2" hidden>
+              <p class="ap-pane-h">Extracted fields</p>
+              <dl class="ap-fields">
+                <div data-f="number"><dt>Invoice #</dt><dd>BIS-20417</dd></div>
+                <div data-f="supplier"><dt>Supplier</dt><dd>Brightline Industrial Supply</dd></div>
+                <div data-f="date"><dt>Invoice date</dt><dd>Dec 8, 2026</dd></div>
+                <div data-f="po"><dt>PO reference</dt><dd>PO-8890</dd></div>
+                <div data-f="q"><dt>Quantities</dt><dd>500 · 500 · 120 · 40</dd></div>
+                <div data-f="total"><dt>Total</dt><dd>$1,589.89</dd></div>
+              </dl>
+            </div>
+
+            <div class="ap-pane" data-pane="3" hidden>
+              <p class="ap-pane-h">Matching purchase order found</p>
+              <div class="ap-po">
+                <p><b>PO-8890</b><span>Issued Nov 21, 2026 · Brightline Industrial Supply · Approved by Purchasing</span></p>
+                <p><b>Receiving log RL-3312</b><span>Received Dec 5, 2026 · Dock 2 · 3 of 4 lines complete</span></p>
+              </div>
+            </div>
+
+            <div class="ap-pane ap-pane-wide" data-pane="4" hidden>
+              <p class="ap-pane-h">Invoice vs. purchase order vs. receiving</p>
+              <div class="ap-tscroll">
+                <table class="ap-cmp">
+                  <thead><tr><th>Line</th><th>Billed qty</th><th>Received</th><th>Invoice price</th><th>PO price</th><th>Result</th></tr></thead>
+                  <tbody>
+                    <tr data-row="1"><td>Hex bolt</td><td>500</td><td>500</td><td>$0.42</td><td>$0.42</td><td><span class="ap-tag ok">Match</span></td></tr>
+                    <tr data-row="2"><td>Flange nut</td><td>500</td><td>500</td><td class="bad">$0.19</td><td>$0.16</td><td><span class="ap-tag bad">Price mismatch</span></td></tr>
+                    <tr data-row="3"><td>Bearing</td><td class="bad">120</td><td>100</td><td>$3.85</td><td>$3.85</td><td><span class="ap-tag bad">Quantity mismatch</span></td></tr>
+                    <tr data-row="4"><td>Hydraulic hose</td><td>40</td><td>40</td><td>$18.50</td><td>$18.50</td><td><span class="ap-tag ok">Match</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="ap-pane" data-pane="5" hidden>
+              <p class="ap-pane-h">2 discrepancies flagged</p>
+              <ul class="ap-flags">
+                <li><b>Price mismatch · Flange nut M10</b><span>Billed $0.19/unit, PO says $0.16/unit. 500 units = $15.00 over.</span></li>
+                <li><b>Quantity mismatch · Bearing 6204-2RS</b><span>Billed 120, receiving log shows 100. 20 units = $77.00 not yet received.</span></li>
+              </ul>
+              <p class="ap-diff">Invoice is <b>$97.06 over</b> what the PO and receiving log support ($1,492.83 incl. tax).</p>
+            </div>
+
+            <div class="ap-pane" data-pane="6" hidden>
+              <p class="ap-pane-h">Routed to you for review</p>
+              <p class="ap-muted">Exceptions go to the right person instead of being paid automatically. Approve to pay as billed, or reject to send it back to the supplier.</p>
+              <div class="ap-actions">
+                <button type="button" class="ap-btn ap-btn-ok" data-ap="approve">Approve</button>
+                <button type="button" class="ap-btn ap-btn-bad" data-ap="reject">Reject &amp; request correction</button>
+              </div>
+            </div>
+
+            <div class="ap-pane" data-pane="7" hidden>
+              <p class="ap-pane-h" data-ap="decision-h">Decision recorded</p>
+              <ol class="ap-log" data-ap="log"></ol>
+              <button type="button" class="ap-btn ap-btn-line" data-ap="reset">Run it again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ap-queue">
+          <p class="ap-queue-h">Invoice matching queue</p>
+          <div class="ap-tscroll">
+            <table class="ap-q">
+              <thead><tr><th>Invoice #</th><th>Supplier</th><th>PO #</th><th>Invoice amount</th><th>PO amount</th><th>Received</th><th>Status</th></tr></thead>
+              <tbody data-ap="queue">
+                <tr data-new hidden><td>BIS-20417</td><td>Brightline Industrial Supply</td><td>PO-8890</td><td>$1,589.89</td><td>$1,492.83</td><td>83%</td><td><span class="ap-tag wait" data-ap="qstatus">Processing</span></td></tr>
+                <tr><td>INV-4931</td><td>Harbor Ridge Metals</td><td>PO-8871</td><td>$14,500.00</td><td>$14,500.00</td><td>100%</td><td><span class="ap-tag ok">Matched</span></td></tr>
+                <tr><td>INV-4933</td><td>Cobalt Line Plastics</td><td>PO-8882</td><td>$21,150.00</td><td>$21,150.00</td><td>90%</td><td><span class="ap-tag bad">Quantity mismatch</span></td></tr>
+                <tr><td>INV-4934</td><td>Prairie Gear Works</td><td>PO-8869</td><td>$5,800.00</td><td>$5,500.00</td><td>100%</td><td><span class="ap-tag bad">Price mismatch</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1016,6 +1297,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#services': ['h2', '.sub'],
+      '#invoice-demo': ['.eyebrow-h', 'h2', '.sub', '.ap-frame'],
       '#process': ['h2', '.sub'],
       '#faq': ['h2', 'details'],
       'footer': ['.foot-lead', '.foot-col']
@@ -1732,6 +2014,109 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     }
     busy = false;
   });
+})();
+</script>
+<script>
+/* ---------- invoice demo: upload → extract → find PO → compare → flag → review → record ---------- */
+(() => {
+  const root = document.getElementById('invoice-demo'); if (!root) return;
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+  const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = ms => fast ? Math.min(ms, 150) : ms;
+  const doc = $('[data-ap="doc"]'), drop = $('[data-ap="drop"]'), status = $('[data-ap="status"]');
+  const uploadBtns = [$('[data-ap="upload"]'), $('[data-ap="upload2"]')];
+  const STATUS = {
+    1: 'Step 1 of 7: upload a supplier invoice to start.',
+    2: 'Step 2 of 7: reading the invoice and extracting its fields…',
+    3: 'Step 3 of 7: looking up the matching purchase order and receiving log…',
+    4: 'Step 4 of 7: comparing quantities and prices line by line…',
+    5: 'Step 5 of 7: flagging what doesn’t match…',
+    6: 'Step 6 of 7: your turn. Review the exceptions and approve or reject.',
+    7: 'Step 7 of 7: decision recorded with a full audit trail.'
+  };
+  let run = 0, log = [];
+  const wait = ms => new Promise(r => setTimeout(r, T(ms)));
+  const stamp = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const note = (text, key) => log.push({ t: stamp(), text, key });
+  const stat = (k, d) => { const b = $(`[data-stat="${k}"]`); b.textContent = +b.textContent + d; b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 300); };
+  const show = (...panes) => $$('.ap-pane').forEach(p => p.hidden = !panes.includes(+p.dataset.pane));
+  const step = n => {
+    $$('.ap-steps li').forEach(li => { const k = +li.dataset.step; li.classList.toggle('is-done', k < n || n === 8); li.classList.toggle('is-now', k === n); });
+    status.textContent = STATUS[Math.min(n, 7)];
+  };
+  const lit = (keys, on) => keys.forEach(k => root.querySelectorAll(`.hl[data-k="${k}"]`).forEach(e => e.classList.toggle('lit', on)));
+
+  async function start() {
+    const id = ++run; const alive = () => id === run;
+    uploadBtns.forEach(b => b && b.setAttribute('disabled', ''));
+    drop.hidden = true; doc.hidden = false;
+    const qrow = $('tr[data-new]'), qs = $('[data-ap="qstatus"]');
+    qrow.hidden = false; qs.className = 'ap-tag wait'; qs.textContent = 'Processing';
+    stat('pend', 1); note('Invoice BIS-20417 uploaded (sample PDF)', true);
+
+    // 2. extract
+    step(2); show(2);
+    doc.classList.remove('scanning'); void doc.offsetWidth; doc.classList.add('scanning');
+    const order = [['number', ['number']], ['supplier', ['supplier']], ['date', ['date']], ['po', ['po']], ['q', ['q1', 'q2', 'q3', 'q4']], ['total', ['total']]];
+    for (const [f, keys] of order) {
+      await wait(420); if (!alive()) return;
+      lit(keys, true); root.querySelector(`[data-f="${f}"]`).classList.add('got');
+    }
+    note('Extracted invoice #, supplier, date, PO reference, 4 line quantities and total');
+    await wait(700); if (!alive()) return;
+    lit(['number', 'supplier', 'date', 'q1', 'q2', 'q3', 'q4', 'total'], false); doc.classList.remove('scanning');
+
+    // 3. find PO
+    step(3); show(3); await wait(1700); if (!alive()) return;
+    note('Matched to PO-8890 and receiving log RL-3312');
+    lit(['po'], false);
+
+    // 4. compare
+    step(4); show(4);
+    for (const r of $$('.ap-cmp tbody tr')) { await wait(480); if (!alive()) return; r.classList.add('seen'); }
+    note('Compared 4 lines: quantities against receiving, prices against PO');
+    await wait(900); if (!alive()) return;
+
+    // 5. flag
+    step(5); show(5); stat('alert', 1);
+    qs.className = 'ap-tag bad'; qs.textContent = '2 exceptions';
+    note('Flagged price mismatch (flange nut) and quantity mismatch (bearing), $97.06 over', true);
+    await wait(1600); if (!alive()) return;
+
+    // 6. review
+    step(6); show(5, 6);
+    note('Routed to AP Clerk for review');
+  }
+
+  function decide(ok) {
+    const qs = $('[data-ap="qstatus"]');
+    note(ok ? 'Approved by AP Clerk: pay $1,589.89 as billed, exceptions noted' : 'Rejected by AP Clerk: corrected invoice requested from supplier ($1,492.83 supported)', true);
+    note('Decision, reviewer and timestamp saved to the audit log');
+    stat('pend', -1); stat('alert', -1); if (ok) stat('ok', 1);
+    qs.className = ok ? 'ap-tag ok' : 'ap-tag done'; qs.textContent = ok ? 'Approved' : 'Rejected · sent back';
+    $('[data-ap="decision-h"]').textContent = ok ? 'Approved and recorded' : 'Rejected and recorded';
+    $('[data-ap="log"]').innerHTML = log.map(e => `<li${e.key ? ' class="key"' : ''}><time>${e.t}</time>${e.text}</li>`).join('');
+    step(8); status.textContent = STATUS[7]; show(7);
+  }
+
+  function reset() {
+    run++; log = [];
+    doc.hidden = true; doc.classList.remove('scanning'); drop.hidden = false;
+    $$('.hl').forEach(e => e.classList.remove('lit')); $$('.ap-fields > div').forEach(e => e.classList.remove('got')); $$('.ap-cmp tbody tr').forEach(e => e.classList.remove('seen'));
+    $('tr[data-new]').hidden = true;
+    const s0 = { pend: 14, ok: 215, alert: 8 }; Object.entries(s0).forEach(([k, v]) => $(`[data-stat="${k}"]`).textContent = v);
+    uploadBtns.forEach(b => b && b.removeAttribute('disabled'));
+    step(1); show(1);
+  }
+
+  uploadBtns.forEach(b => b && b.addEventListener('click', e => { e.preventDefault(); if (!b.hasAttribute('disabled')) start(); }));
+  $('[data-ap="file"]').addEventListener('change', e => { e.target.value = ''; start(); });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); if (ev === 'drop') start(); }));
+  $('[data-ap="approve"]').addEventListener('click', () => decide(true));
+  $('[data-ap="reject"]').addEventListener('click', () => decide(false));
+  $('[data-ap="reset"]').addEventListener('click', reset);
+  step(1);
 })();
 </script>
 </body>
