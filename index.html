@@ -898,21 +898,17 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 }
 @media (prefers-reduced-motion: reduce) { .ops-ev, .ops-bar i { transition: none; } }
 /* demo sections: the eyebrow becomes a highlighted tag naming which service the demo shows */
-.eyebrow-h.demo-tag { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; border-radius: 999px; background: #fff1e8; border: 1px solid rgba(232,101,31,.35); color: #a8431a; font-weight: 600; letter-spacing: .12em; }
-.demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(232,101,31,.5); animation: demo-ping 2.4s ease-out infinite; flex: none; }
-@keyframes demo-ping { 0% { box-shadow: 0 0 0 0 rgba(232,101,31,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(232,101,31,0); } }
-@media (max-width: 520px) { .eyebrow-h.demo-tag { font-size: 11px; letter-spacing: .06em; padding: 7px 12px 7px 10px; gap: 7px; } }
-@media (prefers-reduced-motion: reduce) { .demo-dot { animation: none; } }
+.eyebrow-h.demo-tag { display: inline-flex; align-items: center; padding: 8px 14px 8px 16px; border-radius: 999px; background: #fff1e8; border: 1px solid rgba(232,101,31,.35); color: #a8431a; font-weight: 600; letter-spacing: .12em; }
+@media (max-width: 520px) { .eyebrow-h.demo-tag { font-size: 11px; letter-spacing: .06em; padding: 7px 12px 7px 13px; } }
 /* small business automation: the receptionist service card beside its live voice demo */
 .sb-head { max-width: 46rem; }
 .sb-head h2 { margin-top: 18px; }
 .sb-head .sub { margin-top: 18px; }
-.sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: start; margin-top: 44px; text-align: left; }
+.sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: stretch; margin-top: 44px; text-align: left; }
 .sb .sb-card { position: relative; top: auto; display: flex; flex-direction: column; min-height: 100%; }
 .sb .sb-card .num { letter-spacing: .04em; }
-.sb-demo { min-width: 0; }
-.sb-try { margin-top: 14px; color: var(--muted); max-width: 40ch; }
-.sb .demo-frame { margin: 18px 0 0; max-width: none; aspect-ratio: auto; min-height: 500px; }
+.sb-demo { min-width: 0; display: flex; flex-direction: column; }
+.sb .demo-frame { margin: 0; max-width: none; aspect-ratio: auto; min-height: 500px; flex: 1; }
 .about { border-top: 1px solid var(--line); padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(64px, 9vw, 120px); }
 .about-inner { max-width: 50rem; }
 .about-text { margin-top: 18px; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.3; letter-spacing: -.02em; color: var(--fg); max-width: none; }
@@ -960,7 +956,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#demo","ring"],["#process","helix"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#demo","ring",0.35,1,{"cy":0.84,"mcy":0.9}],["#process","helix",0.45,1,{"cx":0.5,"cy":0.55}],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -1052,7 +1048,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="invoice-demo" class="apdemo" aria-labelledby="ap-h">
     <div class="ap-head">
-      <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Document Intelligence, in action</p>
+      <p class="eyebrow-h demo-tag">Document Intelligence, in action</p>
       <h2 id="ap-h">Watch an invoice get checked against its purchase order.</h2>
       <p class="sub">A working demo with a fictional supplier invoice. Step through it the way your accounts payable team would: upload, extract, match, review, record.</p>
     </div>
@@ -1208,7 +1204,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="ops-demo" class="opsdemo" aria-labelledby="ops-h">
     <div class="ap-head">
-      <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Operations Automation, in action</p>
+      <p class="eyebrow-h demo-tag">Operations Automation, in action</p>
       <h2 id="ops-h">See what runs before your team clocks in.</h2>
       <p class="sub">A working demo with fictional data. Press run to watch one morning's automated checks: stock alerts, purchase-order updates, supplier follow-ups and the daily report.</p>
     </div>
@@ -1256,7 +1252,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="midsize" class="midsize" aria-labelledby="m-h">
     <div class="mid-grid">
       <div class="mid-copy">
-        <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Enterprise Knowledge Assistant, in action</p>
+        <p class="eyebrow-h demo-tag">Enterprise Knowledge Assistant, in action</p>
         <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
         <p class="sub">Give your employees instant access to company manuals, SOPs, supplier records, technical documents, policies and historical quotes. They ask in plain English and every answer links to its source document. Access permissions are set up during implementation to match who should see what.</p>
         <div class="pilot">
@@ -1294,8 +1290,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="demo" class="demo sb" aria-labelledby="d-h">
     <div class="sb-head">
       <p class="eyebrow-h">Small Business Automation</p>
-      <h2 id="d-h">An AI receptionist for local businesses.</h2>
-      <p class="sub">Separate from our custom automation projects: a ready-made service for clinics, trades, salons, shops and other local businesses that can't always pick up the phone.</p>
+      <h2 id="d-h">An AI receptionist so you never miss a call.</h2>
+      <p class="sub">A ready-to-use service for any business that relies on the phone, from solo owners to busy front desks. It picks up when your team can't, so every caller gets an answer and no opportunity slips away.</p>
     </div>
     <div class="sb-grid">
         <article class="card stack-card tone-a sb-card">
@@ -1310,8 +1306,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           </div>
         </article>
       <div class="sb-demo">
-        <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>AI Support Agent, in action</p>
-        <p class="sb-try">Press the button and talk to it like a customer would. Ask what we do or what it costs.</p>
     <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
     <div class="demo-frame talk" id="demo-frame" data-agent="agent_4101m9ehca04exwvwsdx6kyde88m" data-video="">
       <div class="talk-ui" id="talk">
