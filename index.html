@@ -1430,7 +1430,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <form id="lead" novalidate>
       <input type="hidden" name="_subject" value="New message from the PocketStaffs website">
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-      <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name"></div>
+      <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required><p class="err" id="e-name"></p></div>
       <div class="f"><label for="f-co">Business name</label><input id="f-co" name="company" autocomplete="organization" required><p class="err" id="e-co"></p></div>
       <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><p class="err" id="e-email"></p></div>
       <div class="f"><label for="f-phone">Phone <span>Optional</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -1439,7 +1439,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="f-wide f-row"><button class="btn btn-solid" type="submit"><span class="lead-label">Send message</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
       <p class="f-wide lead-alert" id="lead-alert" role="alert" hidden></p>
       <div class="f-wide done" id="done" hidden>
-        <p id="sent-ok" role="status" tabindex="-1">Thank you. Your message was received. Our team will reply by email within one business day.</p>
+        <p id="sent-ok" role="status" tabindex="-1">Your message has been received. Thank you for contacting PocketStaffs. We’ll respond by email within one business day.</p>
       </div>
     </form>
   </section>
@@ -1555,12 +1555,14 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (leadSending) return;
-    const em = form.email, co = form.company;
+    const nm = form.name, em = form.email, co = form.company;
+    if (form._gotcha.value) return;                 // honeypot filled: a bot, drop it quietly
     const alertEl = document.getElementById('lead-alert'); alertEl.hidden = true; alertEl.textContent = '';
     const emOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
     setErr(em, document.getElementById('e-email'), emOk ? '' : 'Enter an email, like name@business.com.');
+    setErr(nm, document.getElementById('e-name'), nm.value.trim() ? '' : 'Enter your name.');
     setErr(co, document.getElementById('e-co'), co.value.trim() ? '' : 'Enter your business name.');
-    if (!co.value.trim()) { co.focus(); return; } if (!emOk) { em.focus(); return; }
+    if (!nm.value.trim()) { nm.focus(); return; } if (!co.value.trim()) { co.focus(); return; } if (!emOk) { em.focus(); return; }
     form.querySelector('[name=_subject]').value = `Website message: ${form.problem.value} (${co.value.trim()})`;
     const btn = form.querySelector('button[type=submit]'), label = btn.querySelector('.lead-label');
     leadSending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending…';
