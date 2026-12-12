@@ -50,7 +50,7 @@ How it works: 1) free 15-minute call, 2) a custom demo built on their business i
 Who it's for: dental and medical offices, law and accounting firms, home services like HVAC and plumbing, restaurants and cafes, real estate, auto repair, retail shops, gyms and studios, and other local businesses that answer the same questions every day.
 
 Common answers:
-- Who does the work? a small local team in Sun Prairie; the same person who answers the call builds the setup; specialists are brought in by name when a project needs them.
+- Who does the work? a small local team; the same person who answers the call builds the setup; specialists are brought in by name when a project needs them.
 - Do I need to be technical? No. It's set up in the tools they already use and the team is shown how it works.
 - Do files need to be organized first? No, sorting them out is part of the setup.
 - Who owns the data? The customer does. If they stop, everything set up is handed back.
