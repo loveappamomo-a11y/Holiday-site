@@ -146,6 +146,12 @@
     // Every few seconds a page slides out of the back of the stack and rises clear above it with its answer lit,
     // then settles back. The stack is solid: back pages show only the edges that peek out past the pages in front.
     // spin 0: it never turns with the scroll (only a gentle sway of its own), so it always reads as pages
+    drift: { cx: .5, cy: .5, s: .9, spin: .06, tilt: .1, f(i, t, o) {   // loose particles floating in the air, no shape
+      const u = R[i * 4], v = R[i * 4 + 1], w = R[i * 4 + 2], ph = R[i * 4 + 3] * TAU;
+      o[0] = (u - .5) * 4.4 + Math.cos(t * .23 + ph) * .1;
+      o[1] = (v - .5) * 2.6 + Math.sin(t * .31 + ph * 1.7) * .12;
+      o[2] = (w - .5) * 3 + Math.sin(t * .19 + ph * 2.3) * .1;
+      o[3] = R[i * 4 + 3] < .035 ? 1 : 0; } },
     docs: { cx: .76, cy: .74, s: .24, spin: 0, tilt: .22, f(i, t, o) {
       const P = 4, k = i % P, r0 = R[i * 4], r1 = R[i * 4 + 1], r2 = R[i * 4 + 2], r3 = R[i * 4 + 3];
       const hs = q => { const v = Math.sin(q * 12.9898 + 7.3) * 43758.5453; return v - Math.floor(v); };
