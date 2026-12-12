@@ -351,6 +351,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .intro { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .intro h2 { max-width: 16ch; font-size: clamp(38px, 5.4vw, 80px); line-height: 1; }
 .intro .lede { margin-top: 28px; max-width: 36rem; }
+.intro .lede + .lede { margin-top: 14px; }
+@media (min-width: 821px) { .intro h2 { max-width: none; } .intro .i-l { display: block; } }
 .intro .actions { margin-top: 34px; }
 
 .problem { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
@@ -937,8 +939,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </section>
 
   <section id="intro" class="intro" aria-labelledby="i-h">
-    <h2 id="i-h">Less time on the phone and in folders. More time on the work.</h2>
-    <p class="lede">PocketStaffs sets up AI tools for small businesses and growing companies that take repetitive work off your plate: a receptionist that answers customer calls, document processing that checks invoices against purchase orders, workflows that flag operations exceptions, and an assistant that finds answers in your company documents. Implementation timelines depend on project complexity, integrations, and business requirements.</p>
+    <h2 id="i-h"><span class="i-l">Less manual work.</span> <span class="i-l">Smarter business operations.</span></h2>
+    <p class="lede">PocketStaffs designs and implements AI-powered systems that help businesses automate repetitive tasks, streamline workflows, and operate more efficiently.</p>
+    <p class="lede">From intelligent receptionists and document processing to operational automation and enterprise knowledge assistants, we build practical solutions around the way your business works.</p>
+    <p class="lede">Every solution is tailored to your business requirements, existing systems, and operational goals.</p>
   </section>
 
   <section id="labs" class="labs" aria-labelledby="lab-h">
