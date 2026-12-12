@@ -785,6 +785,61 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   .ap-fields { grid-template-columns: 1fr; } .ap-actions .ap-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ap-doc.scanning .ap-scan { animation: none; opacity: 0; } .ap-doc, .ap-pane { animation: none; } }
+/* ---------- free automation assessment ---------- */
+.fa { border-top: 1px solid var(--line); background: linear-gradient(180deg, rgba(232,101,31,.045), rgba(232,101,31,0) 60%); }
+.fa-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; text-align: left; }
+.fa-copy { position: sticky; top: 16vh; }
+.fa-copy h2 { margin-top: 18px; max-width: 16ch; }
+.fa-copy .sub { margin-top: 18px; max-width: 34rem; }
+.fa-promise { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.fa-promise li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+.fa-promise svg { width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: rgba(232,101,31,.14); color: var(--accent); }
+.fa-next { list-style: none; counter-reset: fa; margin-top: 36px; display: grid; gap: 18px; }
+.fa-next li { counter-increment: fa; display: grid; grid-template-columns: 34px 1fr; column-gap: 14px; }
+.fa-next li::before { content: counter(fa); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; border: 1px solid var(--line-2); background: #fff; }
+.fa-next b { font-weight: 500; font-size: 15.5px; }
+.fa-next span { font-size: 14px; color: var(--muted); }
+.fa-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: clamp(22px, 3vw, 40px); box-shadow: 0 1px 0 rgba(20,19,17,.04), 0 30px 80px rgba(20,19,17,.09); }
+.fa-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.fa .f label span, .fa legend span { color: var(--dim); font-size: 13px; margin-left: 4px; }
+.fa .f select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235f5a53' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; padding-right: 40px; }
+.fa .f textarea { resize: vertical; min-height: 130px; line-height: 1.5; }
+.fa .f [aria-invalid="true"] { border-color: #c2382b; box-shadow: 0 0 0 3px rgba(194,56,43,.12); }
+.fa-err { font-size: 13px; color: #a3261c; min-height: 0; }
+.fa-err:empty { display: none; }
+.fa-procs { border: 0; padding: 0; margin: 0; min-width: 0; }
+.fa-procs legend { font-size: 14px; color: #3b3833; padding: 0; margin-bottom: 10px; }
+.fa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fa-chips label { position: relative; cursor: pointer; }
+.fa-chips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fa-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14px; background: #fff; transition: background-color .2s, border-color .2s, color .2s, transform .16s var(--ease); user-select: none; }
+.fa-chips span::before { content: ""; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line-2); background: #fff center / 10px no-repeat; transition: background-color .2s, border-color .2s; }
+.fa-chips label:hover span { border-color: rgba(20,19,17,.35); }
+.fa-chips input:checked + span { background: #141311; border-color: #141311; color: #fff; }
+.fa-chips input:checked + span::before { background-color: var(--accent); border-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E"); }
+.fa-chips input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fa-chips label:active span { transform: scale(.97); }
+.fa-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.fa-alert { margin-top: 20px; padding: 12px 14px; border-radius: 14px; background: #fdf0ef; border: 1px solid #f0bdb8; color: #8f2219; font-size: 14px; }
+.fa-submit { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.fa-btn { height: 52px; padding-left: 24px; font-size: 15px; }
+.fa-btn:disabled { opacity: .7; cursor: progress; }
+.fa-spin { display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: faSpin .7s linear infinite; }
+.fa-btn.is-loading .fa-spin { display: inline-block; }
+.fa-btn.is-loading .arrow { display: none; }
+@keyframes faSpin { to { transform: rotate(360deg); } }
+.fa-fine { font-size: 13px; color: var(--muted); }
+.fa-done { text-align: center; padding: clamp(24px, 6vw, 72px) 12px; display: flex; flex-direction: column; align-items: center; animation: faIn .5s var(--ease); outline: none; }
+.fa-done[hidden] { display: none; }
+@keyframes faIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.fa-done-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #e3f4e8; color: #1f7a45; box-shadow: 0 0 0 10px rgba(31,122,69,.07); }
+.fa-done-ic svg { width: 30px; height: 30px; }
+.fa-done h3 { margin-top: 26px; font-size: clamp(24px, 2.4vw, 30px); font-weight: 500; letter-spacing: -.03em; }
+.fa-done p { margin-top: 12px; max-width: 30rem; color: #3b3833; font-size: 16px; line-height: 1.55; }
+.fa-again { margin-top: 26px; padding: 0 20px; }
+@media (max-width: 1000px) { .fa-grid { grid-template-columns: minmax(0, 1fr); } .fa-copy { position: static; } .fa-next { display: none; } }
+@media (max-width: 600px) { .fa-fields { grid-template-columns: minmax(0, 1fr); } .fa-btn { width: 100%; justify-content: space-between; } .fa-card { border-radius: 22px; } }
+@media (prefers-reduced-motion: reduce) { .fa-done { animation: none; } .fa-spin { animation-duration: 2s; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -803,6 +858,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <a href="#industries">Industries</a>
     <a href="#process">How It Works</a>
     <a href="#faq">FAQ</a>
+    <a href="#assessment">Free Assessment</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </nav>
   <div class="hdr-r">
@@ -811,7 +867,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -840,8 +896,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
   <section id="services" class="problem" aria-labelledby="svc-h">
     <div class="problem-copy">
-      <h2 id="svc-h">What we set up for you, at flat prices</h2>
-      <p class="sub">The AI receptionist comes with no contract and a 7-day free trial. Larger automation projects have a fixed implementation price and a monthly plan. Not sure which fits? Schedule an automation consultation first.</p>
+      <h2 id="svc-h">What we set up for you</h2>
+      <p class="sub">The AI receptionist is month to month, with no contract. Larger automation projects have a fixed implementation price and a monthly plan. Not sure which fits? Schedule an automation consultation first.</p>
     </div>
     <div class="stack">
         <article class="card stack-card tone-a" style="--k:0">
@@ -850,9 +906,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you. Think of it like insurance for your phone line — you catch most calls, this catches the ones you can't, and one saved job pays for it.</p>
           <div class="plan-foot">
             <p class="price">$250/month</p>
-            <p class="plan-terms">No contract, cancel anytime · 7-day free trial</p>
+            <p class="plan-terms">Month to month · No contract, cancel anytime</p>
             <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
-            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Start free trial<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
         <article class="card stack-card tone-b" style="--k:1">
@@ -1100,15 +1156,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
   </section>
 
-  <section id="results" class="results" aria-labelledby="r-h">
-    <h2 id="r-h" class="eyebrow-h">What working with PocketStaffs looks like</h2>
-    <div class="hero-stats">
-      <div><strong data-count="15"><span>15</span> min</strong> free first call, no pitch deck</div>
-      <div><strong data-count="48"><span>48</span> hours</strong> to go live with the Support Agent</div>
-      <div><strong data-count="100"><span>100</span>%</strong> yours: your data stays your data</div>
-    </div>
-  </section>
-
   <section id="process" class="problem" aria-labelledby="p-h">
     <div class="problem-copy">
       <h2 id="p-h">From manual processes to intelligent workflows.</h2>
@@ -1194,6 +1241,75 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <p class="lede">Every business has processes that consume valuable employee time. We work with your team to identify those processes and engineer practical AI automation solutions.</p>
   </section>
 
+  <section id="assessment" class="fa" aria-labelledby="fa-h">
+    <div class="fa-grid">
+      <div class="fa-copy">
+        <p class="eyebrow-h">Free Automation Assessment</p>
+        <h2 id="fa-h">Find out what AI could automate in your business.</h2>
+        <p class="sub">Tell us how your business operates. We'll review your answers, identify potential automation opportunities, and send you recommendations.</p>
+        <ul class="fa-promise">
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>No phone call required</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>No commitment</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Recommendations by email</li>
+        </ul>
+        <ol class="fa-next" aria-label="What happens next">
+          <li><b>You answer a few questions</b><span>About five minutes. No phone number needed.</span></li>
+          <li><b>We review how you operate</b><span>We look for repetitive work that AI can take over.</span></li>
+          <li><b>You get recommendations</b><span>Sent to your email within one business day.</span></li>
+        </ol>
+      </div>
+
+      <div class="fa-card">
+        <form id="fa-form" novalidate>
+          <input type="hidden" name="_subject" value="New Free Automation Assessment request">
+          <input type="hidden" name="form" value="Free Automation Assessment">
+          <input type="hidden" name="processes" value="">
+          <div class="fa-hp" aria-hidden="true"><label for="fa-gotcha">Leave this field empty</label><input id="fa-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+
+          <div class="fa-fields">
+            <div class="f"><label for="fa-name">Full name</label><input id="fa-name" name="name" autocomplete="name" maxlength="120" required><p class="fa-err" id="fa-name-e"></p></div>
+            <div class="f"><label for="fa-email">Business email</label><input id="fa-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required><p class="fa-err" id="fa-email-e"></p></div>
+            <div class="f"><label for="fa-company">Company name</label><input id="fa-company" name="company" autocomplete="organization" maxlength="160" required><p class="fa-err" id="fa-company-e"></p></div>
+            <div class="f"><label for="fa-site">Company website <span>Optional</span></label><input id="fa-site" name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com" maxlength="200"><p class="fa-err" id="fa-site-e"></p></div>
+            <div class="f"><label for="fa-industry">Industry</label><select id="fa-industry" name="industry"><option value="" selected>Select an industry</option><option>Manufacturing</option><option>Distribution</option><option>Industrial Supply</option><option>Logistics</option><option>Other</option></select></div>
+            <div class="f"><label for="fa-size">Number of employees</label><select id="fa-size" name="employees"><option value="" selected>Select a range</option><option>1–10</option><option>11–50</option><option>51–100</option><option>101–250</option><option>251–500</option><option>500+</option></select></div>
+
+            <fieldset class="f f-wide fa-procs">
+              <legend>What processes are you interested in automating? <span>Select all that apply</span></legend>
+              <div class="fa-chips">
+                <label><input type="checkbox" value="Invoice processing"><span>Invoice processing</span></label>
+                <label><input type="checkbox" value="Purchase orders"><span>Purchase orders</span></label>
+                <label><input type="checkbox" value="Inventory management"><span>Inventory management</span></label>
+                <label><input type="checkbox" value="Supplier communication"><span>Supplier communication</span></label>
+                <label><input type="checkbox" value="Document processing"><span>Document processing</span></label>
+                <label><input type="checkbox" value="Reporting and analytics"><span>Reporting and analytics</span></label>
+                <label><input type="checkbox" value="Internal AI assistant"><span>Internal AI assistant</span></label>
+                <label><input type="checkbox" value="Custom AI automation"><span>Custom AI automation</span></label>
+                <label><input type="checkbox" value="Other"><span>Other</span></label>
+              </div>
+            </fieldset>
+
+            <div class="f f-wide"><label for="fa-software">What software does your business currently use? <span>Optional</span></label><input id="fa-software" name="software" placeholder="e.g. QuickBooks, SAP, NetSuite, Excel, SharePoint" maxlength="400"></div>
+            <div class="f f-wide"><label for="fa-challenge">What is your biggest operational challenge?</label><textarea id="fa-challenge" name="challenge" rows="5" maxlength="4000" required placeholder="e.g. Our team re-keys every supplier invoice into the ERP and checks it against the PO by hand."></textarea><p class="fa-err" id="fa-challenge-e"></p></div>
+          </div>
+
+          <p class="fa-alert" id="fa-alert" role="alert" hidden></p>
+          <div class="fa-submit">
+            <button type="submit" class="btn btn-solid fa-btn"><span class="fa-label">Request My Free Assessment</span><span class="fa-spin" aria-hidden="true"></span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
+            <p class="fa-fine">We only use your answers to prepare your assessment.</p>
+          </div>
+        </form>
+
+        <div class="fa-done" id="fa-done" hidden tabindex="-1">
+          <span class="fa-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h3>Request received</h3>
+          <p>Your assessment request has been received. Our team will review your information and contact you by email within one business day.</p>
+          <button type="button" class="btn btn-light fa-again" id="fa-again">Submit another request</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="contact" class="contact" aria-labelledby="c-h">
     <div class="contact-copy">
       <h2 id="c-h">Talk to a person</h2>
@@ -1253,7 +1369,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light btn-sm">Schedule an automation consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
-    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#demo">See a Demo</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a></nav>
+    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#demo">See a Demo</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#assessment">Free Assessment</a></nav>
     <nav class="foot-col" aria-label="Contact"><p>Contact</p><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></nav>
   </div>
   <div class="foot-bottom"><span>© 2026 PocketStaffs</span><a href="#top">Back to top ↑</a></div>
@@ -1296,6 +1412,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask'],
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
+      '#assessment': ['.eyebrow-h', 'h2', '.sub', '.fa-promise', '.fa-card'],
       '#services': ['h2', '.sub'],
       '#invoice-demo': ['.eyebrow-h', 'h2', '.sub', '.ap-frame'],
       '#process': ['h2', '.sub'],
@@ -2117,6 +2234,60 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   $('[data-ap="reject"]').addEventListener('click', () => decide(false));
   $('[data-ap="reset"]').addEventListener('click', reset);
   step(1);
+})();
+</script>
+<script>
+/* ---------- free automation assessment form (Formspree) ----------
+   The Formspree form ID is a public endpoint, not a secret: no API keys live in this page. */
+(() => {
+  const FA_ENDPOINT = 'https://formspree.io/f/xbgyleaz';
+  const form = document.getElementById('fa-form'); if (!form) return;
+  const done = document.getElementById('fa-done'), alertEl = document.getElementById('fa-alert');
+  const btn = form.querySelector('.fa-btn'), label = btn.querySelector('.fa-label');
+  const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
+  const rules = [
+    ['fa-name', v => v ? '' : 'Enter your full name.'],
+    ['fa-email', v => !v ? 'Enter your business email.' : EMAIL.test(v) ? '' : 'Enter a valid email, like name@company.com.'],
+    ['fa-company', v => v ? '' : 'Enter your company name.'],
+    ['fa-site', v => !v || /^(https?:\/\/)?[^\s/$.?#]+\.[^\s]{2,}$/i.test(v) ? '' : 'Enter a website like yourcompany.com, or leave it blank.'],
+    ['fa-challenge', v => v ? '' : 'Tell us about your biggest operational challenge.']
+  ];
+  const check = id => {
+    const el = document.getElementById(id), msg = rules.find(r => r[0] === id)[1](el.value.trim()), err = document.getElementById(id + '-e');
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    msg ? el.setAttribute('aria-describedby', err.id) : el.removeAttribute('aria-describedby');
+    err.textContent = msg; return !msg;
+  };
+  // re-check a field once the visitor fixes it, without nagging while they type the first time
+  rules.forEach(([id]) => document.getElementById(id).addEventListener('input', () => { if (document.getElementById(id).getAttribute('aria-invalid') === 'true') check(id); }));
+  let sending = false;
+  const busy = on => { sending = on; btn.disabled = on; btn.classList.toggle('is-loading', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? 'Sending your request…' : 'Request My Free Assessment'; };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (sending) return;                                   // no double submits
+    alertEl.hidden = true;
+    const bad = rules.map(([id]) => check(id) ? null : id).filter(Boolean);
+    if (bad.length) { document.getElementById(bad[0]).focus(); return; }
+    form.processes.value = [...form.querySelectorAll('.fa-chips input:checked')].map(c => c.value).join(', ') || 'None selected';
+    busy(true);
+    try {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+      const res = await fetch(FA_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res.ok) {
+        let msg = '';
+        try { const j = await res.json(); msg = (j.errors || []).map(x => x.message).join(' '); } catch {}
+        throw new Error(msg);
+      }
+      form.reset(); form.processes.value = '';
+      rules.forEach(([id]) => { const el = document.getElementById(id); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); document.getElementById(id + '-e').textContent = ''; });
+      form.hidden = true; done.hidden = false; done.focus();
+    } catch (err) {
+      alertEl.textContent = 'Sorry, your request could not be sent. Please check your connection and try again' + (err && err.name === 'AbortError' ? ' (the request timed out)' : err && err.message ? ` (${err.message})` : '') + '. You can also email hello@pocketstaffs.com.';
+      alertEl.hidden = false;
+    } finally { busy(false); }
+  });
+  document.getElementById('fa-again').addEventListener('click', () => { done.hidden = true; form.hidden = false; document.getElementById('fa-name').focus(); });
 })();
 </script>
 </body>
