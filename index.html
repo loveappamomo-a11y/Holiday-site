@@ -1162,7 +1162,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
                 <li><b>Price mismatch · Flange nut M10</b><span>Billed $0.19/unit, PO says $0.16/unit. 500 units = $15.00 over.</span></li>
                 <li><b>Quantity mismatch · Bearing 6204-2RS</b><span>Billed 120, receiving log shows 100. 20 units = $77.00 not yet received.</span></li>
               </ul>
-              <p class="ap-diff">Invoice is <b>$97.06 over</b> what the PO and receiving log support ($1,492.83 incl. tax).</p>
+              <p class="ap-diff">Invoice is <b>$97.06 over</b> what the PO and receiving log support: $92.00 in discrepancies ($15.00 + $77.00) plus $5.06 in 5.5% sales tax charged on them. Supported total: $1,492.83 incl. tax.</p>
             </div>
 
             <div class="ap-pane" data-pane="6" hidden>
@@ -2347,7 +2347,7 @@ window.glitchNum = (el, value) => {
     // 5. flag
     step(5); show(5); stat('alert', 1);
     qs.className = 'ap-tag bad'; qs.textContent = '2 exceptions';
-    note('Flagged price mismatch (flange nut) and quantity mismatch (bearing), $97.06 over', true);
+    note('Flagged price mismatch (flange nut) and quantity mismatch (bearing): $92.00 + $5.06 tax = $97.06 over', true);
     await wait(1600); if (!alive()) return;
 
     // 6. review
