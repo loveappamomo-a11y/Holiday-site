@@ -914,7 +914,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .sb-demo { min-width: 0; }
 .sb-try { margin-top: 14px; color: var(--muted); max-width: 40ch; }
 .sb .demo-frame { margin: 18px 0 0; max-width: none; aspect-ratio: auto; min-height: 500px; }
-.lede.founder { margin-top: 18px; font-size: clamp(15px, 1.1vw, 17px); }
+.about { border-top: 1px solid var(--line); padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(64px, 9vw, 120px); }
+.about-inner { max-width: 50rem; }
+.about-text { margin-top: 18px; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.3; letter-spacing: -.02em; color: var(--fg); max-width: none; }
 #services .problem-copy .sub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) { .sb-grid { grid-template-columns: minmax(0, 1fr); } .sb .demo-frame { min-height: 440px; } }
 </style>
@@ -1008,9 +1010,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <article class="card stack-card tone-d" style="--k:2">
           <div class="card-top"><span class="dots" data-dots="docs" aria-hidden="true"></span><span class="num">03</span></div>
           <h3>Enterprise Knowledge Assistant</h3>
-          <p><strong>Secure access to company knowledge.</strong> Employees ask questions and get answers from your manuals, SOPs, supplier records, policies and technical documents, with the source cited every time.</p>
+          <p><strong>Give your employees instant access to company knowledge.</strong> Our AI-powered assistant searches authorized company manuals, standard operating procedures, supplier records, technical documents, policies, and historical quotes.</p>
+          <p>Employees can ask questions in plain English and receive answers with references to the original sources. Access permissions are configured during implementation so employees only retrieve information they're authorized to view.</p>
           <p class="can-do-h">What it can do</p>
-          <ul class="can-do"><li>Search manuals, SOPs and technical documents</li><li>Look up supplier records and past quotes</li><li>Answer policy questions from approved sources</li><li>Respect each employee's access permissions</li><li>Cite the source document for every answer</li></ul>
+          <ul class="can-do"><li>Search manuals, SOPs and technical documents</li><li>Look up supplier records and past quotes</li><li>Answer policy questions from approved sources</li><li>Configurable access permissions</li><li>Cite the source document for every answer</li></ul>
           <div class="plan-foot">
             <p class="price">$15,000 implementation + $2,500/month</p>
             <p class="plan-terms">One-time implementation, then monthly hosting, support and updates.</p>
@@ -1241,7 +1244,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="mid-copy">
         <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Enterprise Knowledge Assistant, in action</p>
         <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
-        <p class="sub">Give your team secure access to company manuals, SOPs, supplier records, policies and technical documents. Employees ask in plain English, see only the files they're permitted to see, and every answer links to its source document.</p>
+        <p class="sub">Give your employees instant access to company manuals, SOPs, supplier records, technical documents, policies and historical quotes. They ask in plain English and every answer links to its source document. Access permissions are set up during implementation to match who should see what.</p>
         <div class="pilot">
           <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
           <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
@@ -1268,7 +1271,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <li class="box tone-b" style="--k:0"><div class="box-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">01</span></div><h3>Less time hunting for files</h3><p>Stop digging through shared drives and old email threads for the one document you need.</p></li>
         <li class="box tone-a" style="--k:1"><div class="box-top"><span class="dots" data-dots="sprint" aria-hidden="true"></span><span class="num">02</span></div><h3>Faster onboarding for new hires</h3><p>New people get answers on day one without waiting for a coworker to be free.</p></li>
         <li class="box tone-c" style="--k:2"><div class="box-top"><span class="dots" data-dots="equal" aria-hidden="true"></span><span class="num">03</span></div><h3>Consistent answers on policy and pricing</h3><p>Everyone gets the same answer from the same source, whichever team they're on.</p></li>
-        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Secure, permission-based access</h3><p>Answers come only from your files, and each employee sees only what they're allowed to.</p></li>
+        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Built around your access rules</h3><p>Answers come only from your approved files, with access permissions configured to match your organization.</p></li>
       </ul>
       </div>
     </div>
@@ -1282,9 +1285,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <div class="sb-grid">
         <article class="card stack-card tone-a sb-card">
-          <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">Small business</span></div>
+          <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">05</span></div>
           <h3>AI Support Agent</h3>
-          <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you. Think of it like insurance for your phone line — you catch most calls, this catches the ones you can't, and one saved job pays for it.</p>
+          <p>An AI-powered receptionist that answers incoming calls, handles common questions, books appointments, and helps small businesses capture opportunities around the clock.</p>
           <div class="plan-foot">
             <p class="price">$250/month</p>
             <p class="plan-terms">Month to month · No contract, cancel anytime</p>
@@ -1313,7 +1316,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="process" class="problem" aria-labelledby="p-h">
     <div class="problem-copy">
       <h2 id="p-h">From manual processes to intelligent workflows.</h2>
-      <p class="sub">Implementation timelines depend on project complexity, integrations, and business requirements. Every project follows a structured development and testing process.</p>
+      <p class="sub">Implementation timelines depend on project complexity, integrations, testing, and business requirements. Every project follows a structured development and testing process.</p>
     </div>
     <div class="stack boxes">
       <article class="box tone-c" style="--k:0">
@@ -1376,7 +1379,13 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="approach" class="statement" aria-labelledby="t-h">
     <h2 id="t-h">Built around real business problems</h2>
     <p class="lede">Every business has processes that consume valuable employee time. We work with your team to identify those processes and engineer practical AI automation solutions.</p>
-    <p class="lede founder">PocketStaffs is a Wisconsin-based AI automation company founded by Brandon. We build practical AI systems that help businesses simplify operations, reduce repetitive work, and make better use of technology.</p>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-h">
+    <div class="about-inner">
+      <p class="eyebrow-h" id="about-h">About PocketStaffs</p>
+      <p class="about-text">PocketStaffs is a Wisconsin-based AI automation company founded by Brandon. We build practical AI systems that help businesses simplify operations, reduce repetitive work, and make better use of technology.</p>
+    </div>
   </section>
 
   <section id="assessment" class="fa" aria-labelledby="fa-h">
@@ -1479,9 +1488,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <div>
       <details><summary>What does PocketStaffs do?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>PocketStaffs designs and builds custom AI automation systems for manufacturing, distribution, and growing businesses. Our solutions help automate document processing, repetitive workflows, internal knowledge retrieval, and business operations.</p></details>
-      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Paid pilot projects start at $2,500. Full implementations are individually scoped and priced according to complexity, integrations, and business requirements. Our listed service packages provide starting points for common implementations. Ongoing management starts at $1,000 per month.</p></details>
+      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Paid pilot projects start at $2,500. Full implementations are individually scoped and priced according to complexity, integrations, and business requirements. Our listed service packages provide starting points for common implementations. Ongoing management starts at $1,000 per month. The AI receptionist in Small Business Automation is a separate service at $250 per month.</p></details>
       <details><summary>Do you work with our existing software?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We evaluate your existing systems and determine whether integrations are possible through APIs, supported connectors, or other approved methods.</p></details>
-      <details><summary>How long does implementation take?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Smaller projects may take a few weeks. Larger projects involving multiple systems, departments, or complex workflows require additional planning and testing.</p></details>
+      <details><summary>How long does implementation take?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Timelines depend on project complexity, integrations, testing, and business requirements. We share a project-specific timeline after discovery, before implementation begins.</p></details>
       <details><summary>Is our company information secure?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We design systems with access controls, secure credential handling, and customer-specific data separation. Security requirements are reviewed during project discovery.</p></details>
       <details><summary>Do you provide ongoing support?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. We offer ongoing monitoring, maintenance, troubleshooting, and improvements through recurring service agreements.</p></details>
       <details><summary>Do we need technical employees?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>No. We work with your team to build and deploy the system, then provide training so employees can use it.</p></details>
@@ -1541,6 +1550,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#industries': ['h2', '.sub', '.ind > li'],
       '#security': ['h2', '.sub', '.ind > li'],
       '#approach': ['h2', '.lede'],
+      '#about': ['.eyebrow-h', '.about-text'],
       '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask'],
       '#demo': ['.eyebrow-h', 'h2', '.sub', '.sb-card', '.sb-demo'],
       '#contact': ['h2', '.sub', '.reach', '#lead'],
