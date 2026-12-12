@@ -1671,11 +1671,16 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
    lower (even above the viewport top) until its bottom edge is in view; the stack keeps flowing */
 (() => {
   const cards = [...document.querySelectorAll('#services .stack-card')]; if (!cards.length) return;
-  const fit = () => cards.forEach(c => {
-    c.style.top = '';
-    const base = parseFloat(getComputedStyle(c).top) || 0, room = innerHeight - 16 - c.offsetHeight;
-    if (room < base) c.style.top = Math.round(room) + 'px';
-  });
+  const fit = () => {
+    // every card as tall as the tallest, so a card never peeks out below the one stacked on top of it
+    cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; });
+    const h = Math.max(...cards.map(c => c.offsetHeight));
+    cards.forEach(c => { c.style.minHeight = h + 'px'; });
+    cards.forEach(c => {
+      const base = parseFloat(getComputedStyle(c).top) || 0, room = innerHeight - 16 - c.offsetHeight;
+      if (room < base) c.style.top = Math.round(room) + 'px';
+    });
+  };
   fit(); addEventListener('resize', fit); addEventListener('load', fit);
   if (document.fonts) document.fonts.ready.then(fit);
 })();
