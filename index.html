@@ -840,6 +840,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 @media (max-width: 1000px) { .fa-grid { grid-template-columns: minmax(0, 1fr); } .fa-copy { position: static; } .fa-next { display: none; } }
 @media (max-width: 600px) { .fa-fields { grid-template-columns: minmax(0, 1fr); } .fa-btn { width: 100%; justify-content: space-between; } .fa-card { border-radius: 22px; } }
 @media (prefers-reduced-motion: reduce) { .fa-done { animation: none; } .fa-spin { animation-duration: 2s; } }
+.lead-alert { margin: 0; padding: 12px 14px; border-radius: 14px; background: #fdecec; border: 1px solid #f3c2c2; color: #9b2c2c; font-size: 14px; line-height: 1.5; }
+#lead button[disabled] { opacity: .7; cursor: progress; }
+#lead [hidden] { display: none !important; }
+#lead #done { border-top: 0; margin-top: 0; padding-top: 0; }
+#sent-ok { color: var(--fg); font-size: 16px; }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -1330,14 +1335,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="f"><label for="f-phone">Phone <span>Optional</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="f f-wide"><label for="f-prob">What do you need?</label><select id="f-prob" name="problem"><option>AI receptionist (Support Agent)</option><option>Document Intelligence</option><option>Operations Automation</option><option>Enterprise Knowledge Assistant</option><option>Enterprise Knowledge Assistant pilot</option><option>Not sure yet</option></select></div>
       <div class="f f-wide"><label for="f-note">Anything I should know? <span>Optional</span></label><textarea id="f-note" name="note" rows="3"></textarea></div>
-      <div class="f-wide f-row"><button class="btn btn-solid" type="submit">Send message<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
+      <div class="f-wide f-row"><button class="btn btn-solid" type="submit"><span class="lead-label">Send message</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
+      <p class="f-wide lead-alert" id="lead-alert" role="alert" hidden></p>
       <div class="f-wide done" id="done" hidden>
-        <p id="sent-ok" role="status" tabindex="-1" hidden>Thanks! Your message was sent. I'll reply within one business day.</p>
-        <div id="sent-fallback" hidden>
-          <p>Your email app should open with this message ready to send. If it didn't, copy it and send it to <b>hello@pocketstaffs.com</b>.</p>
-          <pre id="draft"></pre>
-          <button type="button" class="btn btn-ghost btn-sm" id="copy">Copy message</button>
-        </div>
+        <p id="sent-ok" role="status" tabindex="-1">Thank you. Your message was received. Our team will reply by email within one business day.</p>
       </div>
     </form>
   </section>
@@ -1443,36 +1444,41 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 
 
   /* ---------- contact form ----------
-     Messages go straight to the inbox through Formspree. If sending fails, the form falls back to the
-     visitor's email app. */
+     Messages are submitted to Formspree. Success is shown only after the server confirms it;
+     on failure the visitor sees an error and keeps what they typed. */
   const FORM_ENDPOINT = 'https://formspree.io/f/xbgyleaz';
   const form = document.getElementById('lead');
   const setErr = (input, msgEl, msg) => { input.setAttribute('aria-invalid', msg ? 'true' : 'false'); msg ? input.setAttribute('aria-describedby', msgEl.id) : input.removeAttribute('aria-describedby'); msgEl.textContent = msg; };
+  let leadSending = false;
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (leadSending) return;
     const em = form.email, co = form.company;
+    const alertEl = document.getElementById('lead-alert'); alertEl.hidden = true; alertEl.textContent = '';
     const emOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
     setErr(em, document.getElementById('e-email'), emOk ? '' : 'Enter an email, like name@business.com.');
     setErr(co, document.getElementById('e-co'), co.value.trim() ? '' : 'Enter your business name.');
-    if (!emOk) { em.focus(); return; } if (!co.value.trim()) { co.focus(); return; }
-    const subject = `${form.problem.value}: ${co.value.trim()}`;
-    const body = `Name: ${form.name.value.trim()}\nBusiness: ${co.value.trim()}\nEmail: ${em.value.trim()}\nPhone: ${form.phone.value.trim()}\nNeeds: ${form.problem.value}\n\n${form.note.value.trim()}`;
-    document.getElementById('draft').textContent = `To: hello@pocketstaffs.com\nSubject: ${subject}\n\n${body}`;
-    const done = document.getElementById('done');
-    const btn = form.querySelector('button[type=submit]');
-    if (FORM_ENDPOINT) {
-      btn.disabled = true;
-      try {
-        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-        if (!res.ok) throw new Error('send failed');
-        form.querySelectorAll('.f').forEach(el => el.hidden = true); btn.closest('.f-row').hidden = true;
-        done.hidden = false; document.getElementById('sent-ok').hidden = false;
-        document.getElementById('sent-ok').focus?.();
-        return;
-      } catch { btn.disabled = false; }
+    if (!co.value.trim()) { co.focus(); return; } if (!emOk) { em.focus(); return; }
+    form.querySelector('[name=_subject]').value = `Website message: ${form.problem.value} (${co.value.trim()})`;
+    const btn = form.querySelector('button[type=submit]'), label = btn.querySelector('.lead-label');
+    leadSending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending…';
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: ctrl.signal });
+      if (!res.ok) {
+        let detail = ''; try { const j = await res.json(); detail = (j.errors || []).map(x => x.message).join(' '); } catch {}
+        throw new Error(detail);
+      }
+      form.reset();
+      form.querySelectorAll('.f').forEach(el => el.hidden = true); btn.closest('.f-row').hidden = true;
+      const done = document.getElementById('done'); done.hidden = false; document.getElementById('sent-ok').focus();
+    } catch (err) {
+      const why = err.name === 'AbortError' ? ' (the request timed out)' : err.message ? ` (${err.message})` : '';
+      alertEl.textContent = `Sorry, your message could not be sent${why}. Please check your connection and try again, or email hello@pocketstaffs.com.`;
+      alertEl.hidden = false;
+    } finally {
+      clearTimeout(timer); leadSending = false; btn.disabled = false; btn.removeAttribute('aria-busy'); label.textContent = 'Send message';
     }
-    done.hidden = false; document.getElementById('sent-fallback').hidden = false;
-    location.href = `mailto:hello@pocketstaffs.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
   // "Book a pilot call" jumps to the form with the pilot already picked
   document.querySelectorAll('[data-pilot]').forEach(a => a.addEventListener('click', () => { form.problem.value = 'Enterprise Knowledge Assistant pilot'; }));
@@ -1485,11 +1491,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     document.getElementById('ask-s').textContent = b.dataset.s;
     const box = document.getElementById('ask-answer'); box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
   }));
-  document.getElementById('copy').addEventListener('click', async ev => {
-    const b = ev.currentTarget;
-    try { await navigator.clipboard.writeText(document.getElementById('draft').textContent); b.firstChild.textContent = 'Copied'; }
-    catch { b.firstChild.textContent = 'Select the text above to copy'; }
-  });
 
 })();
 </script>
