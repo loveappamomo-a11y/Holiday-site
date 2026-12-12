@@ -672,12 +672,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </a>
   <a href="#top" class="hdr-mark appear" style="--d:.1s" aria-label="Back to top"><svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a>
   <nav class="nav" id="site-nav" aria-label="Primary" style="--d:.15s">
-    <a href="#services">Services</a>
-    <a href="#demo">Demo</a>
+    <a href="#top">Home</a>
+    <a href="#services">Solutions</a>
+    <a href="#demo">See a Demo</a>
     <a href="#industries">Industries</a>
-    <a href="#midsize">Mid-sized companies</a>
-    <a href="#process">How we work</a>
-    <a href="#security">Security</a>
+    <a href="#process">How It Works</a>
     <a href="#faq">FAQ</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </nav>
@@ -687,7 +686,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#results","columns"],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -782,6 +781,44 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
   </section>
 
+  <section id="midsize" class="midsize" aria-labelledby="m-h">
+    <div class="mid-grid">
+      <div class="mid-copy">
+        <p class="eyebrow-h">Enterprise Knowledge Assistant, in action</p>
+        <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
+        <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
+        <div class="pilot">
+          <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
+          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </div>
+      <div class="mid-side">
+      <div class="ask" aria-label="Example of the assistant answering a question">
+        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's our PTO policy for part-timers?</span></div>
+        <div class="ask-answer" id="ask-answer" aria-live="polite">
+          <p class="ask-k">Example answer</p>
+          <p id="ask-a">Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
+          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg><span id="ask-s">Source: Employee Handbook.pdf, section 4</span></p>
+        </div>
+        <p class="ask-k ask-more">Try another question</p>
+        <ul class="ask-qs">
+          <li><button type="button" aria-pressed="true" data-a="Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off." data-s="Source: Employee Handbook.pdf, section 4">What's our PTO policy for part-timers?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="It finds the quote you sent Acme last spring and shows the key terms, with a link to the file so you can open the full copy." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="IT purchases go through the approved vendor list kept by the IT team. Buying from anyone not on the list needs a manager's sign-off first." data-s="Source: IT Purchasing Policy.docx, section 2">Which vendors are approved for IT purchases?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
+        </ul>
+      </div>
+      <ul class="mid-cards">
+        <li class="box tone-b" style="--k:0"><div class="box-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">01</span></div><h3>Less time hunting for files</h3><p>Stop digging through shared drives and old email threads for the one document you need.</p></li>
+        <li class="box tone-a" style="--k:1"><div class="box-top"><span class="dots" data-dots="sprint" aria-hidden="true"></span><span class="num">02</span></div><h3>Faster onboarding for new hires</h3><p>New people get answers on day one without waiting for a coworker to be free.</p></li>
+        <li class="box tone-c" style="--k:2"><div class="box-top"><span class="dots" data-dots="equal" aria-hidden="true"></span><span class="num">03</span></div><h3>Consistent answers on policy and pricing</h3><p>Everyone gets the same answer from the same source, whichever team they're on.</p></li>
+        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Your data stays private to your company</h3><p>Answers come only from your files, and only your people can ask.</p></li>
+      </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="results" class="results" aria-labelledby="r-h">
     <h2 id="r-h" class="eyebrow-h">What working with PocketStaffs looks like</h2>
     <div class="hero-stats">
@@ -870,67 +907,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </ul>
   </section>
 
-  <section id="midsize" class="midsize" aria-labelledby="m-h">
-    <div class="mid-grid">
-      <div class="mid-copy">
-        <p class="eyebrow-h">For mid-sized companies · about 50 to 500 people</p>
-        <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
-        <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
-        <div class="pilot">
-          <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
-          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        </div>
-      </div>
-      <div class="mid-side">
-      <div class="ask" aria-label="Example of the assistant answering a question">
-        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's our PTO policy for part-timers?</span></div>
-        <div class="ask-answer" id="ask-answer" aria-live="polite">
-          <p class="ask-k">Example answer</p>
-          <p id="ask-a">Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
-          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg><span id="ask-s">Source: Employee Handbook.pdf, section 4</span></p>
-        </div>
-        <p class="ask-k ask-more">Try another question</p>
-        <ul class="ask-qs">
-          <li><button type="button" aria-pressed="true" data-a="Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off." data-s="Source: Employee Handbook.pdf, section 4">What's our PTO policy for part-timers?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="It finds the quote you sent Acme last spring and shows the key terms, with a link to the file so you can open the full copy." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="IT purchases go through the approved vendor list kept by the IT team. Buying from anyone not on the list needs a manager's sign-off first." data-s="Source: IT Purchasing Policy.docx, section 2">Which vendors are approved for IT purchases?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
-        </ul>
-      </div>
-      <ul class="mid-cards">
-        <li class="box tone-b" style="--k:0"><div class="box-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">01</span></div><h3>Less time hunting for files</h3><p>Stop digging through shared drives and old email threads for the one document you need.</p></li>
-        <li class="box tone-a" style="--k:1"><div class="box-top"><span class="dots" data-dots="sprint" aria-hidden="true"></span><span class="num">02</span></div><h3>Faster onboarding for new hires</h3><p>New people get answers on day one without waiting for a coworker to be free.</p></li>
-        <li class="box tone-c" style="--k:2"><div class="box-top"><span class="dots" data-dots="equal" aria-hidden="true"></span><span class="num">03</span></div><h3>Consistent answers on policy and pricing</h3><p>Everyone gets the same answer from the same source, whichever team they're on.</p></li>
-        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Your data stays private to your company</h3><p>Answers come only from your files, and only your people can ask.</p></li>
-      </ul>
-      </div>
-    </div>
-    <div class="mid-pricing" aria-labelledby="mp-h">
-      <h3 id="mp-h" class="mid-pricing-h">Document Search for teams of 50+</h3>
-      <div class="mid-plans">
-        <article class="mid-plan">
-          <h3>Pilot</h3>
-          <p class="mid-price"><span>Starting at</span><b>$2,500</b></p>
-          <ul><li>4 to 6 weeks on one team's documents</li><li>Credited toward setup if you continue</li></ul>
-          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        </article>
-        <article class="mid-plan">
-          <h3>Full Setup</h3>
-          <p class="mid-price"><span>Starting at</span><b>$7,500</b><i>one-time</i></p>
-          <ul><li>Connect your document sources</li><li>Roll out to more teams</li></ul>
-          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        </article>
-        <article class="mid-plan">
-          <h3>Ongoing</h3>
-          <p class="mid-price"><span>Starting at</span><b>$1,000</b><i>/month</i></p>
-          <ul><li>Hosting and AI usage</li><li>Updates and support</li></ul>
-          <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        </article>
-      </div>
-      <p class="mid-note">Final pricing depends on the number of teams and document sources. Every engagement starts with a free 15-minute call.</p>
-    </div>
-  </section>
 
   <section id="approach" class="statement" aria-labelledby="t-h">
     <h2 id="t-h">Built around real business problems</h2>
@@ -954,7 +930,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="f"><label for="f-co">Business name</label><input id="f-co" name="company" autocomplete="organization" required><p class="err" id="e-co"></p></div>
       <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><p class="err" id="e-email"></p></div>
       <div class="f"><label for="f-phone">Phone <span>Optional</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="f f-wide"><label for="f-prob">What do you need?</label><select id="f-prob" name="problem"><option>AI receptionist (Support Agent)</option><option>Document Intelligence</option><option>Operations Automation</option><option>Enterprise Knowledge Assistant</option><option>Company-wide document search pilot</option><option>Not sure yet</option></select></div>
+      <div class="f f-wide"><label for="f-prob">What do you need?</label><select id="f-prob" name="problem"><option>AI receptionist (Support Agent)</option><option>Document Intelligence</option><option>Operations Automation</option><option>Enterprise Knowledge Assistant</option><option>Enterprise Knowledge Assistant pilot</option><option>Not sure yet</option></select></div>
       <div class="f f-wide"><label for="f-note">Anything I should know? <span>Optional</span></label><textarea id="f-note" name="note" rows="3"></textarea></div>
       <div class="f-wide f-row"><button class="btn btn-solid" type="submit">Send message<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
       <div class="f-wide done" id="done" hidden>
@@ -996,7 +972,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light btn-sm">Schedule an automation consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
-    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Services</a><a href="#demo">Demo</a><a href="#industries">Industries</a><a href="#midsize">Mid-sized companies</a><a href="#process">How we work</a><a href="#faq">FAQ</a></nav>
+    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#demo">See a Demo</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a></nav>
     <nav class="foot-col" aria-label="Contact"><p>Contact</p><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></nav>
   </div>
   <div class="foot-bottom"><span>© 2026 PocketStaffs</span><a href="#top">Back to top ↑</a></div>
@@ -1021,10 +997,10 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   const navLinks = [...document.querySelectorAll('#site-nav a[href^="#"]:not(.nav-cta)')];
   const navIo = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    navLinks.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+    navLinks.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === (e.target.classList.contains('hero') ? '#top' : '#' + e.target.id)));
     navLinks.forEach(a => a.hasAttribute('aria-current') && a.setAttribute('aria-current', 'true'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  navLinks.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) navIo.observe(t); });
+  navLinks.forEach(a => { const h = a.getAttribute('href'), t = h === '#top' ? document.querySelector('.hero') : document.querySelector(h); if (t) navIo.observe(t); });
 
   /* ---------- scroll reveal ---------- */
   if (document.documentElement.classList.contains('rv-on')) {
@@ -1036,7 +1012,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#industries': ['h2', '.sub', '.ind > li'],
       '#security': ['h2', '.sub', '.ind > li'],
       '#approach': ['h2', '.lede'],
-      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask', '.mid-pricing-h', '.mid-plan', '.mid-note'],
+      '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask'],
       '#demo': ['h2', '.sub', '.demo-frame'],
       '#contact': ['h2', '.sub', '.contact-copy > .btn', '.reach', '#lead'],
       '#services': ['h2', '.sub'],
@@ -1099,7 +1075,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     location.href = `mailto:hello@pocketstaffs.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
   // "Book a pilot call" jumps to the form with the pilot already picked
-  document.querySelectorAll('[data-pilot]').forEach(a => a.addEventListener('click', () => { form.problem.value = 'Company-wide document search pilot'; }));
+  document.querySelectorAll('[data-pilot]').forEach(a => a.addEventListener('click', () => { form.problem.value = 'Enterprise Knowledge Assistant pilot'; }));
   // example questions in the mid-sized section: each shows its own sample answer and source
   const askBtns = [...document.querySelectorAll('.ask-qs button')];
   askBtns.forEach(b => b.addEventListener('click', () => {
