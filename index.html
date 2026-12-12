@@ -902,9 +902,21 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .eyebrow-h.demo-tag { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; border-radius: 999px; background: #fff1e8; border: 1px solid rgba(232,101,31,.35); color: #a8431a; font-weight: 600; letter-spacing: .12em; }
 .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(232,101,31,.5); animation: demo-ping 2.4s ease-out infinite; flex: none; }
 @keyframes demo-ping { 0% { box-shadow: 0 0 0 0 rgba(232,101,31,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(232,101,31,0); } }
-#demo .uc-head .demo-tag + h2 { margin-top: 18px; }
 @media (max-width: 520px) { .eyebrow-h.demo-tag { font-size: 11px; letter-spacing: .06em; padding: 7px 12px 7px 10px; gap: 7px; } }
 @media (prefers-reduced-motion: reduce) { .demo-dot { animation: none; } }
+/* small business automation: the receptionist service card beside its live voice demo */
+.sb-head { max-width: 46rem; }
+.sb-head h2 { margin-top: 18px; }
+.sb-head .sub { margin-top: 18px; }
+.sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: start; margin-top: 44px; text-align: left; }
+.sb .sb-card { position: relative; top: auto; display: flex; flex-direction: column; min-height: 100%; }
+.sb .sb-card .num { letter-spacing: .04em; }
+.sb-demo { min-width: 0; }
+.sb-try { margin-top: 14px; color: var(--muted); max-width: 40ch; }
+.sb .demo-frame { margin: 18px 0 0; max-width: none; aspect-ratio: auto; min-height: 500px; }
+.lede.founder { margin-top: 18px; font-size: clamp(15px, 1.1vw, 17px); }
+#services .problem-copy .sub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .sb-grid { grid-template-columns: minmax(0, 1fr); } .sb .demo-frame { min-height: 440px; } }
 </style>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
@@ -919,7 +931,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <nav class="nav" id="site-nav" aria-label="Primary" style="--d:.15s">
     <a href="#top">Home</a>
     <a href="#services">Solutions</a>
-    <a href="#demo">See a Demo</a>
+    <a href="#invoice-demo">See a Demo</a>
     <a href="#industries">Industries</a>
     <a href="#process">How It Works</a>
     <a href="#faq">FAQ</a>
@@ -932,7 +944,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   </div>
 </header>
 
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#process","helix"],["#demo","ring"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon"],["#intro","wave"],["#services","globe"],["#midsize","docs",0.45,1,{"cx":0.76,"cy":0.72,"s":0.24,"ms":0.26,"mcy":0.86,"vis":1.4}],["#demo","ring"],["#process","helix"],["#industries","lattice"],["#contact","ribbons",0.45,0.9],["#faq","qmark",0.1,0.5]]'></canvas>
 <main id="top">
   <section class="hero" style="padding:0">
     <div class="hero-copy">
@@ -964,22 +976,11 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="services" class="problem" aria-labelledby="svc-h">
     <div class="problem-copy">
       <h2 id="svc-h">What we set up for you</h2>
-      <p class="sub">The AI receptionist is month to month, with no contract. Larger automation projects have a fixed implementation price and a monthly plan. Not sure which fits? Schedule an automation consultation first.</p>
+      <p class="sub">Each package is a starting point for a common implementation. Final scope and pricing depend on your systems, integrations and requirements. Looking for an AI receptionist for a small business? See <a href="#demo">Small Business Automation</a>.</p>
     </div>
     <div class="stack">
-        <article class="card stack-card tone-a" style="--k:0">
-          <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">01</span></div>
-          <h3>AI Support Agent</h3>
-          <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you. Think of it like insurance for your phone line — you catch most calls, this catches the ones you can't, and one saved job pays for it.</p>
-          <div class="plan-foot">
-            <p class="price">$250/month</p>
-            <p class="plan-terms">Month to month · No contract, cancel anytime</p>
-            <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
-            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-          </div>
-        </article>
-        <article class="card stack-card tone-b" style="--k:1">
-          <div class="card-top"><span class="dots" data-dots="folder" aria-hidden="true"></span><span class="num">02</span></div>
+        <article class="card stack-card tone-b" style="--k:0">
+          <div class="card-top"><span class="dots" data-dots="folder" aria-hidden="true"></span><span class="num">01</span></div>
           <h3>Document Intelligence</h3>
           <p><strong>Automate invoice and document processing.</strong> Extract information from invoices, purchase orders, shipping documents and other business records. Validate information, identify discrepancies and route documents for employee approval.</p>
           <p class="can-do-h">What it can do</p>
@@ -991,8 +992,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
-        <article class="card stack-card tone-c" style="--k:2">
-          <div class="card-top"><span class="dots" data-dots="chart" aria-hidden="true"></span><span class="num">03</span></div>
+        <article class="card stack-card tone-c" style="--k:1">
+          <div class="card-top"><span class="dots" data-dots="chart" aria-hidden="true"></span><span class="num">02</span></div>
           <h3>Operations Automation</h3>
           <p><strong>Reduce repetitive operational work.</strong> Connect business workflows to automate routine tasks, notify employees about exceptions, and improve visibility into purchasing, inventory and production.</p>
           <p class="can-do-h">What it can do</p>
@@ -1004,12 +1005,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
-        <article class="card stack-card tone-d" style="--k:3">
-          <div class="card-top"><span class="dots" data-dots="docs" aria-hidden="true"></span><span class="num">04</span></div>
+        <article class="card stack-card tone-d" style="--k:2">
+          <div class="card-top"><span class="dots" data-dots="docs" aria-hidden="true"></span><span class="num">03</span></div>
           <h3>Enterprise Knowledge Assistant</h3>
-          <p><strong>Instant answers from your company's knowledge.</strong> An AI assistant that searches your approved documents and cites the source for every answer.</p>
+          <p><strong>Secure access to company knowledge.</strong> Employees ask questions and get answers from your manuals, SOPs, supplier records, policies and technical documents, with the source cited every time.</p>
           <p class="can-do-h">What it can do</p>
-          <ul class="can-do"><li>Search manuals, SOPs and policies</li><li>Find supplier details and past quotes</li><li>Answer from approved sources only</li><li>Respect who can see what</li><li>Cut time lost digging through shared drives</li></ul>
+          <ul class="can-do"><li>Search manuals, SOPs and technical documents</li><li>Look up supplier records and past quotes</li><li>Answer policy questions from approved sources</li><li>Respect each employee's access permissions</li><li>Cite the source document for every answer</li></ul>
           <div class="plan-foot">
             <p class="price">$15,000 implementation + $2,500/month</p>
             <p class="plan-terms">One-time implementation, then monthly hosting, support and updates.</p>
@@ -1017,8 +1018,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
-        <article class="card stack-card tone-e" style="--k:4">
-          <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">05</span></div>
+        <article class="card stack-card tone-e" style="--k:3">
+          <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">04</span></div>
           <h3>Custom AI Systems</h3>
           <p><strong>Have a repetitive process that doesn't fit a standard solution?</strong> We design and build custom AI applications and integrations around your company's needs.</p>
           <p class="can-do-h">What it can do</p>
@@ -1240,7 +1241,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       <div class="mid-copy">
         <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>Enterprise Knowledge Assistant, in action</p>
         <h2 id="m-h">Find any answer in your company's docs, in seconds.</h2>
-        <p class="sub">An AI assistant set up on your company's own files: Google Drive, SharePoint, PDFs, policies and past quotes. Anyone on the team asks a question in plain English, and every answer shows the source document it came from, so people can check it in one click.</p>
+        <p class="sub">Give your team secure access to company manuals, SOPs, supplier records, policies and technical documents. Employees ask in plain English, see only the files they're permitted to see, and every answer links to its source document.</p>
         <div class="pilot">
           <p><b>Start with a paid pilot.</b> We set it up for one team or department first, on their real files. Once it works for them, we roll it out company-wide.</p>
           <a href="#contact" class="btn btn-solid" data-pilot>Book a pilot call<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
@@ -1248,31 +1249,67 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       </div>
       <div class="mid-side">
       <div class="ask" aria-label="Example of the assistant answering a question">
-        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's our PTO policy for part-timers?</span></div>
+        <div class="ask-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="ask-q">What's the torque spec for M8 flange bolts on Line 2?</span></div>
         <div class="ask-answer" id="ask-answer" aria-live="polite">
           <p class="ask-k">Example answer</p>
-          <p id="ask-a">Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off.</p>
-          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg><span id="ask-s">Source: Employee Handbook.pdf, section 4</span></p>
+          <p id="ask-a">The assembly SOP lists 25 N·m for M8 flange bolts on Line 2, tightened in a star pattern.</p>
+          <p class="ask-src"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5H4Z"/><path d="M9.5 1.5v3h3"/></svg><span id="ask-s">Source: SOP-114 Line 2 Assembly.pdf, step 6</span></p>
         </div>
         <p class="ask-k ask-more">Try another question</p>
         <ul class="ask-qs">
-          <li><button type="button" aria-pressed="true" data-a="Part-time employees earn paid time off based on the hours they work. The handbook lists the accrual rate and how to request time off." data-s="Source: Employee Handbook.pdf, section 4">What's our PTO policy for part-timers?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="It finds the quote you sent Acme last spring and shows the key terms, with a link to the file so you can open the full copy." data-s="Source: Acme Quote, Spring.pdf, page 2">What did we quote Acme last spring?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="IT purchases go through the approved vendor list kept by the IT team. Buying from anyone not on the list needs a manager's sign-off first." data-s="Source: IT Purchasing Policy.docx, section 2">Which vendors are approved for IT purchases?</button></li>
+          <li><button type="button" aria-pressed="true" data-a="The assembly SOP lists 25 N·m for M8 flange bolts on Line 2, tightened in a star pattern." data-s="Source: SOP-114 Line 2 Assembly.pdf, step 6">What's the torque spec for M8 flange bolts on Line 2?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="Under the current price agreement with Brightline Industrial Supply, M8 flange nuts are $0.16 each." data-s="Source: Supplier records / Brightline Price Agreement.pdf, page 1">What's our agreed price for M8 flange nuts?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="Lock out the main disconnect and release hydraulic pressure before opening the guard. The manual lists all six lockout steps." data-s="Source: Press Brake Maintenance Manual.pdf, section 3.2">What's the lockout procedure for the press brake?</button></li>
+          <li><button type="button" aria-pressed="false" data-a="Two suppliers are approved for 2 mm steel sheet. Buying from anyone else needs the purchasing manager's sign-off." data-s="Source: Approved Supplier List.xlsx, Metals tab">Which suppliers are approved for steel sheet?</button></li>
           <li><button type="button" aria-pressed="false" data-a="The current safety checklist is the most recent version in the Operations folder. Older printed copies should be replaced with this one." data-s="Source: Operations / Safety Checklist.pdf">Where's the latest safety checklist?</button></li>
-          <li><button type="button" aria-pressed="false" data-a="Fill in the expense form, attach your receipts and send it to your manager to approve. Finance pays approved expenses in the next pay cycle." data-s="Source: Finance FAQ.pdf, page 1">How do I submit an expense report?</button></li>
         </ul>
       </div>
       <ul class="mid-cards">
         <li class="box tone-b" style="--k:0"><div class="box-top"><span class="dots" data-dots="discover" aria-hidden="true"></span><span class="num">01</span></div><h3>Less time hunting for files</h3><p>Stop digging through shared drives and old email threads for the one document you need.</p></li>
         <li class="box tone-a" style="--k:1"><div class="box-top"><span class="dots" data-dots="sprint" aria-hidden="true"></span><span class="num">02</span></div><h3>Faster onboarding for new hires</h3><p>New people get answers on day one without waiting for a coworker to be free.</p></li>
         <li class="box tone-c" style="--k:2"><div class="box-top"><span class="dots" data-dots="equal" aria-hidden="true"></span><span class="num">03</span></div><h3>Consistent answers on policy and pricing</h3><p>Everyone gets the same answer from the same source, whichever team they're on.</p></li>
-        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Your data stays private to your company</h3><p>Answers come only from your files, and only your people can ask.</p></li>
+        <li class="box tone-d" style="--k:3"><div class="box-top"><span class="dots" data-dots="lock" aria-hidden="true"></span><span class="num">04</span></div><h3>Secure, permission-based access</h3><p>Answers come only from your files, and each employee sees only what they're allowed to.</p></li>
       </ul>
       </div>
     </div>
   </section>
 
+  <section id="demo" class="demo sb" aria-labelledby="d-h">
+    <div class="sb-head">
+      <p class="eyebrow-h">Small Business Automation</p>
+      <h2 id="d-h">An AI receptionist for local businesses.</h2>
+      <p class="sub">Separate from our custom automation projects: a ready-made service for clinics, trades, salons, shops and other local businesses that can't always pick up the phone.</p>
+    </div>
+    <div class="sb-grid">
+        <article class="card stack-card tone-a sb-card">
+          <div class="card-top"><span class="dots" data-dots="chat" aria-hidden="true"></span><span class="num">Small business</span></div>
+          <h3>AI Support Agent</h3>
+          <p>A phone receptionist and website chat that answer customers around the clock, book appointments and hand the tricky ones to you. Think of it like insurance for your phone line — you catch most calls, this catches the ones you can't, and one saved job pays for it.</p>
+          <div class="plan-foot">
+            <p class="price">$250/month</p>
+            <p class="plan-terms">Month to month · No contract, cancel anytime</p>
+            <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
+            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
+        </article>
+      <div class="sb-demo">
+        <p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>AI Support Agent, in action</p>
+        <p class="sb-try">Press the button and talk to it like a customer would. Ask what we do or what it costs.</p>
+    <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
+    <div class="demo-frame talk" id="demo-frame" data-agent="agent_4101m9ehca04exwvwsdx6kyde88m" data-video="">
+      <div class="talk-ui" id="talk">
+        <div class="orb" aria-hidden="true"><canvas></canvas></div>
+        <p class="talk-state" id="talk-state" aria-live="polite">Live voice demo</p>
+        <button type="button" class="btn btn-light talk-btn" id="talk-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+          <span>Start talking</span>
+        </button>
+        <p class="talk-note" id="talk-note">Uses your microphone. No sign-up needed.</p>
+      </div>
+    </div>
+      </div>
+    </div>
+  </section>
   <section id="process" class="problem" aria-labelledby="p-h">
     <div class="problem-copy">
       <h2 id="p-h">From manual processes to intelligent workflows.</h2>
@@ -1307,25 +1344,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
   </section>
 
-  <section id="demo" class="demo" aria-labelledby="d-h">
-    <div class="uc-head">
-      <div><p class="eyebrow-h demo-tag"><span class="demo-dot" aria-hidden="true"></span>AI Support Agent, in action</p>
-      <h2 id="d-h">Talk to the AI receptionist</h2></div>
-      <p class="sub">Press the button and talk to it like a customer would. Ask what we do, what it costs, or how fast it can be live.</p>
-    </div>
-    <!-- ElevenLabs voice agent: put the agent's ID in data-agent (from elevenlabs.io → Agents → your agent). Empty = "coming soon". -->
-    <div class="demo-frame talk" id="demo-frame" data-agent="agent_4101m9ehca04exwvwsdx6kyde88m" data-video="">
-      <div class="talk-ui" id="talk">
-        <div class="orb" aria-hidden="true"><canvas></canvas></div>
-        <p class="talk-state" id="talk-state" aria-live="polite">Live voice demo</p>
-        <button type="button" class="btn btn-light talk-btn" id="talk-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
-          <span>Start talking</span>
-        </button>
-        <p class="talk-note" id="talk-note">Uses your microphone. Free, no sign-up. Or <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener">schedule an automation consultation</a>.</p>
-      </div>
-    </div>
-  </section>
 
   <section id="industries" class="industries" aria-labelledby="ind-h">
     <div class="uc-head">
@@ -1358,6 +1376,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
   <section id="approach" class="statement" aria-labelledby="t-h">
     <h2 id="t-h">Built around real business problems</h2>
     <p class="lede">Every business has processes that consume valuable employee time. We work with your team to identify those processes and engineer practical AI automation solutions.</p>
+    <p class="lede founder">PocketStaffs is a Wisconsin-based AI automation company founded by Brandon. We build practical AI systems that help businesses simplify operations, reduce repetitive work, and make better use of technology.</p>
   </section>
 
   <section id="assessment" class="fa" aria-labelledby="fa-h">
@@ -1460,7 +1479,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <div>
       <details><summary>What does PocketStaffs do?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>PocketStaffs designs and builds custom AI automation systems for manufacturing, distribution, and growing businesses. Our solutions help automate document processing, repetitive workflows, internal knowledge retrieval, and business operations.</p></details>
-      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Pilot projects start at $2,500. Full implementations generally start at $7,500, with ongoing management starting at $1,000 per month. Final pricing depends on project requirements.</p></details>
+      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Paid pilot projects start at $2,500. Full implementations are individually scoped and priced according to complexity, integrations, and business requirements. Our listed service packages provide starting points for common implementations. Ongoing management starts at $1,000 per month.</p></details>
       <details><summary>Do you work with our existing software?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We evaluate your existing systems and determine whether integrations are possible through APIs, supported connectors, or other approved methods.</p></details>
       <details><summary>How long does implementation take?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Smaller projects may take a few weeks. Larger projects involving multiple systems, departments, or complex workflows require additional planning and testing.</p></details>
       <details><summary>Is our company information secure?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We design systems with access controls, secure credential handling, and customer-specific data separation. Security requirements are reviewed during project discovery.</p></details>
@@ -1482,7 +1501,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light btn-sm">Schedule an automation consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
-    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#demo">See a Demo</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#assessment">Free Assessment</a></nav>
+    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#invoice-demo">See a Demo</a><a href="#demo">Small Business</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#assessment">Free Assessment</a></nav>
     <nav class="foot-col" aria-label="Contact"><p>Contact</p><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></nav>
   </div>
   <div class="foot-bottom"><span>© 2026 PocketStaffs</span><a href="#top">Back to top ↑</a></div>
@@ -1523,7 +1542,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#security': ['h2', '.sub', '.ind > li'],
       '#approach': ['h2', '.lede'],
       '#midsize': ['.eyebrow-h', 'h2', '.mid-copy > .sub', '.pilot', '.ask'],
-      '#demo': ['.demo-tag', 'h2', '.sub', '.demo-frame'],
+      '#demo': ['.eyebrow-h', 'h2', '.sub', '.sb-card', '.sb-demo'],
       '#contact': ['h2', '.sub', '.reach', '#lead'],
       '#assessment': ['.eyebrow-h', 'h2', '.sub', '.fa-promise', '.fa-card'],
       '#services': ['h2', '.sub'],

@@ -28,7 +28,7 @@ The Agent ID is not a secret (it is visible in the page); the allowlist is what 
 
 ## First message
 
-> Hi, thanks for calling PocketStaffs! I'm the AI receptionist. You can ask me what we set up, what it costs, or how fast it can be live. What can I help with?
+> Hi, thanks for calling PocketStaffs! I'm the AI receptionist. You can ask me what we set up or what it costs. What can I help with?
 
 ## System prompt
 
