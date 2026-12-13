@@ -278,7 +278,7 @@
   const size = () => {
     // the canvas is sized in CSS to the full screen (100lvh), so a phone's address bar sliding in and out
     // changes nothing here: only a real resize or rotation reallocates it
-    const w = innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(2, devicePixelRatio || 1);
+    const w = innerWidth, h = cv.clientHeight || innerHeight, d = Math.min(1.5, devicePixelRatio || 1);   // faint 1-3px dots look the same at 1.5x and cost far less to paint
     if (w === W && h === H && d === dpr) return;
     W = w; H = h; small = W < 900; dpr = d;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -321,8 +321,25 @@
   let raf = 0;
   const go = () => { if (!raf && !still && visible && !calm()) raf = requestAnimationFrame(frame); };
 
+  let lastDraw = 0;
+  // dots are grouped by opacity (steps of 1/48) and each group is filled in one go: thousands of separate
+  // draw calls per frame were what kept the page busy
+  const BINS = 48, bins = Array.from({ length: BINS + 1 }, () => []);
+  const batch = (pts, colour, k) => {
+    for (let j = 0; j < pts.length; j += 4) bins[Math.min(BINS, Math.round(pts[j + 3] * BINS))].push(j);
+    cx.fillStyle = colour;
+    for (let b = 1; b <= BINS; b++) {
+      const list = bins[b]; if (!list.length) continue;
+      cx.globalAlpha = b / BINS; cx.beginPath();
+      for (const j of list) { const s = pts[j + 2] * k; cx.rect(pts[j] - s / 2, pts[j + 1] - s / 2, s, s); }
+      cx.fill(); list.length = 0;
+    }
+    bins[0].length = 0;
+  };
   const frame = now => {
     raf = 0;
+    if (!still && now - lastDraw < 31 && Math.abs(scrollY - ss) < .3 && Math.abs(tmx - mx) < .002 && Math.abs(tmy - my) < .002) { go(); return; }
+    lastDraw = now;
     const t = still ? 3 : now / 1000;
     ss += (scrollY - ss) * (still ? 1 : .2); if (Math.abs(scrollY - ss) < .3) ss = scrollY;
     mx += (tmx - mx) * .05; my += (tmy - my) * .05;
@@ -389,10 +406,7 @@
       (o > .5 ? org : ink).push(px, py, s, a);
     }
     if (rich) drawRich(); else {
-    cx.fillStyle = '#141311';
-    for (let j = 0; j < ink.length; j += 4) { cx.globalAlpha = ink[j + 3]; cx.fillRect(ink[j] - ink[j + 2] / 2, ink[j + 1] - ink[j + 2] / 2, ink[j + 2], ink[j + 2]); }
-    cx.fillStyle = '#e8651f';
-    for (let j = 0; j < org.length; j += 4) { const s = org[j + 2] * 1.15; cx.globalAlpha = org[j + 3]; cx.fillRect(org[j] - s / 2, org[j + 1] - s / 2, s, s); }
+    batch(ink, '#141311', 1); batch(org, '#e8651f', 1.15);
     }
     cx.globalAlpha = 1;
     go();
