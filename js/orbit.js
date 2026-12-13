@@ -90,19 +90,6 @@
       const n = Math.max(2, Math.round(Math.cbrt(N))), x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / (n * n)) % n;
       const g = v => (v / (n - 1) - .5) * 2, w = .05 * Math.sin(t + x * .7 + y * .5);
       o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
-    // free assessment: three calm rings stacked like the three steps, a soft light rising through them
-    steps: { cx: .27, cy: .64, s: .5, spin: .35, tilt: .42, f(i, t, o) {
-      const nL = Math.floor(N * .045);
-      if (i < nL) {                                         // the light: a soft cloud of particles gliding up and down through the rings
-        const p = fib(i, nL), e = .5 - .5 * Math.cos(t * .55), y = .78 - e * 1.56, r = .05 + .07 * R[i * 4] * R[i * 4];
-        o[0] = p[0] * r; o[1] = y + p[1] * r; o[2] = p[2] * r; o[3] = R[i * 4 + 1] < .6 ? 1 : 0; return; }
-      // three rings of particles in a soft thin band, evenly spaced round each ring so there are no clumps or gaps,
-      // each ring's particles slowly flowing round it, neighbours turning opposite ways
-      const j = i - nL, k = j % 3, m = Math.floor(j / 3), per = Math.ceil((N - nL) / 3);
-      const a = (m + R[i * 4]) / per * TAU + t * .06 * (k === 1 ? -1 : 1);       // evenly round the ring, each particle nudged a little
-      const rr = [1, .82, .64][k] + (R[i * 4 + 1] + R[i * 4 + 2] - 1) * .045;      // a soft band, densest along its middle
-      o[0] = Math.cos(a) * rr; o[2] = Math.sin(a) * rr; o[1] = .6 - k * .6 + (R[i * 4 + 3] + R[i * 4 + 1] - 1) * .035;
-      o[3] = m % 61 === 0 ? 1 : 0; } },
     ribbons: { cx: .3, cy: .62, s: .78, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
       const K = 5, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
       const ph = k * .55 + t * .9;
