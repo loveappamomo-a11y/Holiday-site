@@ -949,7 +949,7 @@ html.intro body { overflow: hidden; }
 .intro-veil svg { width: 52px; height: 34px; margin: 0 auto 26px; display: block; opacity: 0; animation: iv-up .9s cubic-bezier(.23,1,.32,1) .15s forwards; }
 .intro-veil p { margin: 0; font-size: clamp(30px, 6vw, 64px); line-height: 1.08; letter-spacing: -.035em; font-weight: 500; color: var(--fg); }
 .intro-veil p span { display: inline-block; opacity: 0; animation: iv-up 1s cubic-bezier(.23,1,.32,1) forwards; animation-delay: var(--d); }
-.intro-veil p em { color: var(--accent); }
+.intro-veil p .iv-accent { color: var(--accent); }
 html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: blur(10px); pointer-events: none; }
 @keyframes iv-up { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) {
@@ -968,7 +968,7 @@ html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: b
 <div class="intro-veil" aria-hidden="true">
   <div class="iv-in">
     <svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-    <p><span style="--d:.35s">Less&nbsp;busywork.</span> <span style="--d:.75s"><em>More&nbsp;business.</em></span></p>
+    <p><span style="--d:.35s">Less&nbsp;busywork.</span> <span class="iv-accent" style="--d:.75s">More&nbsp;business.</span></p>
   </div>
 </div>
 <script>
