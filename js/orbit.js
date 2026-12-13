@@ -90,6 +90,17 @@
       const n = Math.max(2, Math.round(Math.cbrt(N))), x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / (n * n)) % n;
       const g = v => (v / (n - 1) - .5) * 2, w = .05 * Math.sin(t + x * .7 + y * .5);
       o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
+    // free assessment: three calm rings stacked like the three steps, a soft light rising through them
+    steps: { cx: .27, cy: .64, s: .5, spin: .35, tilt: .42, f(i, t, o) {
+      const nL = Math.floor(N * .06);
+      if (i < nL) {                                         // the light: a small glowing cluster climbing ring to ring
+        const u = (t * .16) % 1, y = .75 - u * 1.5, a = R[i * 4] * TAU, r = .06 * Math.sqrt(R[i * 4 + 1]);
+        o[0] = Math.cos(a) * r; o[1] = y + (R[i * 4 + 2] - .5) * .08; o[2] = Math.sin(a) * r; o[3] = 1; return; }
+      const k = (i - nL) % 3, u = R[i * 4], a = u * TAU, rr = [1, .82, .64][k] * (1 + .015 * Math.sin(t * .8 + k * 2.1));
+      const th = (R[i * 4 + 1] - .5) * .05;                // a thin band, not a single line
+      o[0] = Math.cos(a) * (rr + th); o[2] = Math.sin(a) * (rr + th);
+      o[1] = .6 - k * .6 + .03 * Math.sin(a * 2 + t * .6 + k) + (R[i * 4 + 2] - .5) * .03;
+      o[3] = R[i * 4 + 3] < .025 ? 1 : 0; } },
     ribbons: { cx: .3, cy: .62, s: .78, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
       const K = 5, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
       const ph = k * .55 + t * .9;
@@ -273,7 +284,24 @@
   const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * p.off : 0);
     ends = PLAN.map(p => p.el.getBoundingClientRect().bottom + scrollY);
     const hd = document.querySelector('.header'); hdr = hd ? hd.getBoundingClientRect().bottom : 0;
-    for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
+    for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1);
+    fitAll(); };
+  /* fit: ["text", "box"] places a shape in the open gap between where the text ends and where the box starts,
+     sized so it never crosses either; too narrow a gap and the shape fades out instead (wide screens only) */
+  const rng = document.createRange();
+  const fitAll = () => PLAN.forEach(p => {
+    const sh = p.sh; if (!sh.fit) return;
+    if (sh.s0 === undefined) { sh.s0 = sh.s; sh.v0 = sh.vis ?? 1; }
+    if (small) { sh.vis = sh.v0; return; }
+    let right = 0; const box = document.querySelector(sh.fit[1]);
+    document.querySelectorAll(sh.fit[0]).forEach(el => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+      while ((n = tw.nextNode())) { rng.selectNodeContents(n); for (const r of rng.getClientRects()) right = Math.max(right, r.right); } });
+    if (!box || !right) return;
+    const left = box.getBoundingClientRect().left, gap = left - right, unit = Math.min(W, H * 1.15) * .5;
+    sh.cx = (right + left) / 2 / W;
+    sh.s = Math.min(sh.s0, Math.max(0, gap - 44) / (sh.fitW || 1.75) / unit);
+    sh.vis = gap < 150 ? 0 : sh.v0;
+  });
 
   const size = () => {
     // the canvas is sized in CSS to the full screen (100lvh), so a phone's address bar sliding in and out
