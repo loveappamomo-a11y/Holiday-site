@@ -92,15 +92,15 @@
       o[0] = g(x) + w; o[1] = g(y); o[2] = g(z) - w; o[3] = (x + y * 3 + z * 7) % 41 === 0 ? 1 : 0; } },
     // free assessment: three calm rings stacked like the three steps, a soft light rising through them
     steps: { cx: .27, cy: .64, s: .5, spin: .35, tilt: .42, f(i, t, o) {
-      const nL = Math.floor(N * .06);
-      if (i < nL) {                                         // the light: a small glowing cluster climbing ring to ring
-        const u = (t * .16) % 1, y = .75 - u * 1.5, a = R[i * 4] * TAU, r = .06 * Math.sqrt(R[i * 4 + 1]);
-        o[0] = Math.cos(a) * r; o[1] = y + (R[i * 4 + 2] - .5) * .08; o[2] = Math.sin(a) * r; o[3] = 1; return; }
-      const k = (i - nL) % 3, u = R[i * 4], a = u * TAU, rr = [1, .82, .64][k] * (1 + .015 * Math.sin(t * .8 + k * 2.1));
-      const th = (R[i * 4 + 1] - .5) * .05;                // a thin band, not a single line
-      o[0] = Math.cos(a) * (rr + th); o[2] = Math.sin(a) * (rr + th);
-      o[1] = .6 - k * .6 + .03 * Math.sin(a * 2 + t * .6 + k) + (R[i * 4 + 2] - .5) * .03;
-      o[3] = R[i * 4 + 3] < .025 ? 1 : 0; } },
+      const nL = Math.floor(N * .05);
+      if (i < nL) {                                         // the light: a small round glow gliding up and down through the rings
+        const p = fib(i, nL), e = .5 - .5 * Math.cos(t * .55), y = .78 - e * 1.56, r = .055;   // glides up, then back down, easing at each end
+        o[0] = p[0] * r; o[1] = y + p[1] * r; o[2] = p[2] * r; o[3] = 1; return; }
+      // three clean rings: dots evenly spaced in three fine strands each, so every ring reads as one smooth line
+      const j = i - nL, n = N - nL, k = j % 3, m = Math.floor(j / 3), per = Math.ceil(n / 3), strand = m % 3, q = Math.floor(m / 3), cnt = Math.ceil(per / 3);
+      const a = (q + strand / 3) / cnt * TAU + t * .05 * (k % 2 ? -1 : 1), rr = [1, .82, .64][k] + (strand - 1) * .012;
+      o[0] = Math.cos(a) * rr; o[2] = Math.sin(a) * rr; o[1] = .6 - k * .6 + (strand - 1) * .008;
+      o[3] = q % Math.round(cnt / 12) === 0 && strand === 1 ? 1 : 0; } },
     ribbons: { cx: .3, cy: .62, s: .78, spin: .18, tilt: .25, f(i, t, o) {   // ribbons of dots streaming past, like a message on its way
       const K = 5, k = i % K, u = (Math.floor(i / K) / Math.ceil(N / K) + t * .035 + k * .13) % 1, x = u * 4.4 - 2.2;
       const ph = k * .55 + t * .9;
