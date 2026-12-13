@@ -938,12 +938,56 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 }
 #services .stack.is-flat { gap: 16px; }
 #services .stack.is-flat .stack-card { position: relative; top: auto !important; }
+
+/* ---------- first-visit intro ---------- */
+.intro-veil { display: none; }
+html.intro .intro-veil { display: grid; position: fixed; inset: 0; z-index: 200; place-items: center; background: var(--bg); padding: 24px; cursor: pointer;
+  transition: opacity .8s cubic-bezier(.23,1,.32,1), transform .8s cubic-bezier(.23,1,.32,1), filter .8s cubic-bezier(.23,1,.32,1); }
+html.intro:not(.intro-out) .appear { animation-play-state: paused; }
+html.intro body { overflow: hidden; }
+.intro-veil .iv-in { text-align: center; }
+.intro-veil svg { width: 52px; height: 34px; margin: 0 auto 26px; display: block; opacity: 0; animation: iv-up .9s cubic-bezier(.23,1,.32,1) .15s forwards; }
+.intro-veil p { margin: 0; font-size: clamp(30px, 6vw, 64px); line-height: 1.08; letter-spacing: -.035em; font-weight: 500; color: var(--fg); }
+.intro-veil p span { display: inline-block; opacity: 0; animation: iv-up 1s cubic-bezier(.23,1,.32,1) forwards; animation-delay: var(--d); }
+.intro-veil p em { color: var(--accent); }
+html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: blur(10px); pointer-events: none; }
+@keyframes iv-up { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro-veil svg, .intro-veil p span { animation: iv-fade .4s ease forwards; animation-delay: 0s; }
+  html.intro .intro-veil { transition: opacity .4s ease; }
+  html.intro.intro-out .intro-veil { transform: none; filter: none; }
+}
+@keyframes iv-fade { to { opacity: 1; } }
 </style>
+<script>try { if (!localStorage.getItem('ps-intro-seen')) document.documentElement.classList.add('intro'); } catch (e) {}</script>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 
+<div class="intro-veil" aria-hidden="true">
+  <div class="iv-in">
+    <svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <p><span style="--d:.35s">Less&nbsp;busywork.</span> <span style="--d:.75s"><em>More&nbsp;business.</em></span></p>
+  </div>
+</div>
+<script>
+(function () {
+  var html = document.documentElement;
+  if (!html.classList.contains('intro')) return;
+  try { localStorage.setItem('ps-intro-seen', '1'); } catch (e) {}
+  var veil = document.querySelector('.intro-veil'), done = false;
+  var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function finish() {
+    if (done) return; done = true;
+    html.classList.add('intro-out');
+    setTimeout(function () { html.classList.remove('intro', 'intro-out'); veil.remove(); }, quick ? 400 : 800);
+  }
+  setTimeout(finish, quick ? 1600 : 2600);
+  veil.addEventListener('click', finish);
+  window.addEventListener('keydown', finish, { once: true });
+})();
+</script>
 <header class="header" id="header">
   <a href="#top" class="logo appear" style="--d:.05s" aria-label="PocketStaffs home">
     <svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>pocketstaffs
