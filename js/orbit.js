@@ -273,24 +273,7 @@
   const measure = () => { anchors = PLAN.map((p, i) => i ? p.el.getBoundingClientRect().top + scrollY - H * p.off : 0);
     ends = PLAN.map(p => p.el.getBoundingClientRect().bottom + scrollY);
     const hd = document.querySelector('.header'); hdr = hd ? hd.getBoundingClientRect().bottom : 0;
-    for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1);
-    fitAll(); };
-  /* fit: ["text", "box"] places a shape in the open gap between where the text ends and where the box starts,
-     sized so it never crosses either; too narrow a gap and the shape fades out instead (wide screens only) */
-  const rng = document.createRange();
-  const fitAll = () => PLAN.forEach(p => {
-    const sh = p.sh; if (!sh.fit) return;
-    if (sh.s0 === undefined) { sh.s0 = sh.s; sh.v0 = sh.vis ?? 1; }
-    if (small) { sh.vis = sh.v0; return; }
-    let right = 0; const box = document.querySelector(sh.fit[1]);
-    document.querySelectorAll(sh.fit[0]).forEach(el => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-      while ((n = tw.nextNode())) { rng.selectNodeContents(n); for (const r of rng.getClientRects()) right = Math.max(right, r.right); } });
-    if (!box || !right) return;
-    const left = box.getBoundingClientRect().left, gap = left - right, unit = Math.min(W, H * 1.15) * .5;
-    sh.cx = (right + left) / 2 / W;
-    sh.s = Math.min(sh.s0, Math.max(0, gap - 44) / (sh.fitW || 1.75) / unit);
-    sh.vis = gap < 150 ? 0 : sh.v0;
-  });
+    for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1); };
 
   const size = () => {
     // the canvas is sized in CSS to the full screen (100lvh), so a phone's address bar sliding in and out
