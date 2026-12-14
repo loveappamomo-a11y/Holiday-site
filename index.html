@@ -957,6 +957,10 @@ html.intro body { overflow: hidden; }
 .intro-veil p span { display: inline-block; opacity: 0; animation: iv-up 1s cubic-bezier(.23,1,.32,1) forwards; animation-delay: var(--d); }
 .intro-veil p .iv-accent { color: var(--accent); }
 html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: blur(10px); pointer-events: none; }
+/* when the saying breaks into particles, the words hide at once and only the white ground fades */
+html.intro.intro-out.iv-dust .intro-veil { transform: none; filter: none; transition-duration: .9s; }
+html.intro.iv-dust .intro-veil .iv-in { visibility: hidden; }
+.iv-dust-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 201; pointer-events: none; }
 @keyframes iv-up { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) {
   .intro-veil svg, .intro-veil p span { animation: iv-fade .4s ease forwards; animation-delay: 0s; }
@@ -992,11 +996,94 @@ html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: b
   if (!html.classList.contains('intro')) return;
   var veil = document.querySelector('.intro-veil'), done = false;
   var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the sun, drawn ahead of time so it can turn into particles too */
+  var sunImg = null, sunSvg = veil.querySelector('svg');
+  if (!quick) try {
+    var markup = new XMLSerializer().serializeToString(sunSvg)
+      .replace(/currentColor/g, getComputedStyle(sunSvg).color);
+    if (markup.indexOf('xmlns=') < 0) markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    var im = new Image();
+    im.onload = function () { sunImg = im; };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  } catch (e) {}
+
+  /* break the sun and the saying into particles that drift up and fade */
+  function dust() {
+    var W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    var src = document.createElement('canvas');
+    src.width = Math.round(W * dpr); src.height = Math.round(H * dpr);
+    var g = src.getContext('2d', { willReadFrequently: true });
+    g.scale(dpr, dpr);
+    if (sunImg) {
+      var r = sunSvg.getBoundingClientRect();
+      g.globalAlpha = +getComputedStyle(sunSvg).opacity;
+      g.drawImage(sunImg, r.left, r.top, r.width, r.height);
+    }
+    veil.querySelectorAll('p span').forEach(function (sp) {
+      var cs = getComputedStyle(sp), r = sp.getBoundingClientRect(), t = sp.textContent;
+      g.globalAlpha = +cs.opacity;
+      g.fillStyle = cs.color;
+      g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing;
+      var m = g.measureText(t);
+      var asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * .9;
+      var dsc = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * .22;
+      var base = r.top + (r.height - asc - dsc) / 2 + asc;
+      g.save();
+      g.translate(r.left, base);
+      g.scale(r.width / (m.width || r.width), 1);
+      g.fillText(t, 0, 0);
+      g.restore();
+    });
+    var data = g.getImageData(0, 0, src.width, src.height).data;
+    var step = Math.max(2, Math.round((W < 600 ? 2 : 2.6) * dpr)), parts = [];
+    var minX = 1e9, maxX = -1e9;
+    for (var y = 0; y < src.height; y += step) for (var x = 0; x < src.width; x += step) {
+      var i = (y * src.width + x) * 4, a = data[i + 3];
+      if (a < 90) continue;
+      var px = x / dpr, py = y / dpr;
+      if (px < minX) minX = px; if (px > maxX) maxX = px;
+      parts.push({ x: px, y: py, c: 'rgb(' + data[i] + ',' + data[i + 1] + ',' + data[i + 2] + ')',
+        vx: (Math.random() - .3) * 1.2, vy: -(Math.random() * 1.4 + .4),
+        w: Math.random() * .8 - .4, s: step / dpr * (.7 + Math.random() * .5), d: 0, life: 800 + Math.random() * 600 });
+    }
+    if (parts.length < 20) return false;
+    var span = Math.max(1, maxX - minX);
+    parts.forEach(function (q) { q.d = (q.x - minX) / span * 380 + Math.random() * 140; }); /* sweeps left to right */
+
+    var cv = document.createElement('canvas');
+    cv.className = 'iv-dust-cv'; cv.setAttribute('aria-hidden', 'true');
+    cv.width = src.width; cv.height = src.height;
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d'), t0 = performance.now(), end = 0;
+    parts.forEach(function (q) { end = Math.max(end, q.d + q.life); });
+    (function frame(now) {
+      var t = now - t0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (var k = 0; k < parts.length; k++) {
+        var q = parts[k], lt = t - q.d;
+        if (lt >= q.life) continue;
+        var e = lt > 0 ? lt / q.life : 0, f = e * e;       /* slow start, then away */
+        var dx = q.vx * 150 * f + Math.sin(e * 6 + q.w * 9) * 10 * e;
+        var dy = q.vy * 150 * f - 24 * e;
+        ctx.globalAlpha = 1 - e * e;
+        ctx.fillStyle = q.c;
+        var sz = q.s * (1 - e * .5);
+        ctx.fillRect(q.x + dx, q.y + dy, sz, sz);
+      }
+      if (t < end) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+    return true;
+  }
+
   function finish() {
     if (done) return; done = true;
+    if (!quick) try { if (dust()) html.classList.add('iv-dust'); } catch (e) {}
     html.classList.add('intro-out');
     setTimeout(function () { html.classList.add('intro-go'); }, quick ? 0 : 380);
-    setTimeout(function () { html.classList.remove('intro', 'intro-out', 'intro-go'); veil.remove(); }, quick ? 400 : 800);
+    setTimeout(function () { html.classList.remove('intro', 'intro-out', 'intro-go', 'iv-dust'); veil.remove(); }, quick ? 400 : 950);
   }
   setTimeout(finish, quick ? 1600 : 2600);
   veil.addEventListener('click', finish);
