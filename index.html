@@ -1645,10 +1645,9 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; });
     const h = Math.max(...cards.map(c => c.offsetHeight));
     cards.forEach(c => { c.style.minHeight = h + 'px'; });
-    // on phones a card taller than the space under the header can't pin without hiding its title or its button,
-    // so there the deck scrolls as a plain list; wider screens pin it with its bottom edge in view instead
-    const base0 = parseFloat(getComputedStyle(cards[cards.length - 1]).top) || 0;
-    const flat = w <= 820 && h > vh - 16 - base0;
+    // phones and small tablets: the cards scroll as a plain list (pinned cards sliding over each other, and
+    // under the header, read as broken on a small screen); wider screens stack them with the bottom edge in view
+    const flat = w <= 820;
     deck.classList.toggle('is-flat', flat);
     if (flat) { cards.forEach(c => { c.style.minHeight = ''; }); return; }
     cards.forEach(c => {
