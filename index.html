@@ -958,8 +958,8 @@ html.intro body { overflow: hidden; }
 .intro-veil p .iv-accent { color: var(--accent); }
 html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: blur(10px); pointer-events: none; }
 /* when the saying breaks into particles, the words hide at once and only the white ground fades */
-html.intro.intro-out.iv-dust .intro-veil { transform: none; filter: none; transition-duration: .9s; }
-html.intro.iv-dust .intro-veil .iv-in { visibility: hidden; }
+html.intro.intro-out.iv-dust .intro-veil { transform: none; filter: none; transition: opacity 1.1s cubic-bezier(.4,0,.2,1); }
+html.intro.iv-dust .intro-veil .iv-in { opacity: 0; transition: opacity .35s ease; }
 .iv-dust-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 201; pointer-events: none; }
 @keyframes iv-up { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) {
@@ -1036,42 +1036,56 @@ html.intro.iv-dust .intro-veil .iv-in { visibility: hidden; }
       g.restore();
     });
     var data = g.getImageData(0, 0, src.width, src.height).data;
-    var step = Math.max(2, Math.round((W < 600 ? 2 : 2.6) * dpr)), parts = [];
+    /* fine sampling so the dots read as the same crisp words at first */
+    var step = Math.max(1, Math.round((W < 600 ? 1.4 : 1.7) * dpr)), parts = [];
     var minX = 1e9, maxX = -1e9;
     for (var y = 0; y < src.height; y += step) for (var x = 0; x < src.width; x += step) {
       var i = (y * src.width + x) * 4, a = data[i + 3];
-      if (a < 90) continue;
+      if (a < 60) continue;
       var px = x / dpr, py = y / dpr;
       if (px < minX) minX = px; if (px > maxX) maxX = px;
-      parts.push({ x: px, y: py, c: 'rgb(' + data[i] + ',' + data[i + 1] + ',' + data[i + 2] + ')',
-        vx: (Math.random() - .3) * 1.2, vy: -(Math.random() * 1.4 + .4),
-        w: Math.random() * .8 - .4, s: step / dpr * (.7 + Math.random() * .5), d: 0, life: 800 + Math.random() * 600 });
+      parts.push({ x: px, y: py, a: a / 255, c: data[i] > data[i + 1] + 40 ? 1 : 0,
+        vx: (Math.random() - .25) * 1.1, vy: -(Math.random() * 1.1 + .5),
+        w: Math.random() * 6.28, s: step / dpr * 1.15, d: 0, life: 1100 + Math.random() * 700 });
     }
     if (parts.length < 20) return false;
+    if (parts.length > 14000) parts = parts.filter(function () { return Math.random() < 14000 / parts.length; });
     var span = Math.max(1, maxX - minX);
-    parts.forEach(function (q) { q.d = (q.x - minX) / span * 380 + Math.random() * 140; }); /* sweeps left to right */
+    parts.forEach(function (q) { q.d = (q.x - minX) / span * 600 + Math.random() * 220; }); /* a soft sweep, left to right */
 
+    var spans = veil.querySelectorAll('p span');
+    var cols = [getComputedStyle(spans[0]).color, getComputedStyle(spans[1] || spans[0]).color];
     var cv = document.createElement('canvas');
     cv.className = 'iv-dust-cv'; cv.setAttribute('aria-hidden', 'true');
     cv.width = src.width; cv.height = src.height;
     document.body.appendChild(cv);
-    var ctx = cv.getContext('2d'), t0 = performance.now(), end = 0;
+    var ctx = cv.getContext('2d'), t0 = performance.now(), end = 0, BINS = 16, bins = [];
+    for (var b = 0; b < BINS * 2; b++) bins.push([]);
     parts.forEach(function (q) { end = Math.max(end, q.d + q.life); });
     (function frame(now) {
-      var t = now - t0;
+      var t = now - t0, k, b;
+      for (b = 0; b < bins.length; b++) bins[b].length = 0;
+      for (k = 0; k < parts.length; k++) {
+        var q = parts[k], lt = t - q.d;
+        if (lt >= q.life) continue;
+        var e = lt > 0 ? lt / q.life : 0;
+        var go = e * e * (3 - 2 * e) * .35 + e * e * .65;          /* eases in, never jerks */
+        q.px = q.x + q.vx * 120 * go + Math.sin(q.w + e * 3.2) * 9 * e;
+        q.py = q.y + q.vy * 130 * go;
+        var fade = 1 - e * e * (3 - 2 * e);                        /* smooth fade out */
+        var lvl = Math.round(q.a * fade * (BINS - 1));
+        if (lvl > 0) bins[q.c * BINS + lvl].push(q);
+      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (var k = 0; k < parts.length; k++) {
-        var q = parts[k], lt = t - q.d;
-        if (lt >= q.life) continue;
-        var e = lt > 0 ? lt / q.life : 0, f = e * e;       /* slow start, then away */
-        var dx = q.vx * 150 * f + Math.sin(e * 6 + q.w * 9) * 10 * e;
-        var dy = q.vy * 150 * f - 24 * e;
-        ctx.globalAlpha = 1 - e * e;
-        ctx.fillStyle = q.c;
-        var sz = q.s * (1 - e * .5);
-        ctx.fillRect(q.x + dx, q.y + dy, sz, sz);
+      for (b = 0; b < bins.length; b++) {
+        var list = bins[b]; if (!list.length) continue;
+        ctx.globalAlpha = (b % BINS) / (BINS - 1);
+        ctx.fillStyle = cols[b < BINS ? 0 : 1];
+        ctx.beginPath();
+        for (k = 0; k < list.length; k++) ctx.rect(list[k].px, list[k].py, list[k].s, list[k].s);
+        ctx.fill();
       }
       if (t < end) requestAnimationFrame(frame); else cv.remove();
     })(t0);
@@ -1083,7 +1097,7 @@ html.intro.iv-dust .intro-veil .iv-in { visibility: hidden; }
     if (!quick) try { if (dust()) html.classList.add('iv-dust'); } catch (e) {}
     html.classList.add('intro-out');
     setTimeout(function () { html.classList.add('intro-go'); }, quick ? 0 : 380);
-    setTimeout(function () { html.classList.remove('intro', 'intro-out', 'intro-go', 'iv-dust'); veil.remove(); }, quick ? 400 : 950);
+    setTimeout(function () { html.classList.remove('intro', 'intro-out', 'intro-go', 'iv-dust'); veil.remove(); }, quick ? 400 : 1150);
   }
   setTimeout(finish, quick ? 1600 : 2600);
   veil.addEventListener('click', finish);
