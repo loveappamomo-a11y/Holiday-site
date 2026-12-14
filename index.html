@@ -965,7 +965,16 @@ html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: b
 }
 @keyframes iv-fade { to { opacity: 1; } }
 </style>
-<script>try { if (!localStorage.getItem('ps-intro-seen')) document.documentElement.classList.add('intro'); } catch (e) {}</script>
+<script>try {
+  /* Show the welcome saying on a first visit, and again after 5 hours away. */
+  var psKey = 'ps-intro-seen', psAway = 5 * 60 * 60 * 1000;
+  var psLast = Number(localStorage.getItem(psKey)) || 0;
+  if (Date.now() - psLast > psAway) document.documentElement.classList.add('intro');
+  var psTouch = function () { try { localStorage.setItem(psKey, String(Date.now())); } catch (e) {} };
+  psTouch();
+  addEventListener('pagehide', psTouch);
+  document.addEventListener('visibilitychange', psTouch);
+} catch (e) {}</script>
 <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('rv-on');</script>
 </head>
 <body>
@@ -981,7 +990,6 @@ html.intro.intro-out .intro-veil { opacity: 0; transform: scale(1.04); filter: b
 (function () {
   var html = document.documentElement;
   if (!html.classList.contains('intro')) return;
-  try { localStorage.setItem('ps-intro-seen', '1'); } catch (e) {}
   var veil = document.querySelector('.intro-veil'), done = false;
   var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function finish() {
