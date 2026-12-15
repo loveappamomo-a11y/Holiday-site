@@ -449,7 +449,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 @media (prefers-reduced-motion: reduce) { .dots .on { transition: none; } }
 
 /* ---------- plain-words update: prices, industries, contact ---------- */
-.stack-card .bundle-note { margin-top: 10px; font-size: 14px; line-height: 1.45; opacity: .9; max-width: none; }
 .stack-card .demo-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; opacity: 1; max-width: none; }
 .stack-card .demo-links a { color: inherit; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .stack-card .demo-links a:hover { text-decoration-thickness: 2px; }
@@ -471,13 +470,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 #services .stack { grid-auto-rows: 1fr; }
 .stack-card { --dots: 48px; --terms-h: 47px; --demo-h: 64px; }   /* terms: 6 + 2 lines of 14/1.45; demo: 12 + 2 lines of 15/1.45 + 8 gap */
 .stack-card .dots { width: var(--dots); height: var(--dots); }
-.stack-card .plan-foot { margin-top: auto; padding-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(var(--terms-h), auto) auto minmax(var(--demo-h), auto) auto; }
+.stack-card .plan-foot { margin-top: auto; padding-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(var(--terms-h), auto) minmax(var(--demo-h), auto) auto; }
 .stack-card .plan-foot > * { margin: 0; align-self: start; }
 .stack-card .plan-foot .price { grid-row: 1; line-height: 1.4; }
 .stack-card .plan-foot .plan-terms { grid-row: 2; margin-top: 6px; line-height: 1.45; }
-.stack-card .plan-foot .bundle-note { grid-row: 3; margin-top: 10px; }
-.stack-card .plan-foot .demo-links { grid-row: 4; margin-top: 12px; line-height: 1.45; }
-.stack-card .plan-foot .plan-btn { grid-row: 5; margin-top: 18px; justify-self: start; }
+.stack-card .plan-foot .demo-links { grid-row: 3; margin-top: 12px; line-height: 1.45; }
+.stack-card .plan-foot .plan-btn { grid-row: 4; margin-top: 18px; justify-self: start; }
 /* wide two-column layout: terms and demo links fit on one line, so reserve one line each */
 @media (min-width: 1200px) { .stack-card { --terms-h: 27px; --demo-h: 34px; } }
 /* short desktop / tablet windows: tuck the deck right under the header and tighten spacing */
@@ -708,7 +706,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .ap-stat { border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; border: 1px solid; }
 .ap-stat span { font-size: 13.5px; }
 .ap-stat b { font-size: clamp(26px, 2.6vw, 36px); font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: transform .3s var(--ease); }
-.ap-stat b.glitch, .ops-stat b.glitch { color: var(--accent); }
+.ap-stat b.glitch { color: var(--accent); }
 .s-pend { background: #eef4fd; border-color: #b8cff2; color: #1d4f9c; }
 .s-ok { background: #edf8f0; border-color: #b6e0c3; color: #1f7a45; }
 .s-alert { background: #fdf0ef; border-color: #f0bdb8; color: #a3261c; }
@@ -862,59 +860,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 #lead [hidden] { display: none !important; }
 #lead #done { border-top: 0; margin-top: 0; padding-top: 0; }
 #sent-ok { color: var(--fg); font-size: 16px; }
-/* ---------- operations automation demo ---------- */
-
-.ops-frame { margin-top: 44px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(20,19,17,.10); overflow: hidden; text-align: left; }
-.ops-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); background: #faf8f5; }
-.ops-top .ap-brand { margin: 0; }
-.ops-clock { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ops-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9c4bc; transition: background-color .3s; }
-.ops-frame.is-running .ops-dot { background: #1f9d55; box-shadow: 0 0 0 4px rgba(31,157,85,.15); }
-.ops-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 18px 22px 0; }
-.ops-stat { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-.ops-stat span { display: block; font-size: 12.5px; color: var(--muted); }
-.ops-stat b { display: block; margin-top: 4px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .3s; }
-.ops-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; padding: 18px 22px; }
-.ops-pane { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; }
-.ops-pane h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0 0 12px; }
-.ops-stock { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.ops-stock li { display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-areas: "n q" "b b"; gap: 6px 10px; font-size: 14px; }
-.ops-name { grid-area: n; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ops-qty { grid-area: q; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); transition: color .3s; }
-.ops-bar { grid-area: b; position: relative; height: 8px; border-radius: 99px; background: #f0ece6; }
-.ops-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: inherit; background: #2b2925; transition: width .9s cubic-bezier(.23,1,.32,1), background-color .3s; }
-.ops-bar b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--r) * 100%); width: 2px; border-radius: 2px; background: var(--accent); }
-.ops-stock li.is-low .ops-bar i { background: #c0392b; }
-.ops-stock li.is-low .ops-qty { color: #c0392b; font-weight: 600; }
-.ops-legend { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
-.ops-key { width: 2px; height: 12px; border-radius: 2px; background: var(--accent); }
-.ops-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ops-empty { font-size: 14px; color: var(--muted); padding: 18px 0; }
-.ops-ev { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 12px; background: #faf8f5; font-size: 14px; line-height: 1.45; opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .45s cubic-bezier(.23,1,.32,1); }
-.ops-ev.in { opacity: 1; transform: none; }
-.ops-ev time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.ops-tag { display: inline-block; margin-bottom: 3px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
-.t-alert { background: #fdecea; color: #a3261c; }
-.t-po { background: #e8f1fb; color: #1d4f8a; }
-.t-follow { background: #fff1e8; color: #a8431a; }
-.t-report { background: #e7f5ec; color: #1f6b3d; }
-.ops-ev p { margin: 0; color: var(--fg); }
-.ops-ev small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
-.ops-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 0 22px 20px; }
-.ops-note { margin: 0; font-size: 12.5px; color: var(--muted); }
-@media (max-width: 860px) {
-  .ops-body { grid-template-columns: minmax(0, 1fr); }
-  .ops-body > .ops-pane:last-child { order: -1; }
-  .ops-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 520px) {
-  .ops-top, .ops-stats, .ops-body, .ops-foot { padding-left: 14px; padding-right: 14px; }
-  .ops-clock { font-size: 12px; }
-  .ops-site { display: none; }
-  .ops-top .ap-brand { white-space: nowrap; }
-  .ops-foot .ap-btn { width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) { .ops-ev, .ops-bar i { transition: none; } }
 /* demo sections: the eyebrow becomes a highlighted tag naming which service the demo shows */
 .eyebrow-h.demo-tag { display: inline-flex; align-items: center; padding: 8px 14px 8px 16px; border-radius: 999px; background: #fff1e8; border: 1px solid rgba(232,101,31,.35); color: #a8431a; font-weight: 600; letter-spacing: .12em; }
 @media (max-width: 520px) { .eyebrow-h.demo-tag { font-size: 11px; letter-spacing: .06em; padding: 7px 12px 7px 13px; } }
@@ -1017,27 +962,12 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <div class="plan-foot">
             <p class="price">$5,000 implementation + $1,500/month</p>
             <p class="plan-terms">One-time implementation, then monthly hosting, support and updates.</p>
-            <p class="bundle-note"><strong>Bundle with Operations Automation:</strong> $10,000 implementation + $3,000/month for both (save $2,500 up front and $500 a month).</p>
             <p class="demo-links"><a href="#invoice-demo">See the invoice-matching demo <span aria-hidden="true">→</span></a></p>
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
-        <article class="card stack-card tone-c" style="--k:1">
-          <div class="card-top"><span class="dots" data-dots="chart" aria-hidden="true"></span><span class="num">02</span></div>
-          <h3>Operations Automation</h3>
-          <p><strong>Reduce repetitive operational work.</strong> Connect business workflows to automate routine tasks, notify employees about exceptions, and improve visibility into purchasing, inventory and production.</p>
-          <p class="can-do-h">What it can do</p>
-          <ul class="can-do"><li>Inventory and stock alerts</li><li>Purchase-order status notifications</li><li>Supplier follow-up workflows</li><li>Automated reporting</li><li>Production and operations dashboards</li></ul>
-          <div class="plan-foot">
-            <p class="price">$7,500 implementation + $2,000/month</p>
-            <p class="plan-terms">One-time implementation, then monthly hosting, support and updates.</p>
-            <p class="bundle-note"><strong>Bundle with Document Intelligence:</strong> $10,000 implementation + $3,000/month for both (save $2,500 up front and $500 a month).</p>
-            <p class="demo-links"><a href="#ops-demo">See it in action <span aria-hidden="true">→</span></a></p>
-            <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-          </div>
-        </article>
-        <article class="card stack-card tone-d" style="--k:2">
-          <div class="card-top"><span class="dots" data-dots="docs" aria-hidden="true"></span><span class="num">03</span></div>
+        <article class="card stack-card tone-d" style="--k:1">
+          <div class="card-top"><span class="dots" data-dots="docs" aria-hidden="true"></span><span class="num">02</span></div>
           <h3>Enterprise Knowledge Assistant</h3>
           <p><strong>Give your employees instant access to company knowledge.</strong> Our AI-powered assistant searches authorized company manuals, standard operating procedures, supplier records, technical documents, policies, and historical quotes.</p>
           <p>Employees can ask questions in plain English and receive answers with references to the original sources. Access permissions are configured during implementation so employees only retrieve information they're authorized to view.</p>
@@ -1050,8 +980,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
             <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light plan-btn">Schedule a consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
-        <article class="card stack-card tone-e" style="--k:3">
-          <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">04</span></div>
+        <article class="card stack-card tone-e" style="--k:2">
+          <div class="card-top"><span class="dots" data-dots="spark" aria-hidden="true"></span><span class="num">03</span></div>
           <h3>Custom AI Systems</h3>
           <p><strong>Have a repetitive process that doesn't fit a standard solution?</strong> We design and build custom AI applications and integrations around your company's needs.</p>
           <p class="can-do-h">What it can do</p>
@@ -1221,52 +1151,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
   </section>
 
-  <section id="ops-demo" class="opsdemo" aria-labelledby="ops-h">
-    <div class="ap-head">
-      <p class="eyebrow-h demo-tag">Operations Automation, in action</p>
-      <h2 id="ops-h">See what runs before your team clocks in.</h2>
-      <p class="sub">A working demo with fictional data. Press run to watch one morning's automated checks: stock alerts, purchase-order updates, supplier follow-ups and the daily report.</p>
-    </div>
-
-    <div class="ops-frame">
-      <div class="ops-top">
-        <p class="ap-brand"><span class="ap-logo"></span>PocketStaffs Ops</p>
-        <span class="ops-clock" aria-hidden="true"><span class="ops-dot"></span><span id="ops-time">05:59</span><span class="ops-site"> · Plant 1 · Demo</span></span>
-      </div>
-
-      <div class="ops-stats">
-        <div class="ops-stat"><span>Stock alerts</span><b data-ops="alert">0</b></div>
-        <div class="ops-stat"><span>PO updates</span><b data-ops="po">0</b></div>
-        <div class="ops-stat"><span>Supplier follow-ups</span><b data-ops="follow">0</b></div>
-        <div class="ops-stat"><span>Reports sent</span><b data-ops="report">0</b></div>
-      </div>
-
-      <div class="ops-body">
-        <div class="ops-pane">
-          <h3>Stock levels</h3>
-          <ul class="ops-stock">
-            <li data-item="bolt"><span class="ops-name">Hex bolt M8 × 30</span><span class="ops-bar"><i style="--v:.82"></i><b style="--r:.3"></b></span><span class="ops-qty">1,640</span></li>
-            <li data-item="bearing"><span class="ops-name">Bearing 6204-2RS</span><span class="ops-bar"><i style="--v:.55"></i><b style="--r:.4"></b></span><span class="ops-qty">110</span></li>
-            <li data-item="gasket"><span class="ops-name">Gasket kit GK-12</span><span class="ops-bar"><i style="--v:.64"></i><b style="--r:.35"></b></span><span class="ops-qty">320</span></li>
-            <li data-item="sheet"><span class="ops-name">Steel sheet 2 mm</span><span class="ops-bar"><i style="--v:.71"></i><b style="--r:.3"></b></span><span class="ops-qty">142</span></li>
-          </ul>
-          <p class="ops-legend"><span class="ops-key"></span>Reorder point</p>
-        </div>
-
-        <div class="ops-pane">
-          <h3>Automation feed</h3>
-          <ol class="ops-feed" id="ops-feed" aria-live="polite">
-            <li class="ops-empty" id="ops-empty">Nothing has run yet. Press <b>Run the morning check</b>.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="ops-foot">
-        <button type="button" class="ap-btn ap-btn-dark" id="ops-run">Run the morning check</button>
-        <p class="ops-note">Demo data only. No real companies, orders or people.</p>
-      </div>
-    </div>
-  </section>
 
   <section id="midsize" class="midsize" aria-labelledby="m-h">
     <div class="mid-grid">
@@ -1382,7 +1266,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <ul class="ind">
         <li><b>Manufacturing</b><span>Automate production documentation, purchasing, reporting, and internal knowledge retrieval.</span></li>
-        <li><b>Distribution</b><span>Streamline order processing, supplier communication, document handling, and inventory workflows.</span></li>
+        <li><b>Distribution</b><span>Streamline order processing, supplier communication, and document handling.</span></li>
         <li><b>Industrial Supply</b><span>Reduce manual work in quotes, purchase orders, invoices, and supplier records.</span></li>
         <li><b>Growing Enterprises</b><span>Connect disconnected processes and build internal AI tools that support employees.</span></li>
     </ul>
@@ -1454,7 +1338,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
               <div class="fa-chips">
                 <label><input type="checkbox" value="Invoice processing"><span>Invoice processing</span></label>
                 <label><input type="checkbox" value="Purchase orders"><span>Purchase orders</span></label>
-                <label><input type="checkbox" value="Inventory management"><span>Inventory management</span></label>
                 <label><input type="checkbox" value="Supplier communication"><span>Supplier communication</span></label>
                 <label><input type="checkbox" value="Document processing"><span>Document processing</span></label>
                 <label><input type="checkbox" value="Reporting and analytics"><span>Reporting and analytics</span></label>
@@ -1492,7 +1375,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <div>
       <details><summary>What does PocketStaffs do?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>PocketStaffs designs and builds custom AI automation systems for manufacturing, distribution, and growing businesses. Our solutions help automate document processing, repetitive workflows, internal knowledge retrieval, and business operations.</p></details>
-      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Our service packages start at $5,000 for implementation, plus a monthly fee from $1,000 that covers hosting, support and updates. Custom AI systems start at $7,500. Document Intelligence and Operations Automation together are $10,000 for implementation plus $3,000 per month. Final scope and pricing depend on your systems, integrations and requirements, and we confirm them in writing before any work begins. The AI receptionist in Small Business Automation is a separate service at $250 per month.</p></details>
+      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Our service packages start at $5,000 for implementation, plus a monthly fee from $1,000 that covers hosting, support and updates. Custom AI systems start at $7,500. Final scope and pricing depend on your systems, integrations and requirements, and we confirm them in writing before any work begins. The AI receptionist in Small Business Automation is a separate service at $250 per month.</p></details>
       <details><summary>Do you work with our existing software?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We evaluate your existing systems and determine whether integrations are possible through APIs, supported connectors, or other approved methods.</p></details>
       <details><summary>How long does implementation take?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Timelines depend on project complexity, integrations, testing, and business requirements. We share a project-specific timeline after discovery, before implementation begins.</p></details>
       <details><summary>Is our company information secure?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We design systems with access controls, secure credential handling, and customer-specific data separation. Security requirements are reviewed during project discovery.</p></details>
@@ -1560,7 +1443,6 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
       '#assessment': ['.eyebrow-h', 'h2', '.sub', '.fa-promise', '.fa-card'],
       '#services': ['h2', '.sub'],
       '#invoice-demo': ['.eyebrow-h', 'h2', '.sub', '.ap-frame'],
-      '#ops-demo': ['.eyebrow-h', 'h2', '.sub', '.ops-frame'],
       '#process': ['h2', '.sub'],
       '#faq': ['h2', 'details'],
       'footer': ['.foot-lead', '.foot-col']
@@ -2465,45 +2347,6 @@ window.glitchNum = (el, value) => {
     } finally { busy(false); }
   });
   document.getElementById('fa-again').addEventListener('click', () => { done.hidden = true; form.hidden = false; document.getElementById('fa-name').focus(); });
-})();
-</script>
-<script>
-/* operations automation demo: one simulated morning of automated checks, all fictional data */
-(() => {
-  const frame = document.querySelector('.ops-frame'); if (!frame) return;
-  const run = document.getElementById('ops-run'), feed = document.getElementById('ops-feed'), clock = document.getElementById('ops-time');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EVENTS = [
-    { t: '06:00', tag: 'alert', label: 'Stock alert', text: 'Bearing 6204-2RS is below its reorder point: 38 on hand, reorder at 80.', note: 'Purchasing notified with a suggested order of 200.', stock: ['bearing', .19, '38'] },
-    { t: '06:01', tag: 'po', label: 'PO update', text: 'PO-4471 from Northfield Metals has shipped. Expected Thursday.', note: 'Production planner notified.' },
-    { t: '06:02', tag: 'follow', label: 'Supplier follow-up', text: 'PO-4458 from Carver Fasteners is 3 days past its ship date.', note: 'Follow-up email sent to the supplier, buyer copied.' },
-    { t: '06:03', tag: 'alert', label: 'Stock alert', text: 'Steel sheet 2 mm will run out in about 4 days at current usage.', note: 'Added to today\'s purchasing list.', stock: ['sheet', .34, '68'] },
-    { t: '06:05', tag: 'report', label: 'Daily report', text: 'Operations summary sent to managers.', note: '2 stock alerts, 1 late order, 41 orders on schedule.' }
-  ];
-  const KEY = { alert: 'alert', po: 'po', follow: 'follow', report: 'report' };
-  const START = [['bearing', .55, '110'], ['sheet', .71, '142']];
-  let timers = [], counts;
-  const wait = (ms, fn) => timers.push(setTimeout(fn, still ? 0 : ms));
-  const setStock = ([id, v, q], low) => { const li = frame.querySelector(`[data-item="${id}"]`); li.querySelector('.ops-bar i').style.setProperty('--v', v); li.querySelector('.ops-qty').textContent = q; li.classList.toggle('is-low', low); };
-  const reset = () => {
-    timers.forEach(clearTimeout); timers = []; counts = { alert: 0, po: 0, follow: 0, report: 0 };
-    frame.querySelectorAll('[data-ops]').forEach(b => { clearInterval(b._g); b.classList.remove('glitch'); b.textContent = '0'; });
-    START.forEach(s => setStock(s, false)); feed.querySelectorAll('.ops-ev').forEach(e => e.remove());
-    clock.textContent = '05:59';
-  };
-  run.addEventListener('click', () => {
-    reset(); document.getElementById('ops-empty').hidden = true;
-    run.disabled = true; run.textContent = 'Running…'; frame.classList.add('is-running');
-    EVENTS.forEach((ev, i) => wait(700 + i * 1300, () => {
-      clock.textContent = ev.t;
-      const li = document.createElement('li'); li.className = 'ops-ev';
-      li.innerHTML = `<time>${ev.t}</time><div><span class="ops-tag t-${ev.tag}">${ev.label}</span><p>${ev.text}</p><small>${ev.note}</small></div>`;
-      feed.appendChild(li); requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add('in')));
-      if (ev.stock) setStock(ev.stock, true);
-      const b = frame.querySelector(`[data-ops="${KEY[ev.tag]}"]`); glitchNum(b, ++counts[ev.tag]);
-      if (i === EVENTS.length - 1) { run.disabled = false; run.textContent = 'Run it again'; frame.classList.remove('is-running'); }
-    }));
-  });
 })();
 </script>
 </body>
