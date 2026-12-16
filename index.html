@@ -870,6 +870,15 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: stretch; margin-top: 44px; text-align: left; }
 .sb .sb-card { position: relative; top: auto; display: flex; flex-direction: column; min-height: 100%; }
 .sb .sb-card .num { letter-spacing: .04em; }
+/* receptionist offer: a simple column instead of the service cards' fixed rows */
+.sb .sb-card .plan-foot { display: flex; flex-direction: column; align-items: flex-start; }
+.sb .sb-card .plan-foot .sb-offer { margin-top: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.05; letter-spacing: -.035em; }
+.sb .sb-card .plan-foot .sb-setup { margin-top: 10px; font-size: 16px; font-weight: 500; opacity: 1; max-width: none; }
+.sb .sb-card .plan-foot .sb-then { margin-top: 4px; font-size: 18px; font-weight: 500; opacity: 1; max-width: none; }
+.sb .sb-card .plan-foot .plan-terms { margin-top: 4px; }
+.sb .sb-card .plan-foot .demo-links { margin-top: 14px; }
+.sb .sb-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sb .sb-btns .plan-btn { margin-top: 0; }
 .sb-more { display: inline-block; margin-top: 10px; color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .sb-more:hover { text-decoration-thickness: 2px; }
 .sb-demo { min-width: 0; display: flex; flex-direction: column; }
@@ -1206,10 +1215,15 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
           <h3>AI Support Agent</h3>
           <p>An AI-powered receptionist that answers incoming calls, handles common questions, books appointments, sends emails and text (SMS) messages, and helps small businesses capture opportunities around the clock.</p>
           <div class="plan-foot">
-            <p class="price">$250/month</p>
-            <p class="plan-terms">Month to month · No contract, cancel anytime</p>
+            <p class="price sb-offer">First week free</p>
+            <p class="sb-setup">Free setup · Live in 48 hours</p>
+            <p class="sb-then">Then $250/month</p>
+            <p class="plan-terms">No contract, cancel anytime</p>
             <p class="demo-links"><a href="/demo/chat.html">See a chat demo <span aria-hidden="true">→</span></a><a href="/demo/phone.html">Call a sample receptionist <span aria-hidden="true">→</span></a></p>
-            <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            <div class="sb-btns">
+              <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light plan-btn">Start your free week<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+              <a href="https://buy.stripe.com/aFa4gzfX35tWebt7Otcwg00" class="btn btn-light plan-btn">Get started<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            </div>
           </div>
         </article>
       <div class="sb-demo">
@@ -1378,7 +1392,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     </div>
     <div>
       <details><summary>What does PocketStaffs do?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>PocketStaffs designs and builds custom AI automation systems for manufacturing, distribution, and growing businesses. Our solutions help automate document processing, repetitive workflows, internal knowledge retrieval, and business operations.</p></details>
-      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Our service packages start at $5,000 for implementation, plus a monthly fee from $1,000 that covers hosting, support and updates. Custom AI systems start at $7,500. Final scope and pricing depend on your systems, integrations and requirements, and we confirm them in writing before any work begins. The AI receptionist in Small Business Automation is a separate service at $250 per month.</p></details>
+      <details><summary>How much does an AI automation project cost?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Our service packages start at $5,000 for implementation, plus a monthly fee from $1,000 that covers hosting, support and updates. Custom AI systems start at $7,500. Final scope and pricing depend on your systems, integrations and requirements, and we confirm them in writing before any work begins. The AI receptionist is a separate service: free setup, first week free, then $250 per month with no contract.</p></details>
       <details><summary>Do you work with our existing software?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We evaluate your existing systems and determine whether integrations are possible through APIs, supported connectors, or other approved methods.</p></details>
       <details><summary>How long does implementation take?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Timelines depend on project complexity, integrations, testing, and business requirements. We share a project-specific timeline after discovery, before implementation begins.</p></details>
       <details><summary>Is our company information secure?<span class="pm"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>We design systems with access controls, secure credential handling, and customer-specific data separation. Security requirements are reviewed during project discovery.</p></details>
