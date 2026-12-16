@@ -870,6 +870,8 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
 .sb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: stretch; margin-top: 44px; text-align: left; }
 .sb .sb-card { position: relative; top: auto; display: flex; flex-direction: column; min-height: 100%; }
 .sb .sb-card .num { letter-spacing: .04em; }
+.sb-more { display: inline-block; margin-top: 10px; color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.sb-more:hover { text-decoration-thickness: 2px; }
 .sb-demo { min-width: 0; display: flex; flex-direction: column; }
 .sb .demo-frame { margin: 0; max-width: none; aspect-ratio: auto; min-height: 500px; flex: 1; }
 .about { padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(64px, 9vw, 120px); }
@@ -909,6 +911,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <a href="#services">Solutions</a>
     <a href="#invoice-demo">See a Demo</a>
     <a href="#industries">Industries</a>
+    <a href="/small-business">Small Business</a>
     <a href="#process">How It Works</a>
     <a href="#faq">FAQ</a>
     <a href="#assessment">Free Assessment</a>
@@ -1195,7 +1198,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
     <div class="sb-head">
       <p class="eyebrow-h">Small Business Automation</p>
       <h2 id="d-h">An AI receptionist so you never miss a call.</h2>
-      <p class="sub">A ready-to-use service for any business that relies on the phone, from solo owners to busy front desks. It picks up when your team can't, so every caller gets an answer and no opportunity slips away.</p>
+      <p class="sub">A ready-to-use service for any business that relies on the phone, from solo owners to busy front desks. It picks up when your team can't, so every caller gets an answer and no opportunity slips away. <a href="/small-business" class="sb-more">See how it works for small businesses <span aria-hidden="true">→</span></a></p>
     </div>
     <div class="sb-grid">
         <article class="card stack-card tone-a sb-card">
@@ -1397,7 +1400,7 @@ body.menu-open .burger span:nth-child(2) { transform: translateY(-3.25px) rotate
         <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light btn-sm">Schedule an automation consultation<span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
-    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#invoice-demo">See a Demo</a><a href="#demo">Small Business</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#assessment">Free Assessment</a></nav>
+    <nav class="foot-col" aria-label="Explore"><p>Explore</p><a href="#services">Solutions</a><a href="#invoice-demo">See a Demo</a><a href="/small-business">Small Business</a><a href="#industries">Industries</a><a href="#process">How It Works</a><a href="#faq">FAQ</a><a href="#assessment">Free Assessment</a></nav>
     <nav class="foot-col" aria-label="Contact"><p>Contact</p><a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a></nav>
   </div>
   <div class="foot-bottom"><span>© 2026 PocketStaffs</span><a href="#top">Back to top ↑</a></div>

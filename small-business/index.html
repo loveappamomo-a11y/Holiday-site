@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Receptionist for Small Businesses | PocketStaffs, Sun Prairie, WI</title>
+<meta name="description" content="An AI receptionist that answers your business phone when you can't. Free setup, live in 48 hours, first week free, then $250/month with no contract.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://pocketstaffs.com/small-business">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketStaffs">
+<meta property="og:title" content="Never miss another call | AI receptionist for small businesses">
+<meta property="og:description" content="Answers your phone when you can't, books appointments and sends you a summary of every call. Free setup, first week free.">
+<meta property="og:url" content="https://pocketstaffs.com/small-business">
+<meta property="og:image" content="https://pocketstaffs.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* Same type, colours and buttons as the main site (index.html), cut down to what this page uses. */
+html { background: #ffffff; color: #141311; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --fg: #141311; --muted: #5f5a53;
+  --line: rgba(20,19,17,.12); --line-2: rgba(20,19,17,.2);
+  --accent: #e8651f; --accent-ink: #a8431a; --cream: #efe4d3; --peach: #fff1e8;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", "Times New Roman", serif;
+  --gx: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { font-family: var(--sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+::selection { background: var(--accent); color: #fff; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
+img { max-width: 100%; display: block; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 60; background: var(--fg); color: #fff; padding: 10px 16px; border-radius: 999px; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* header */
+.header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gx); background: rgba(255,255,255,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; letter-spacing: -.035em; line-height: 1; text-decoration: none; }
+.logo svg { width: 32px; height: 21px; flex-shrink: 0; margin-top: -2px; }
+.logo { min-height: 44px; }
+.nav { display: none; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
+.nav a { font-size: 14px; padding: 8px 14px; border-radius: 999px; color: #3b3833; text-decoration: none; transition: background .3s; }
+.nav a:hover { background: rgba(20,19,17,.08); color: #000; }
+@media (min-width: 900px) { .nav { display: flex; } }
+
+/* buttons (same as the main site) */
+.btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 8px 0 22px; border-radius: 999px; font-size: 15px; font-weight: 500; letter-spacing: -.01em; text-decoration: none; transition: background .3s, color .3s, border-color .3s, transform .16s var(--ease); }
+.btn .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; transition: transform .35s var(--ease); }
+.btn .arrow svg { width: 14px; height: 14px; }
+.btn:hover .arrow { transform: rotate(-45deg); }
+.btn:active { transform: scale(.98); }
+.btn-solid { background: var(--fg); color: #fff; } .btn-solid .arrow { background: #fff; color: var(--fg); } .btn-solid:hover { background: #000; }
+.btn-ghost { border: 1px solid var(--line-2); color: var(--fg); background: rgba(20,19,17,.04); padding: 0 22px; justify-content: center; }
+.btn-ghost:hover { border-color: rgba(20,19,17,.4); background: rgba(20,19,17,.08); }
+.btn-light { background: #fff; color: var(--fg); } .btn-light .arrow { background: var(--fg); color: #fff; }
+.btn-sm { min-height: 40px; font-size: 14px; padding-left: 16px; } .btn-sm .arrow { width: 28px; height: 28px; }
+.btn-sm .long { display: none; } @media (min-width: 560px) { .btn-sm .long { display: inline; } .btn-sm .short { display: none; } }
+
+/* layout and type */
+section { padding: clamp(64px, 9vw, 120px) var(--gx); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.eyebrow { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+h1 { font-weight: 500; font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+h2 { font-weight: 500; font-size: clamp(32px, 5vw, 56px); line-height: 1.04; letter-spacing: -.04em; max-width: 18ch; text-wrap: balance; margin-top: 12px; }
+h3 { font-weight: 500; font-size: 21px; letter-spacing: -.02em; line-height: 1.25; }
+.sub { color: var(--muted); max-width: 38rem; margin-top: 18px; font-size: 18px; }
+h1 em, h2 em { color: var(--accent-ink); }
+
+/* hero */
+.hero { padding-top: clamp(56px, 10vw, 128px); }
+.hero .sub { font-size: clamp(18px, 2vw, 21px); color: #3b3833; }
+.hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.hero-btns .btn { flex: 1 1 240px; max-width: 320px; }
+.offer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; list-style: none; }
+.offer li { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: var(--peach); color: #2a1a10; border: 1px solid rgba(232,101,31,.28); }
+
+/* problem */
+.problem { background: var(--fg); color: #f4efe8; }
+.problem .eyebrow { color: #b9b2a8; }
+.problem h2 em { color: #ffb68a; }
+.problem-list { list-style: none; display: grid; gap: 14px; margin-top: 36px; }
+.problem-list li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; font-size: 18px; color: #e9e3da; padding-top: 14px; border-top: 1px solid rgba(244,239,232,.16); }
+.problem-list svg { width: 22px; height: 22px; color: #ffb68a; margin-top: 3px; }
+.problem-end { margin-top: 32px; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.02em; color: #fff; max-width: 30ch; }
+@media (min-width: 900px) { .problem-list { grid-template-columns: repeat(3, 1fr); gap: 28px; } .problem-list li { grid-template-columns: 1fr; } }
+
+/* steps */
+.steps { list-style: none; display: grid; gap: 16px; margin-top: 40px; counter-reset: s; }
+.steps li { border-radius: 22px; padding: 28px; background: var(--cream); color: #2a2621; }
+.steps li:nth-child(2) { background: var(--peach); }
+.steps li:nth-child(3) { background: var(--accent); color: #1d0f05; }
+.step-n { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fg); color: #fff; font-size: 15px; font-weight: 600; }
+.steps h3 { margin-top: 18px; }
+.steps p { margin-top: 8px; font-size: 16px; opacity: .88; }
+@media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+
+/* what it handles */
+.handles { display: grid; gap: 14px; margin-top: 40px; }
+.handle { border: 1px solid var(--line); border-radius: 22px; padding: 22px; background: linear-gradient(180deg, rgba(20,19,17,.035), rgba(20,19,17,.01)); }
+.q { display: inline-block; background: #fff; border: 1px solid var(--line-2); border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 16px; }
+.a { margin-top: 12px; font-size: 15.5px; color: #3b3833; padding-left: 14px; border-left: 2px solid var(--accent); }
+@media (min-width: 700px) { .handles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .handles { grid-template-columns: repeat(3, 1fr); } }
+
+/* demo placeholder */
+.demo-box { margin-top: 36px; border: 2px dashed var(--line-2); border-radius: 28px; padding: clamp(28px, 5vw, 56px); text-align: center; background: #faf8f5; }
+.mic { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto; background: var(--fg); color: #fff; border: 0; font: inherit; cursor: not-allowed; opacity: .55; }
+.mic svg { width: 34px; height: 34px; }
+.demo-box p { margin-top: 18px; color: var(--muted); max-width: 32rem; margin-inline: auto; }
+.demo-box .soon { font-weight: 500; color: var(--fg); }
+
+/* pricing */
+.price-card { margin-top: 36px; max-width: 520px; border-radius: 28px; padding: clamp(28px, 5vw, 44px); background: #1d1b18; color: #f4efe8; box-shadow: 0 24px 60px rgba(20,19,17,.14); }
+.price-card h3 { font-size: 22px; }
+.price { margin-top: 18px; font-size: clamp(48px, 8vw, 64px); font-weight: 500; letter-spacing: -.045em; line-height: 1; }
+.price span { font-size: 18px; letter-spacing: 0; color: #b9b2a8; font-weight: 400; }
+.price-when { margin-top: 8px; color: #d6cfc5; font-size: 16px; }
+.incl { list-style: none; margin: 26px 0 30px; display: grid; gap: 12px; }
+.incl li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: 16.5px; }
+.incl svg { width: 20px; height: 20px; color: #ffb68a; margin-top: 3px; }
+.price-card .btn { width: 100%; }
+.price-note { margin-top: 14px; font-size: 14px; color: #b9b2a8; text-align: center; }
+
+/* founder */
+.founder { display: grid; gap: 28px; margin-top: 36px; align-items: center; }
+.photo { width: min(260px, 70vw); aspect-ratio: 4 / 5; border-radius: 22px; background: var(--cream); display: grid; place-items: center; text-align: center; color: #6f6a63; font-size: 14px; border: 2px dashed rgba(42,38,33,.25); padding: 16px; }
+.founder blockquote { font-size: clamp(20px, 2.4vw, 25px); line-height: 1.4; letter-spacing: -.015em; max-width: 34ch; }
+.founder blockquote p + p { margin-top: 14px; }
+.founder cite { display: block; margin-top: 18px; font-style: normal; font-size: 15px; color: var(--muted); }
+@media (min-width: 800px) { .founder { grid-template-columns: auto 1fr; gap: 56px; } }
+.testimonials { margin-top: 56px; border: 2px dashed var(--line-2); border-radius: 22px; padding: 28px; text-align: center; color: var(--muted); }
+.testimonials strong { display: block; color: var(--fg); font-weight: 500; font-size: 18px; }
+
+/* faq */
+.faq { margin-top: 32px; max-width: 760px; }
+details { border-top: 1px solid var(--line); }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font-size: 19px; font-weight: 500; letter-spacing: -.015em; }
+summary::-webkit-details-marker { display: none; }
+.pm { flex-shrink: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); transition: transform .3s var(--ease), background .3s, color .3s; }
+.pm svg { width: 12px; height: 12px; }
+details[open] .pm { transform: rotate(45deg); background: var(--fg); color: #fff; }
+details p { color: var(--muted); padding: 0 0 24px; max-width: 40rem; }
+
+/* final call to action and footer */
+.cta { background: var(--accent); color: #1d0f05; text-align: center; }
+.cta h2 { margin-inline: auto; }
+.cta h2 em { color: #fff; }
+.cta p { margin: 16px auto 0; max-width: 34rem; font-size: 18px; }
+.cta .btn { margin-top: 28px; }
+.foot { background: #141311; color: #b9b2a8; padding: 48px var(--gx) 32px; font-size: 14px; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+.foot .logo { color: #fff; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.foot a { text-decoration: none; } .foot nav a { display: inline-block; padding: 10px 0; } .foot a:hover { color: #fff; text-decoration: underline; }
+.foot small { display: block; width: 100%; margin-top: 12px; color: #8a8379; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="header">
+  <a href="/" class="logo" aria-label="PocketStaffs home">
+    <svg viewBox="3.5 10.5 41 27" aria-hidden="true"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    pocketstaffs
+  </a>
+  <nav class="nav" aria-label="On this page">
+    <a href="#how">How it works</a>
+    <a href="#demo">Hear it</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid btn-sm"><span class="long">Book a free 15-min call</span><span class="short">Free call</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+</header>
+
+<main id="main">
+
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <p class="eyebrow">AI receptionist for local businesses</p>
+      <h1 id="hero-h" style="margin-top:16px">Never miss <em>another call.</em></h1>
+      <p class="sub">When you're on a job, with a customer or closed for the night, your AI receptionist picks up, books the appointment and sends you a summary.</p>
+      <div class="hero-btns">
+        <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid">Book a free 15-min call<span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <a href="#demo" class="btn btn-ghost">Hear it answer</a>
+      </div>
+      <ul class="offer" aria-label="The offer">
+        <li>Free setup</li>
+        <li>Live in 48 hours</li>
+        <li>First week free</li>
+        <li>No contract</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. The problem -->
+  <section class="problem" aria-labelledby="problem-h">
+    <div class="wrap">
+      <p class="eyebrow">Sound familiar?</p>
+      <h2 id="problem-h">You can't answer the phone <em>and</em> do the work.</h2>
+      <ul class="problem-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9l-6 6M9 9l6 6"/><circle cx="12" cy="12" r="9"/></svg><span>Your phone rings while you're under a sink, in a chair with a client, or driving to the next job.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9l-6 6M9 9l6 6"/><circle cx="12" cy="12" r="9"/></svg><span>It goes to voicemail, and the caller hangs up without leaving one.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9l-6 6M9 9l6 6"/><circle cx="12" cy="12" r="9"/></svg><span>Calls after hours and on weekends go unanswered until you're back.</span></li>
+      </ul>
+      <p class="problem-end">Every missed call is a customer who calls the next business on Google.</p>
+    </div>
+  </section>
+
+  <!-- 3. How it works -->
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">Three steps. <em>We do the hard part.</em></h2>
+      <ol class="steps">
+        <li><span class="step-n" aria-hidden="true">1</span><h3>We set it up for your business</h3><p>We learn your services, hours, prices and how you like to book, and teach your receptionist to answer the way you would. Setup is free and you're live in 48 hours.</p></li>
+        <li><span class="step-n" aria-hidden="true">2</span><h3>You forward your calls</h3><p>Keep your same business number. Calls you can't get to are forwarded to your receptionist. We'll walk you through it on the phone.</p></li>
+        <li><span class="step-n" aria-hidden="true">3</span><h3>It answers, you get a summary</h3><p>It picks up, helps the caller and books them in or takes a message. You get a short summary of every call, so you always know who called and what they need.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. What it handles -->
+  <section aria-labelledby="handles-h" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">What it handles</p>
+      <h2 id="handles-h">The calls you get <em>every day.</em></h2>
+      <div class="handles">
+        <div class="handle"><p class="q">"Can I get in Tuesday afternoon?"</p><p class="a">Finds an open time and books the appointment.</p></div>
+        <div class="handle"><p class="q">"Are you open Saturday?"</p><p class="a">Answers with your hours, holidays and location.</p></div>
+        <div class="handle"><p class="q">"Roughly what does that cost?"</p><p class="a">Gives the price range you've approved, and never makes one up.</p></div>
+        <div class="handle"><p class="q">"Water's coming through my ceiling!"</p><p class="a">Takes the details for an urgent job and gets them to you right away.</p></div>
+        <div class="handle"><p class="q">"Do you come out to my area?"</p><p class="a">Checks the towns and areas you serve.</p></div>
+        <div class="handle"><p class="q">"Can someone call me back?"</p><p class="a">Takes their name, number and what they need, and passes it on.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Live demo (placeholder) -->
+  <section id="demo" aria-labelledby="demo-h" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Hear it answer</p>
+      <h2 id="demo-h">Talk to it <em>yourself.</em></h2>
+      <p class="sub">Press the button, allow your microphone, and ask what a customer would ask.</p>
+      <!-- DEMO PLACEHOLDER: replace this box with the live voice widget (or point the button at /demo/phone.html).
+           Remove the "disabled" attribute and the "Coming soon" text once it works. -->
+      <div class="demo-box" id="demo-slot">
+        <button type="button" class="mic" disabled aria-describedby="demo-status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Start talking to the demo receptionist</span>
+        </button>
+        <p id="demo-status"><span class="soon">Live demo coming soon.</span> In the meantime, <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener">book a free call</a> and we'll let you hear one built for a business like yours.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Pricing -->
+  <section id="pricing" aria-labelledby="pricing-h" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Pricing</p>
+      <h2 id="pricing-h">One simple price. <em>No surprises.</em></h2>
+      <div class="price-card">
+        <h3>AI Receptionist</h3>
+        <p class="price">$250<span> / month</span></p>
+        <p class="price-when">after your free first week</p>
+        <ul class="incl">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free setup, live in 48 hours</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>First week free</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Answers 24/7, books appointments, takes messages</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A summary of every call</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Keep your business number</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No contract, cancel anytime</li>
+        </ul>
+        <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-light">Book a free 15-min call<span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <p class="price-note">We'll call you at the time you pick.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. About the founder -->
+  <section aria-labelledby="founder-h" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Who you'll work with</p>
+      <h2 id="founder-h">A real person, <em>right here in Sun Prairie.</em></h2>
+      <div class="founder">
+        <!-- PHOTO PLACEHOLDER: replace this div with
+             <img src="/small-business/brandon.jpg" alt="Brandon, founder of PocketStaffs" width="520" height="650" loading="lazy" class="photo" style="object-fit:cover;border:0;padding:0"> -->
+        <div class="photo" role="img" aria-label="Photo of Brandon coming soon">Photo of Brandon<br>coming soon</div>
+        <!-- FOUNDER TEXT: edit these sentences so they are in your own words. -->
+        <blockquote>
+          <p>I'm Brandon, founder of PocketStaffs here in Sun Prairie.</p>
+          <p>I started it because the local businesses around me are run by people who are too busy doing the work to answer the phone, and those missed calls are lost customers.</p>
+          <p>I set up every receptionist personally, test it with you before it goes live, and I'm a phone call away whenever you want something changed.</p>
+          <cite>Brandon, founder</cite>
+        </blockquote>
+      </div>
+      <!-- TESTIMONIALS PLACEHOLDER: add real quotes from real customers here, with their permission. -->
+      <div class="testimonials" role="note"><strong>Testimonials coming soon</strong>We're just getting started with local businesses. Real reviews will go here.</div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ -->
+  <section id="faq" aria-labelledby="faq-h" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Questions</p>
+      <h2 id="faq-h">Good questions, <em>straight answers.</em></h2>
+      <div class="faq">
+        <details><summary>Will callers know it's AI?<span class="pm" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>It sounds natural and friendly, and it introduces itself as your business's virtual assistant. If a caller asks whether they're talking to a person, it tells them the truth. We'll help you choose the greeting.</p></details>
+        <details><summary>What if it can't answer something?<span class="pm" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>It won't guess. It takes the caller's name, number and question and passes the message to you so you can call them back. If the same question keeps coming up, tell us and we'll add the answer.</p></details>
+        <details><summary>Do I keep my number?<span class="pm" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. Customers keep calling the same number they always have. You simply forward the calls you can't get to, and we'll walk you through that on the phone.</p></details>
+        <details><summary>What happens after the free week?<span class="pm" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>If you like it, it keeps running for $250 a month. If it's not for you, just tell us before the week is up and you won't pay anything.</p></details>
+        <details><summary>Can I cancel anytime?<span class="pm" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg></span></summary><p>Yes. There's no contract. Let us know and stop forwarding your calls, and that's it.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Final call to action -->
+  <section class="cta" aria-labelledby="cta-h">
+    <div class="wrap">
+      <h2 id="cta-h">Stop losing customers to <em>voicemail.</em></h2>
+      <p>Book a free 15-minute phone call. We'll talk about your business, answer your questions and show you what your receptionist would say.</p>
+      <a href="https://calendly.com/pocketstaffs/free-ai-consult" target="_blank" rel="noopener" class="btn btn-solid">Book a free 15-min call<span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a href="/" class="logo" aria-label="PocketStaffs home">
+      <svg viewBox="3.5 10.5 41 27" aria-hidden="true" style="width:32px;height:21px"><path d="M14.5 32.2A9.5 9.5 0 0 1 33.5 32.2Z" fill="#e8651f"/><path d="M12.11 28.34L8.78 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.93" cy="26.33" r="1.9" fill="#e8651f"/><path d="M16.65 22.09L14.6 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.83" cy="16.83" r="1.9" fill="#e8651f"/><path d="M24 19.7L24 16.2" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="13.2" r="1.9" fill="#e8651f"/><path d="M31.35 22.09L33.4 19.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.17" cy="16.83" r="1.9" fill="#e8651f"/><path d="M35.89 28.34L39.22 27.26" stroke="#e8651f" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.07" cy="26.33" r="1.9" fill="#e8651f"/><path d="M5 35.4H43" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+      pocketstaffs
+    </a>
+    <nav aria-label="Footer">
+      <a href="/">Main site</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:hello@pocketstaffs.com">hello@pocketstaffs.com</a>
+    </nav>
+    <small>PocketStaffs · Sun Prairie, Wisconsin</small>
+  </div>
+</footer>
+</body>
+</html>

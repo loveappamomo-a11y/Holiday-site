@@ -4,6 +4,10 @@ services:
     runtime: static
     buildCommand: ""
     staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /small-business
+        destination: /small-business/index.html
     headers:
       - path: /*
         name: X-Frame-Options
