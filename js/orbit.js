@@ -326,7 +326,7 @@
   // draw calls per frame were what kept the page busy
   const BINS = 48, bins = Array.from({ length: BINS + 1 }, () => []);
   const batch = (pts, colour, k) => {
-    for (let j = 0; j < pts.length; j += 4) bins[Math.min(BINS, Math.round(pts[j + 3] * BINS))].push(j);
+    for (let j = 0; j < pts.length; j += 4) { const bi = Math.round(pts[j + 3] * BINS); if (bi >= 0 && bi <= BINS) bins[bi].push(j); else if (bi > BINS) bins[BINS].push(j); }
     cx.fillStyle = colour;
     for (let b = 1; b <= BINS; b++) {
       const list = bins[b]; if (!list.length) continue;
@@ -346,7 +346,7 @@
 
     // where are we: holding shape k, or flowing from k-1 into k
     let k = 0, m = 1;
-    for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8) * PLAN[i].wf; if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
+    for (let i = 1; i < anchors.length; i++) { const w = Math.min(H * .85, (anchors[i] - anchors[i - 1]) * .8) * PLAN[i].wf; if (!(w > 0)) { if (ss >= anchors[i]) { k = i; m = 1; } continue; } if (ss >= anchors[i] - w) { k = i; m = Math.min(1, (ss - (anchors[i] - w)) / w); } }
     const sa = PLAN[k].sh, sb = k ? PLAN[k - 1].sh : sa, g = sm(m);
     const L = (p, q) => q + (p - q) * g;                       // from previous (q) to current (p)
     const pcx = small ? .5 : L(sa.cx, sb.cx), pcy = small ? L(sa.mcy ?? sa.cy, sb.mcy ?? sb.cy) * .95 + .03 : L(sa.cy, sb.cy);   // mcy: where it sits on phones
@@ -401,7 +401,7 @@
       const depth = Math.min(1, Math.max(0, (Z + 1.6) / 11));
       const fog = hw > .5 ? (o > .5 && Z > 8.5 ? 1 : (1 - .75 * Math.min(1, Math.max(0, (Z - 4) / 5.5))) * Math.min(1, Math.max(0, Z + .6))) : 1 - depth * .55;
       const a = fade * fog * (o > .5 ? .8 : (hw > .5 ? .42 : .3) + .12 * (1 - depth));
-      if (a < .015) continue;
+      if (!(a >= .015)) continue;                               // also skips a dot whose maths went NaN
       const s = Math.max(1.1, Math.min(3, (hw > .5 ? 2.4 : 1.9) * pr));
       (o > .5 ? org : ink).push(px, py, s, a);
     }
