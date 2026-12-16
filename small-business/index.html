@@ -93,14 +93,12 @@ h1 em, h2 em { color: var(--accent-ink); }
 .offer li { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: var(--peach); color: #2a1a10; border: 1px solid rgba(232,101,31,.28); }
 
 /* problem */
-.problem { background: var(--fg); color: #f4efe8; }
-.problem .eyebrow { color: #b9b2a8; }
-.problem h2 em { color: #ffb68a; }
+.problem { background: transparent; }
 .problem-list { list-style: none; display: grid; gap: 14px; margin-top: 36px; }
-.problem-list li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; font-size: 18px; color: #e9e3da; padding-top: 14px; border-top: 1px solid rgba(244,239,232,.16); }
-.problem-list svg { width: 22px; height: 22px; color: #ffb68a; margin-top: 3px; }
-.problem-end { margin-top: 32px; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.02em; color: #fff; max-width: 30ch; }
-@media (min-width: 900px) { .problem-list { grid-template-columns: repeat(3, 1fr); gap: 28px; } .problem-list li { grid-template-columns: 1fr; } }
+.problem-list li { display: grid; align-content: start; grid-template-columns: 28px 1fr; gap: 14px; font-size: 18px; color: #3b3833; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.problem-list svg { width: 22px; height: 22px; color: var(--accent-ink); margin-top: 3px; }
+.problem-end { margin-top: 32px; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.02em; color: var(--fg); font-weight: 500; max-width: 30ch; }
+.problem-list { max-width: 600px; }
 
 /* steps */
 .steps { list-style: none; display: grid; gap: 16px; margin-top: 40px; counter-reset: s; }
@@ -176,7 +174,7 @@ details p { color: var(--muted); padding: 0 0 24px; max-width: 40rem; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon",0.45,1,{"cy":0.86,"mcy":0.9}],["#how","wave"],["#handles","chatter",0.45,1,{"cx":0.72}],["#demo","voice"],["#pricing","coins",0.45,1,{"cx":0.74}],["#faq","qmark",0.1,0.5,{"cx":0.8}]]'></canvas>
+<canvas id="orbit" aria-hidden="true" data-plan='[[".hero","horizon",0.45,1,{"cy":0.86,"mcy":0.9}],["#problem","ripples",0.45,1,{"cx":0.78,"cy":0.55,"s":0.4,"mcy":0.97}],["#how","wave"],["#handles","chatter",0.45,1,{"cx":0.72}],["#demo","ring",0.35,0.7,{"cy":0.84,"mcy":0.9}],["#pricing","coins",0.45,0.7,{"cx":0.74}],["#faq","qmark",0.1,0.5,{"cx":0.8}]]'></canvas>
 
 <header class="header">
   <a href="/" class="logo" aria-label="PocketStaffs home">
@@ -214,7 +212,7 @@ details p { color: var(--muted); padding: 0 0 24px; max-width: 40rem; }
   </section>
 
   <!-- 2. The problem -->
-  <section class="problem" aria-labelledby="problem-h">
+  <section id="problem" class="problem" aria-labelledby="problem-h">
     <div class="wrap">
       <p class="eyebrow">Sound familiar?</p>
       <h2 id="problem-h">You can't answer the phone <em>and</em> do the work.</h2>
